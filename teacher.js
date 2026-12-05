@@ -7,7 +7,9 @@ if(window.KWT)return;
 const KW=window.KW,KA=window.KWA,sb=()=>KA.sb(),esc=KA.esc,fmtD=KA.fmtD,fmtDur=KA.fmtDur;
 const $=s=>document.querySelector(s);
 const won=n=>'NT$'+(+n||0).toLocaleString();
-const T={mat:null,les:null,lesStu:null,lesBack:'les',ntc:null,stuList:null,view:'queue',filter:'pending',sel:null,stu:null,names:{},settings:{},raf:0,stopRec:null};
+/* 결제·녹음 코멘트가 꺼져 있으면(index.html PAYMENTS=false, Kim 요청 2026-12-05) 녹음 대기열·입금 확인 탭과 매출·가격·이용권 부분을 숨김(data-pay). 코드는 그대로 */
+const PAY=!!window.KW_PAYMENTS;
+const T={mat:null,les:null,lesStu:null,lesBack:'les',ntc:null,stuList:null,view:PAY?'queue':'stu',filter:'pending',sel:null,stu:null,names:{},settings:{},raf:0,stopRec:null};
 
 const st=document.createElement('style');st.id='tch-css';st.textContent=`
 #tchPanel .seg{margin-bottom:14px}
@@ -21,12 +23,13 @@ const st=document.createElement('style');st.id='tch-css';st.textContent=`
 .amb{color:var(--amb);font-weight:700}
 .stuPick{max-height:240px;overflow:auto;background:var(--soft);border-radius:14px;padding:4px 12px;margin:-6px 0 14px}
 .nprev{border-left:4px solid var(--acc);padding:4px 0 4px 12px}
+.nopay [data-pay]{display:none!important}
 `;document.head.appendChild(st);
 
 const P=document.createElement('div');P.className='panel sheet';P.id='tchPanel';P.hidden=true;
 P.innerHTML=`<div class="pcard" role="dialog" aria-modal="true" aria-labelledby="tchH"><div class="shd"><h2 id="tchH">선생님 대시보드</h2><button type="button" class="pclose" id="tClose">닫기</button></div>
-<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue">녹음 대기열</button><button type="button" data-v="pay">입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="les">레슨 기록</button><button type="button" data-v="lib">자료실</button><button type="button" data-v="ntc">공지</button><button type="button" data-v="money">매출·설정</button></div><div id="tView"></div></div>`;
-document.body.appendChild(P);
+<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue" data-pay>녹음 대기열</button><button type="button" data-v="pay" data-pay>입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="les">레슨 기록</button><button type="button" data-v="lib">자료실</button><button type="button" data-v="ntc">공지</button><button type="button" data-v="money">${PAY?'매출·설정':'설정'}</button></div><div id="tView"></div></div>`;
+P.classList.toggle('nopay',!PAY);document.body.appendChild(P);
 P.addEventListener('click',e=>{if(e.target===P||e.target.closest('#tClose'))P.hidden=true});
 new MutationObserver(()=>{if(P.hidden)cleanup()}).observe(P,{attributes:true,attributeFilter:['hidden']});
 function cleanup(){if(T.burl){URL.revokeObjectURL(T.burl);T.burl=null}cancelAnimationFrame(T.raf);T.raf=0;if(T.stopRec){T.stopRec();T.stopRec=null}P.querySelectorAll('audio').forEach(a=>a.pause())}
@@ -140,7 +143,7 @@ async function vPay(v){loading(v);
 
 /* ---------- 학생 ---------- */
 async function vStudents(v){loading(v);const{data,error}=await sb().rpc('student_overview');if(error){v.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}
- v.innerHTML=data.length?`<ul class="acList">${data.map(s=>`<li class="go" tabindex="0" role="button" data-id="${esc(s.id)}"><div class="lrow"><b>${esc(s.name||'(이름 없음)')}</b>${s.deletion_requested_at?'<span class="pill no">삭제 요청</span>':''}${!s.privacy_consent_at?'<span class="pill no">동의 전</span>':''}${s.pending_recordings?`<span class="pill new">새 녹음 ${s.pending_recordings}</span>`:''}<span class="pill">이용권 ${s.balance}회</span></div>
+ v.innerHTML=data.length?`<ul class="acList">${data.map(s=>`<li class="go" tabindex="0" role="button" data-id="${esc(s.id)}"><div class="lrow"><b>${esc(s.name||'(이름 없음)')}</b>${s.deletion_requested_at?'<span class="pill no">삭제 요청</span>':''}${!s.privacy_consent_at?'<span class="pill no">동의 전</span>':''}${s.pending_recordings?`<span class="pill new" data-pay>새 녹음 ${s.pending_recordings}</span>`:''}<span class="pill" data-pay>이용권 ${s.balance}회</span></div>
   <div class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${fmtD(s.created_at)} · 마지막 연습 ${s.last_practice?fmtD(s.last_practice):'없음'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</div></li>`).join('')}</ul>`:'<p class="acMeta">아직 가입한 학생이 없어요.</p>';
  const ul=v.querySelector('.acList');if(ul){const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.stu=li.dataset.id;render()};ul.onclick=go;ul.onkeydown=go}}
 async function vStudent(v,id){loading(v);
@@ -149,12 +152,12 @@ async function vStudent(v,id){loading(v);
  v.innerHTML=`<div class="earBtns lft"><button type="button" id="tBack">← 학생 목록</button></div>
  <div class="ac"><h3>${esc(s.name||'(이름 없음)')}</h3><p class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${s.created_at?fmtD(s.created_at):'–'} · 동의 ${s.privacy_consent_at?fmtD(s.privacy_consent_at):'아직'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</p>
  ${s.deletion_requested_at?`<p class="warnT">계정 삭제 요청 (${fmtD(s.deletion_requested_at)}) · 30일 안에 처리: Supabase 대시보드 → Authentication → Users에서 이 학생을 삭제하면 연습·녹음·코멘트 기록이 지워지고, 입금 기록(금액·송금자 이름)은 세무용으로 계정 연결 없이 남아요. 녹음 파일은 먼저 Storage의 recordings·replies 버킷에서 ${esc(id)} 폴더를 지우세요.</p>`:''}</div>
- <div class="ac"><h3>이용권</h3><p class="big2">${bal??0}회</p><div class="earBtns lft"><input type="number" id="tAdj" step="1" value="1" aria-label="더하거나 뺄 횟수" style="max-width:120px"><input type="text" id="tAdjMemo" maxlength="200" placeholder="사유 (예: 레슨 보너스, 길이 차이 조정)"></div>
+ <div class="ac" data-pay><h3>이용권</h3><p class="big2">${bal??0}회</p><div class="earBtns lft"><input type="number" id="tAdj" step="1" value="1" aria-label="더하거나 뺄 횟수" style="max-width:120px"><input type="text" id="tAdjMemo" maxlength="200" placeholder="사유 (예: 레슨 보너스, 길이 차이 조정)"></div>
  <div class="earBtns lft" style="margin-top:8px"><button type="button" class="pri" id="tAdjGo">이용권 조정</button></div><p class="acMeta">양수는 더하기, 음수는 빼기. 입금 확인은 ‘입금 확인’ 탭에서 하세요(매출에 잡혀요).</p><p class="amsg" id="tMsg"></p></div>
  <div class="ac"><h3>레벨</h3><div class="earBtns lft"><select id="tLv" aria-label="레벨">${[...Array(10)].map((_,i)=>`<option value="${i+1}"${i+1===(lvR?.level||1)?' selected':''}>Lv.${i+1} ${esc(lvNm(i+1))}</option>`).join('')}</select><button type="button" class="pri" id="tLvGo">레벨 저장</button></div>
  <p class="acMeta">${lvR?'':'아직 정하지 않았어요 — 레벨을 저장하거나 레슨 점수를 매기면 학생 화면에 레벨 카드가 보여요. '}올릴 때는 보통 레슨 기록의 ‘올리기’ 버튼(조건 확인)을 쓰고, 처음 정할 때·내릴 때 여기서 바꿔요.</p><p class="amsg" id="lvMsg"></p></div>
  <h3 class="h3">레슨 기록</h3><div class="earBtns lft"><button type="button" class="pri" id="tLesNew">이 학생 레슨 기록 쓰기</button></div>${lesR.length?`<ul class="acList" id="tLes">${lesR.map(l=>lesItem(l,false)).join('')}</ul>`:'<p class="acMeta">아직 없어요.</p>'}
- <h3 class="h3">보낸 녹음</h3>${(recs||[]).length?`<ul class="acList" id="tRecs">${recs.map(r=>`<li class="go" tabindex="0" role="button" data-id="${esc(r.id)}"><div class="lrow"><b>${fmtD(r.created_at)}</b><span class="pill${r.status==='done'?' ok':''}">${r.status==='done'?'답변 완료':'새로 옴'}</span></div><div class="acMeta">${fmtDur(r.duration_s)}${r.note?' · '+esc(r.note.slice(0,60)):''}</div></li>`).join('')}</ul>`:'<p class="acMeta">없어요.</p>'}
+ <div data-pay><h3 class="h3">보낸 녹음</h3>${(recs||[]).length?`<ul class="acList" id="tRecs">${recs.map(r=>`<li class="go" tabindex="0" role="button" data-id="${esc(r.id)}"><div class="lrow"><b>${fmtD(r.created_at)}</b><span class="pill${r.status==='done'?' ok':''}">${r.status==='done'?'답변 완료':'새로 옴'}</span></div><div class="acMeta">${fmtDur(r.duration_s)}${r.note?' · '+esc(r.note.slice(0,60)):''}</div></li>`).join('')}</ul>`:'<p class="acMeta">없어요.</p>'}</div>
  <h3 class="h3">연습 기록</h3><div id="tPrac"></div>`;
  KA.practiceView($('#tPrac'),prac||[]);
  $('#tBack').onclick=()=>{T.stu=null;render()};
@@ -384,11 +387,12 @@ async function vMoney(v){loading(v);const[{data:rev,error}]=await Promise.all([s
  if(error){v.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}
  const S=T.settings,alert=+(S.business_tax_alert_twd??50000),ym=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7);
  const cur=(rev||[]).find(x=>x.month===ym),now=+(cur?.revenue_twd||0),ratio=alert?now/alert:0;
- v.innerHTML=`<div class="tgrid"><div><span>이번 달(${ym}) 확인된 입금</span><b>${won(now)}</b></div><div><span>영업세 기준(용역) 알림선</span><b>${won(alert)}</b></div><div><span>이번 달 건수</span><b>${cur?.requests||0}건</b></div></div>
+ v.innerHTML=`<div data-pay><div class="tgrid"><div><span>이번 달(${ym}) 확인된 입금</span><b>${won(now)}</b></div><div><span>영업세 기준(용역) 알림선</span><b>${won(alert)}</b></div><div><span>이번 달 건수</span><b>${cur?.requests||0}건</b></div></div>
  ${ratio>=1?`<p class="warnT">이번 달 입금이 알림선에 도달했어요. 稅籍登記·영업세 신고 대상인지 국세국이나 회계사에게 확인하세요.</p>`:ratio>=.8?`<p class="amb">이번 달 입금이 알림선의 ${Math.round(ratio*100)}%예요. 기준에 가까워지고 있어요.</p>`:''}
  <p class="acMeta">‘입금 확인’을 누른 날짜(대만 시간) 기준 합계예요. 세무 자문이 아니니 신고 여부는 국세국·회계사에게 확인하세요.</p>
  <div class="ac"><h3>월별 매출</h3>${(rev||[]).length?`<table class="ttab"><thead><tr><th>월</th><th>건수</th><th style="text-align:right">합계</th></tr></thead><tbody>${rev.map(x=>`<tr><td>${esc(x.month)}</td><td>${x.requests}</td><td class="n">${won(x.revenue_twd)}</td></tr>`).join('')}</tbody></table>`:'<p class="acMeta">아직 확인된 입금이 없어요.</p>'}</div>
- <div class="ac"><h3>가격·입금 안내 설정</h3>
+ </div>
+ <div class="ac" data-pay><h3>가격·입금 안내 설정</h3>
  <label class="fld">이용권 1회 가격 (NT$)<input type="number" id="sP" min="1" step="10" value="${+(S.price_per_credit_twd??200)}"></label>
  <label class="fld">이용권 1회 = 녹음 몇 분까지<select id="sU">${[60,120,180,240,300,600].map(x=>`<option value="${x}"${+(S.credit_unit_seconds??180)===x?' selected':''}>${x/60}분</option>`).join('')}</select></label>
  <label class="fld">영업세 알림선 (NT$/월)<input type="number" id="sA" min="0" step="1000" value="${alert}"></label>
