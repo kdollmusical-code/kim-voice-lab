@@ -21,6 +21,8 @@ button:focus-visible,.btn:focus-within{outline:3px solid var(--teal);outline-off
 .note{font-size:13px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+var SIMPLE_DEFAULT=false;{const q=new URLSearchParams(location.search).get('simple');if(q==='1'||(SIMPLE_DEFAULT&&q!=='0'))document.documentElement.classList.add('simple')}</script>
 </head>
 <body>
 
@@ -367,6 +369,7 @@ main section[hidden]{display:none}
  <div class="seg" id="earMode" role="group" aria-label="題目類型"><button type="button" data-m="match" aria-pressed="true">跟著唱</button><button type="button" data-m="interval" aria-pressed="false">唱音程</button><button type="button" data-m="melody" aria-pressed="false">唱旋律</button><button type="button" data-m="listen" aria-pressed="false">聽音程</button></div>
  <div class="earRange"><label>最低音 <select id="earLo"></select></label><label>最高音 <select id="earHi"></select></label></div>
  <label class="earHide"><input type="checkbox" id="earHide" checked> 隱藏音名・只看樂譜唱</label>
+ <div class="earRange" id="earSpdW" hidden><label><span>旋律播放速度</span> <select id="earSpd"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label></div>
  <div class="earCard">
   <p class="earQ" id="earQ">按「聽題目」開始</p>
   <p class="earT" id="earT">–</p>
@@ -405,13 +408,13 @@ main section[hidden]{display:none}
   <li><b>分析錄音檔</b> ・上傳語音備忘錄（m4a、mp3、wav）會分析整段，可以用下方播放列邊聽邊看每個位置的結果。 <b>看範例</b>可以先用範例聲音體驗。</li>
   <li><b>音高</b> ・目前的音、音分誤差、音高曲線。</li>
   <li><b>換聲</b> ・做警笛音時，聲音斷掉或音色改變的位置。</li>
-  <li><b>共振峰</b> ・母音與共鳴（F1・F2・F3）、歌手共振峰。</li>
-  <li><b>頻譜圖</b> ・用顏色顯示泛音和共振峰。</li>
-  <li><b>音域</b> ・最低音、最高音和各音高的音量範圍。</li>
-  <li><b>各音緊繃度</b> ・和自己舒服的音相比的壓迫傾向（不是診斷）。</li>
+  <li class="adv"><b>共振峰</b> ・母音與共鳴（F1・F2・F3）、歌手共振峰。</li>
+  <li class="adv"><b>頻譜圖</b> ・用顏色顯示泛音和共振峰。</li>
+  <li class="adv"><b>音域</b> ・最低音、最高音和各音高的音量範圍。</li>
+  <li class="adv"><b>各音緊繃度</b> ・和自己舒服的音相比的壓迫傾向（不是診斷）。</li>
   <li><b>發聲器官</b> ・點選部位看說明，即時分析時看聲帶動作。</li>
-  <li><b>視唱聽音</b> ・跟著唱、唱音程、聽音程。</li>
-  <li><b>深度分析</b> ・整合所有結果，整理做得好的地方和練習建議。</li>
+  <li><b>視唱聽音</b> ・跟著唱、唱音程、唱旋律（可選播放速度）、聽音程。</li>
+  <li class="adv"><b>深度分析</b> ・整合所有結果，整理做得好的地方和練習建議。</li>
  </ol>
  <button type="button" class="pclose">關閉</button></div></div>
 <div class="panel" id="setPanel" hidden><div class="pcard" role="dialog" aria-modal="true" aria-labelledby="setH"><h2 id="setH">設定</h2>
@@ -421,6 +424,7 @@ main section[hidden]{display:none}
  <p class="note">環境吵雜就選「較不靈敏」，想抓到小聲的聲音就選「靈敏」。基準音請配合伴奏樂器或合唱團（通常是 440Hz）。</p>
  <div class="earBtns"><button type="button" id="setSave">儲存</button><button type="button" class="pclose">關閉</button></div></div></div>
 <style id="skin-w3">
+.simple #tabs [data-t=form],.simple #tabs [data-t=spec],.simple #tabs [data-t=range],.simple #tabs [data-t=press],.simple #tabs [data-t=report],.simple #lab,.simple .help .adv{display:none}
 
 body{background:var(--bg)}
 button,.btn{border:0;border-radius:22px;background:var(--card);box-shadow:var(--shadow);padding:0 18px}
@@ -497,7 +501,7 @@ button.big{min-height:52px!important;padding:0 28px!important;font-size:17px!imp
 .h3{font-size:18px;margin:18px 0 8px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--onc)}
-.earRange{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px;font-size:14px;color:var(--mut)}
+.earRange[hidden]{display:none}.earRange{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px;font-size:14px;color:var(--mut)}
 .earRange select,.fld input,.fld select{font:inherit;font-size:16px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;margin-left:6px}
 .earCard{background:var(--card);border-radius:24px;padding:20px;box-shadow:var(--shadow);text-align:center}
 .earQ{margin:0;color:var(--mut);font-size:15px}
@@ -878,10 +882,11 @@ function renderForm(){const now=mode==='live'?(frames.length?frames[frames.lengt
 
 const INTV=['小二度','大二度','小三度','大三度','純四度','增四度','純五度','小六度','大六度','小七度','大七度','純八度'];
 const EAR={mode:'match',target:null,ref:null,iv:null,hold:0,done:false,right:0,tries:0};
-let tctx=null;
+let tctx=null,earMute=0; 
 async function playNotes(list,gap=.75){try{tctx=tctx||new (window.AudioContext||window.webkitAudioContext)();await tctx.resume();let t=tctx.currentTime+.05;
  for(const m of list){const f=m2f(m),g=tctx.createGain();g.connect(tctx.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.03);g.gain.exponentialRampToValueAtTime(.08,t+.4);g.gain.exponentialRampToValueAtTime(.0001,t+gap*1.3);
-  [[1,1],[2,.35],[3,.15],[4,.06]].forEach(([k,a])=>{const o=tctx.createOscillator(),og=tctx.createGain();o.type='sine';o.frequency.value=f*k;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+gap*1.3)});t+=gap}}
+  [[1,1],[2,.35],[3,.15],[4,.06]].forEach(([k,a])=>{const o=tctx.createOscillator(),og=tctx.createGain();o.type='sine';o.frequency.value=f*k;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+gap*1.3)});t+=gap}
+ earMute=Math.max(earMute,performance.now()+(t-tctx.currentTime+gap*.3+.25)*1000)}
  catch(e){say('這個畫面無法播放聲音，請到發布的網址再試一次。',true)}}
 const NOTE_OPTS=[];for(let m=36;m<=84;m++)NOTE_OPTS.push(m);
 ['#earLo','#earHi'].forEach(id=>{$(id).innerHTML=NOTE_OPTS.map(m=>`<option value="${m}">${nName(m)}</option>`).join('')});
@@ -905,9 +910,11 @@ function earStaff(list,cur){const el=$('#earStaff');if(!list||!list.length){el.i
   const sh=LET[(m%12+12)%12][1];if(sh){o+=`<text class="acc${c}" x="${x-21}" y="${y+6}">♯</text>`;shp[s]=1}else if(shp[s]){o+=`<text class="acc${c}" x="${x-23}" y="${y+6}">♮</text>`;shp[s]=0}
   o+=`<ellipse class="nt${c}" cx="${x}" cy="${y}" rx="7.5" ry="5.2" transform="rotate(-18 ${x} ${y})"/>`});
  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.maxWidth=Math.min(440,W*1.9)+'px';el.innerHTML=o}
+let earSpd=1;try{const v=+localStorage.getItem('kw-ear-spd');if(v>=.5&&v<=2)earSpd=v}catch(e){}$('#earSpd').value=String(earSpd);
+$('#earSpd').addEventListener('change',e=>{earSpd=+e.target.value||1;try{localStorage.setItem('kw-ear-spd',String(earSpd))}catch(e){}});
 let earHide=true;try{earHide=localStorage.getItem('kw-ear-hide')!=='0'}catch(e){}$('#earHide').checked=earHide;
 $('#earHide').addEventListener('change',e=>{earHide=e.target.checked;try{localStorage.setItem('kw-ear-hide',earHide?'1':'0')}catch(e){}EAR.target=null;newQ(true)});
-function newQ(silent){const[lo,hi]=earRange();EAR.hold=0;EAR.done=false;$('#earRes').textContent='';$('#earRes').className='earRes';$('#earChoices').innerHTML='';$('#earLive').textContent='';
+function newQ(silent){const[lo,hi]=earRange();EAR.hold=0;$('#earNext').classList.remove('pri');EAR.done=false;$('#earRes').textContent='';$('#earRes').className='earRes';$('#earChoices').innerHTML='';$('#earLive').textContent='';
  $('#rollFig').hidden=EAR.mode!=='melody'||earHide;$('#earT').classList.remove('sm');EAR.seq=null;EAR.trace=[];
  if(EAR.mode==='melody'){const len=rnd(4,6),st=[-2,-1,1,2,2,3,4,-3,5];let m=rnd(lo+3,Math.max(lo+3,hi-5));EAR.seq=[m];for(let i=1;i<len;i++){m=clamp(m+st[rnd(0,st.length-1)],lo,hi);EAR.seq.push(m)}EAR.idx=0;EAR.target=EAR.seq[0];EAR.ref=null;
   $('#earQ').textContent=`聽完旋律後，一個音一個音跟著唱（共 ${EAR.seq.length} 個音）`;$('#earT').textContent=earHide?'看著樂譜唱':EAR.seq.map(nName).join(' · ');$('#earT').classList.add('sm');earStaff(EAR.seq,0);drawRoll()}
@@ -917,17 +924,18 @@ function newQ(silent){const[lo,hi]=earRange();EAR.hold=0;EAR.done=false;$('#earR
   else{$('#earQ').textContent='兩個音之間的音程是？';$('#earT').textContent='?';earStaff(null);const opts=new Set([EAR.iv]);while(opts.size<4)opts.add(rnd(1,12));
    $('#earChoices').innerHTML=[...opts].sort((a,b)=>a-b).map(i=>`<button type="button" data-i="${i}">${INTV[i-1]}</button>`).join('')}}
  if(!silent)playQ()}
-function playQ(){if(EAR.target==null)return newQ();if(EAR.mode==='melody')playNotes(EAR.seq,.7);else if(EAR.mode==='match')playNotes([EAR.target],1.2);else if(EAR.mode==='interval')playNotes([EAR.ref],1.2);else playNotes([EAR.ref,EAR.target],.9)}
+function playQ(){if(EAR.target==null)return newQ();if(EAR.mode==='melody')playNotes(EAR.seq,.7/earSpd);else if(EAR.mode==='match')playNotes([EAR.target],1.2);else if(EAR.mode==='interval')playNotes([EAR.ref],1.2);else playNotes([EAR.ref,EAR.target],.9)}
 function earScore(ok){EAR.tries++;if(ok)EAR.right++;$('#earScore').textContent=`答對 ${EAR.right} / ${EAR.tries}`}
-$('#earPlay').addEventListener('click',playQ);$('#earNext').addEventListener('click',newQ);
-$('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));EAR.target=null;$('#earQ').textContent='按「聽題目」開始';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen';$('#rollFig').hidden=true;earStaff(null)});
+$('#earPlay').addEventListener('click',playQ);$('#earNext').addEventListener('click',()=>newQ());
+$('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));EAR.target=null;$('#earQ').textContent='按「聽題目」開始';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen';$('#earSpdW').hidden=EAR.mode!=='melody';$('#earNext').classList.remove('pri');$('#rollFig').hidden=true;earStaff(null)});
 $('#earChoices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||EAR.done)return;EAR.done=true;const ok=+b.dataset.i===EAR.iv;b.classList.add(ok?'right':'wrong');if(!ok)$(`#earChoices [data-i="${EAR.iv}"]`).classList.add('right');
- $('#earRes').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:`可惜，答案是${INTV[EAR.iv-1]}（${nName(EAR.ref)} → ${nName(EAR.target)}）`;$('#earRes').className='earRes'+(ok?'':' no');$('#earT').textContent=`${nName(EAR.ref)} → ${nName(EAR.target)}`;earStaff([EAR.ref,EAR.target]);earScore(ok)});
+ $('#earRes').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:`可惜，答案是${INTV[EAR.iv-1]}（${nName(EAR.ref)} → ${nName(EAR.target)}）`;$('#earRes').className='earRes'+(ok?'':' no');$('#earT').textContent=`${nName(EAR.ref)} → ${nName(EAR.target)}`;earStaff([EAR.ref,EAR.target]);earScore(ok);$('#earNext').classList.add('pri')});
 function earLive(f){if(tab!=='ear'||EAR.mode==='listen'||EAR.target==null||EAR.done)return;
+ if(performance.now()<earMute){EAR.hold=0;$('#earLive').textContent='先仔細聽，播完再唱';return}
  if(!f||f.m==null){$('#earLive').textContent='請發出聲音';return}const c=Math.round((f.m-EAR.target)*100);$('#earLive').textContent=earHide?(Math.abs(c)<=30?'差不多對了':c>0?`比目標高・+${c} 音分`:`比目標低・${c} 音分`):`目前 ${nName(f.m)}・和目標差 ${c>0?'+':''}${c} 音分`;
  $('#earNeedle').style.left=clamp(50+c/2,0,100)+'%';$('#earNeedle').style.background=Math.abs(c)<=30?'var(--teal)':'var(--red)';
- if(EAR.mode==='melody'){EAR.trace.push([EAR.idx,f.m]);if(EAR.trace.length>400)EAR.trace.shift();if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.5){EAR.idx++;EAR.hold=0;EAR.trace=[];earStaff(EAR.seq,EAR.idx);if(EAR.idx>=EAR.seq.length){EAR.done=true;$('#earT').textContent=EAR.seq.map(nName).join(' · ');$('#rollFig').hidden=false;$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);setTimeout(()=>{if(tab==='ear'&&EAR.mode==='melody')newQ()},3500)}else{EAR.target=EAR.seq[EAR.idx]}}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5);drawRoll(f.m);return}
- if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.7){EAR.done=true;$('#earT').textContent=nName(EAR.target);if(EAR.mode==='interval')earStaff([EAR.ref,EAR.target],2);else earStaff([EAR.target],1);$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);setTimeout(()=>{if(tab==='ear')newQ()},1400)}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5)}
+ if(EAR.mode==='melody'){EAR.trace.push([EAR.idx,f.m]);if(EAR.trace.length>400)EAR.trace.shift();if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.5){EAR.idx++;EAR.hold=0;EAR.trace=[];earStaff(EAR.seq,EAR.idx);if(EAR.idx>=EAR.seq.length){EAR.done=true;$('#earT').textContent=EAR.seq.map(nName).join(' · ');$('#rollFig').hidden=false;$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);$('#earNext').classList.add('pri')}else{EAR.target=EAR.seq[EAR.idx]}}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5);drawRoll(f.m);return}
+ if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.7){EAR.done=true;$('#earT').textContent=nName(EAR.target);if(EAR.mode==='interval')earStaff([EAR.ref,EAR.target],2);else earStaff([EAR.target],1);$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);$('#earNext').classList.add('pri')}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5)}
 
 
 function quality(){
@@ -1010,7 +1018,8 @@ labApply();
 
 /* ---------- tabs ---------- */
 let tab='pitch';
-function show(t){if(t!=='organ'&&typeof labStop==='function'&&LAB.on)labStop();tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='s-'+t);try{localStorage.setItem('kw-tab-zh',t)}catch(e){}renderTab()}
+const SIMPLE=document.documentElement.classList.contains('simple');if(SIMPLE)document.querySelectorAll('#tabs [data-t=form],#tabs [data-t=spec],#tabs [data-t=range],#tabs [data-t=press],#tabs [data-t=report]').forEach(b=>b.remove());
+function show(t){let keep=0;if(SIMPLE&&!document.querySelector(`#tabs [data-t="${t}"]`)){t='pitch';keep=1}if(t!=='organ'&&typeof labStop==='function'&&LAB.on)labStop();tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='s-'+t);if(!keep)try{localStorage.setItem('kw-tab-zh',t)}catch(e){}renderTab()}
 function renderTab(){if(tab==='pitch'&&mode!=='live'&&frames.length)drawTrace($('#cvPitch'),frames,frames[0].t,frames[frames.length-1].t,{cursor});
  if(tab==='pitch'&&!frames.length)drawTrace($('#cvPitch'),[],0,8);
  if(tab==='reg')renderReg();if(tab==='range')renderRange();if(tab==='press')renderPress();if(tab==='form')renderForm();
