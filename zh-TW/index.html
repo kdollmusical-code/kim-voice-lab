@@ -1128,7 +1128,7 @@ const LOC=document.documentElement.lang.startsWith('zh')?'zh-TW':'ko-KR';
 const fmtD=d=>new Date(d).toLocaleString(LOC,{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));return t('dur',{m:Math.floor(s/60),s:s%60})};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const A={liveFrom:0,sb:null,user:null,prof:null,uid:undefined,view:'rec',sel:null,loading:null,loadErr:false,flash:'',savedKey:'',newRecs:new Set(),cleanup:[]};
+const A={liveFrom:0,liveSec:0,sb:null,user:null,prof:null,uid:undefined,view:'rec',sel:null,loading:null,loadErr:false,flash:'',savedKey:'',newRecs:new Set(),cleanup:[]};
 const price=()=>+(A.settings?.price_per_credit_twd??200),unitS=()=>+(A.settings?.credit_unit_seconds??180),unitMin=()=>Math.round(unitS()/60);
 const MAXB=50*1024*1024;
 
@@ -1223,12 +1223,12 @@ async function saveNow(auto){if(!ready())return;const live=!KW.lastBlob(),from=l
  const key=(live?'L':'F')+':'+from+':'+n+':'+t0;if(key===A.savedKey){if(!auto)KW.say(t('already'));return}A.savedKey=key;
  const r2=x=>x==null?null:Math.round(x*1000)/1000;
  const stats={v:1,src:live?'live':'file',lo:S.lo,hi:S.hi,med:S.med!=null?Math.round(S.med*10)/10:null,ratio:r2(S.ratio),segs:S.segs,in10:r2(Q.in10),in25:r2(Q.in25),medDev:Q.medDev,pressFrom:Q.pressFrom};
- const{error}=await A.sb.from('practice_sessions').insert({duration_s:Math.round(S.time),stats});
+ const{error}=await A.sb.from('practice_sessions').insert({duration_s:Math.round(live&&A.liveSec?A.liveSec:S.time),stats});
  if(error){A.savedKey='';return KW.say(errT(error),true)}KW.say(t(auto?'autoSaved':'saved'))}
 $('#saveRec').addEventListener('click',()=>saveNow(false));
 $('#sendRec').addEventListener('click',()=>{A.preset=KW.lastBlob();A.sel=null;openAcc('rec')});
 addEventListener('kw:change',updRow);
-addEventListener('kw:livestop',e=>{A.liveFrom=e.detail.from;updRow();if(ready()&&e.detail.session>=30&&KW.summary(e.detail.from).S.v.length>=100)saveNow(true)});
+addEventListener('kw:livestop',e=>{A.liveFrom=e.detail.from;A.liveSec=e.detail.session;updRow();if(ready()&&e.detail.session>=30&&KW.summary(e.detail.from).S.v.length>=100)saveNow(true)});
 
 
 const MIMES=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
@@ -1302,11 +1302,12 @@ async function vRecDetail(v,id){v.innerHTML=`<p class="amsg">${t('loading')}</p>
  $('#rBack').onclick=()=>{A.sel=null;render()};
  v.querySelectorAll('.ts').forEach(b=>b.onclick=()=>{const a=$('#rAud');a.currentTime=+b.dataset.t;a.play().catch(()=>{})});
  $('#rAna').onclick=async()=>{const u=urls[r.storage_path];if(!u)return;msg(t('loading'));try{const blob=await (await fetch(u)).blob();$('#accPanel').hidden=true;await KW.loadBlob(blob,fmtD(r.created_at),'sent')}catch(e){msg(errT(e),1)}};
- $('#rDel').onclick=async()=>{if(!confirm(t('delRecAsk')))return;$('#rDel').disabled=true;try{await wipeRecs([r])}catch(e){$('#rDel').disabled=false;return msg(t('delFail')+' ('+errT(e)+')',1)}A.sel=null;render();KW.say(t('deleted'))}}
+ $('#rDel').onclick=async()=>{if(!confirm(t('delRecAsk')))return;$('#rDel').disabled=true;try{await wipeRecs([r])}catch(e){$('#rDel').disabled=false;console.warn(e);return msg(t('delFail'),1)}A.sel=null;render();KW.say(t('deleted'))}}
 async function wipeRecs(recs){const chk=x=>{if(x&&x.error)throw x.error;return x};
  for(const r of recs){const pre=`${A.user.id}/${r.id}`;const{data:fs}=chk(await A.sb.storage.from('replies').list(pre,{limit:100}));
-  if(fs&&fs.length)chk(await A.sb.storage.from('replies').remove(fs.map(f=>`${pre}/${f.name}`)));
+  if(fs&&fs.length){chk(await A.sb.storage.from('replies').remove(fs.map(f=>`${pre}/${f.name}`)));const{data:left}=chk(await A.sb.storage.from('replies').list(pre,{limit:100}));if(left&&left.some(f=>fs.some(g=>g.name===f.name)))throw new Error('reply not deleted')}
   chk(await A.sb.storage.from('recordings').remove([r.storage_path]));
+  {const i=r.storage_path.lastIndexOf('/'),{data:left}=chk(await A.sb.storage.from('recordings').list(r.storage_path.slice(0,i),{search:r.storage_path.slice(i+1),limit:5}));if(left&&left.some(f=>f.name===r.storage_path.slice(i+1)))throw new Error('file not deleted')}
   const{count}=chk(await A.sb.from('recordings').delete({count:'exact'}).eq('id',r.id));if(count===0)throw new Error('not deleted')}}
 async function checkNew(){if(!A.user||A.prof?.role==='teacher')return;const{data}=await A.sb.from('comments').select('recording_id,created_at').limit(1000);if(!data)return;
  A.newRecs=new Set(data.filter(c=>Date.parse(c.created_at)>Date.parse(ls.get('kw-seen-'+c.recording_id)||0)).map(c=>c.recording_id));
@@ -1338,7 +1339,7 @@ function vMe(v){const P=A.prof;v.innerHTML=`<div class="ac"><h3>${t('meH')}</h3>
  $('#mSave').onclick=async()=>{const name=$('#mName').value.trim();if(!name)return msg(t('needName'),1);const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#mLine').value.trim()||null}).eq('id',A.user.id).select().single();if(error)return msg(errT(error),1);A.prof=data;msg(t('savedMe'),2)};
  $('#mWipe').onclick=async()=>{if(!confirm(t('wipeAsk')))return;msg(t('loading'),0,'aMsg2');
   try{const{data:recs,error:e1}=await A.sb.from('recordings').select('id,storage_path').eq('user_id',A.user.id);if(e1)throw e1;await wipeRecs(recs||[]);
-   const{error}=await A.sb.from('practice_sessions').delete().eq('user_id',A.user.id);if(error)throw error;msg(t('wiped'),2,'aMsg2')}catch(e){msg(t('delFail')+' ('+errT(e)+')',1,'aMsg2')}};
+   const{error}=await A.sb.from('practice_sessions').delete().eq('user_id',A.user.id);if(error)throw error;msg(t('wiped'),2,'aMsg2')}catch(e){console.warn(e);msg(t('delFail'),1,'aMsg2')}};
  $('#mDel').onclick=async()=>{if(!confirm(t('delAccAsk')))return;const{data,error}=await A.sb.from('profiles').update({deletion_requested_at:new Date().toISOString()}).eq('id',A.user.id).select().single();if(error)return msg(errT(error),1,'aMsg2');A.prof=data;vMe(v);msg(t('delAccDone'),2,'aMsg2')}}
 
 
