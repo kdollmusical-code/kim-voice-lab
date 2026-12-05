@@ -1133,6 +1133,16 @@ window.KW={stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames
 .udot{width:10px;height:10px;border-radius:5px;background:var(--acc);display:inline-block;margin-left:auto}
 .ntc .nb{margin:8px 0 4px}
 .les h4{margin:12px 0 2px;font-size:14px;color:var(--mut)}.les h4:first-of-type{margin-top:8px}
+.lvc .lvn{font-family:"LXGW WenKai TC",serif;font-size:24px;font-weight:700;color:var(--acc);line-height:1}
+.stairs{display:flex;align-items:flex-end;gap:4px;height:48px;margin:12px 0 14px}
+.stairs i{flex:1;background:var(--soft);border-radius:6px 6px 3px 3px}.stairs i.on{background:var(--acc);opacity:.45}.stairs i.cur{background:var(--acc)}
+.axr{display:grid;grid-template-columns:6.5em 1fr 2.6em;gap:8px;align-items:center;font-size:14px;margin:6px 0}.axr b{text-align:right;font-size:13px}
+.axb{height:10px;border-radius:5px;background:var(--soft);position:relative}.axb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--teal)}
+.axb u{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink)}
+.lvd summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:44px;display:flex;align-items:center}
+.h3s{font-size:15px;margin:16px 0 2px}.lvSeg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0}.lvSeg>span{min-width:6.5em;font-size:14px}
+.lvSeg .seg{margin:0;gap:4px}.lvSeg .seg button{min-width:44px;padding:0 8px;justify-content:center}.lvInfo{margin:8px 0 4px;padding:10px 12px;border-radius:14px;background:var(--soft)}.lvInfo p{margin:4px 0}
+.lvEd{border-top:1px solid var(--line)}.lvEd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.lvReq{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0 8px}
 .pill.k-important{background:var(--red);color:#fff}.pill.k-practice{color:var(--teal)}
 </style>
 <script>
@@ -1170,12 +1180,12 @@ window.KW={stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames
 "dangerH":"기록 지우기·계정 삭제","wipe":"내 연습 기록·녹음·레슨 메모 모두 지우기","wipeAsk":"연습 기록과 보낸 녹음, 받은 답장, 내가 남긴 레슨 메모를 모두 지울까요? 되돌릴 수 없어요. (입금 기록과 선생님이 쓴 레슨 기록은 남아요)","wiped":"모두 지웠어요.",
 "delAcc":"계정 삭제 요청","delAccAsk":"계정 삭제를 요청할까요? 선생님이 30일 안에 계정과 모든 기록을 지워요.","delAccDone":"삭제 요청을 보냈어요. 30일 안에 처리돼요.","delAccPending":"계정 삭제 요청됨 ({d})",
 "saved":"연습 기록을 저장했어요.","autoSaved":"연습 기록을 내 계정에 저장했어요.","already":"이미 저장한 기록이에요.","newReply":"선생님 답장이 도착했어요. ‘내 계정’에서 확인해 보세요.",
-"eRate":"너무 자주 요청했어요. 1분쯤 기다렸다가 다시 해 주세요.","eCredit":"이용권이 부족해요. ‘이용권’ 탭에서 충전해 주세요.","eConsent":"개인정보 동의가 필요해요.","eNet":"인터넷 연결을 확인해 주세요.","eGoogle":"Google 로그인이 아직 준비되지 않았어요. 이메일로 로그인해 주세요.","eCode":"코드가 맞지 않거나 만료됐어요. 메일을 다시 받아 주세요.","eGen":"문제가 생겼어요. 잠시 뒤 다시 해 주세요.","sep":" · ","delFail":"지우지 못한 것이 있어요. 잠시 뒤 다시 해 주세요.","tab_les":"레슨","noLes":"아직 공유된 레슨 기록이 없어요. 레슨이 끝나면 선생님이 여기에 오늘 배운 것을 남겨 드려요.","lesNo":"{n}회차","les_warmup":"오늘 발성","les_songs":"배운 곡","les_good":"잘된 부분","les_todo":"아직 어려운 부분","les_goal":"다음 레슨까지 목표","lesGoal":"목표: ","lesEmpty":"아직 내용이 없어요.","myLesNote":"내 메모","myLesNoteH":"느낀 점이나 선생님께 묻고 싶은 것을 남겨 두세요. 선생님도 볼 수 있어요.","myLesNotePh":"예: 후렴 들어가기 전에 숨이 부족했어요","addNote":"메모 남기기","newLesMark":"새 기록","newLes":"새 레슨 기록이 도착했어요. ‘내 계정’ → ‘레슨’에서 볼 수 있어요.","reConsent":"개인정보 동의서 내용이 바뀌었어요. 다시 읽고 동의해 주세요.","tab_lib":"자료실","fImg":"이미지","fAud":"음원","fFile":"파일","forMe":"나에게 온 자료","forAll":"전체","catAll":"전체","cat_vocal":"발성 연습","cat_sight":"시창","cat_song":"곡","cat_etc":"기타","download":"받기","noLib":"아직 볼 수 있는 자료가 없어요.","libNote":"선생님이 올린 악보·연습 자료예요. 레슨용 악보는 혼자 연습할 때만 쓰고, 다른 사람에게 보내거나 올리지 말아 주세요.","les_files":"오늘 쓴 자료","ntc":"선생님 공지","ntcUnread":"안 읽음 {n}개","allRead":"모두 읽음","noNtc":"아직 선생님 공지가 없어요.","k_important":"중요","k_practice":"연습","k_info":"안내","unread":"안 읽음","ntcUntil":"{d}까지 보여요","newNtc":"선생님 공지가 새로 왔어요. 위의 종 아이콘을 눌러 보세요.","noAgree":"동의하지 않음 (계정 삭제 요청)","noAgreeAsk":"동의하지 않으면 계정 기능을 쓸 수 없어요. 계정 삭제를 요청하고 로그아웃할까요? (발성 분석은 그대로 쓸 수 있어요)"
+"eRate":"너무 자주 요청했어요. 1분쯤 기다렸다가 다시 해 주세요.","eCredit":"이용권이 부족해요. ‘이용권’ 탭에서 충전해 주세요.","eConsent":"개인정보 동의가 필요해요.","eNet":"인터넷 연결을 확인해 주세요.","eGoogle":"Google 로그인이 아직 준비되지 않았어요. 이메일로 로그인해 주세요.","eCode":"코드가 맞지 않거나 만료됐어요. 메일을 다시 받아 주세요.","eGen":"문제가 생겼어요. 잠시 뒤 다시 해 주세요.","sep":" · ","delFail":"지우지 못한 것이 있어요. 잠시 뒤 다시 해 주세요.","tab_les":"레슨","noLes":"아직 공유된 레슨 기록이 없어요. 레슨이 끝나면 선생님이 여기에 오늘 배운 것을 남겨 드려요.","lesNo":"{n}회차","les_warmup":"오늘 발성","les_songs":"배운 곡","les_good":"잘된 부분","les_todo":"아직 어려운 부분","les_goal":"다음 레슨까지 목표","lesGoal":"목표: ","lesEmpty":"아직 내용이 없어요.","myLesNote":"내 메모","myLesNoteH":"느낀 점이나 선생님께 묻고 싶은 것을 남겨 두세요. 선생님도 볼 수 있어요.","myLesNotePh":"예: 후렴 들어가기 전에 숨이 부족했어요","addNote":"메모 남기기","newLesMark":"새 기록","newLes":"새 레슨 기록이 도착했어요. ‘내 계정’ → ‘레슨’에서 볼 수 있어요.","reConsent":"개인정보 동의서 내용이 바뀌었어요. 다시 읽고 동의해 주세요.","tab_lib":"자료실","fImg":"이미지","fAud":"음원","fFile":"파일","forMe":"나에게 온 자료","forAll":"전체","catAll":"전체","cat_vocal":"발성 연습","cat_sight":"시창","cat_song":"곡","cat_etc":"기타","download":"받기","noLib":"아직 볼 수 있는 자료가 없어요.","libNote":"선생님이 올린 악보·연습 자료예요. 레슨용 악보는 혼자 연습할 때만 쓰고, 다른 사람에게 보내거나 올리지 말아 주세요.","les_files":"오늘 쓴 자료","ntc":"선생님 공지","ntcUnread":"안 읽음 {n}개","allRead":"모두 읽음","noNtc":"아직 선생님 공지가 없어요.","k_important":"중요","k_practice":"연습","k_info":"안내","unread":"안 읽음","ntcUntil":"{d}까지 보여요","newNtc":"선생님 공지가 새로 왔어요. 위의 종 아이콘을 눌러 보세요.","noAgree":"동의하지 않음 (계정 삭제 요청)","noAgreeAsk":"동의하지 않으면 계정 기능을 쓸 수 없어요. 계정 삭제를 요청하고 로그아웃할까요? (발성 분석은 그대로 쓸 수 있어요)","ax_pitch":"음정","ax_rhythm":"박자·리듬","ax_voice":"발성·호흡","ax_style":"스타일","ax_expr":"연기·표현","lvH":"내 레벨","lvToNext":"Lv.{n}까지 {k}개 남음","lvReady":"Lv.{n} 조건 충족 · 선생님 확인 대기","lvTop":"가장 높은 단계","lvStair":"10단계 중 {n}단계","lvNextCond":"Lv.{n} 조건: ","lvPts":"{n}점 이상","lvReqMet":"점수 조건 충족","lvTeacher":" + 선생님 확인","lvMark":"막대의 세로선 = 다음 레벨에 필요한 점수","lvWhat":"레벨 설명 보기","lvHow":"레슨이 끝나면 선생님이 항목마다 1~5점을 매겨요(가장 최근 점수가 보여요). 앱 측정값은 참고용이고, 조건을 채운 뒤 선생님이 확인해야 레벨이 올라가요."
 };/*}L*/
 const SB_URL='https://ikcmituewpvtefpxkeps.supabase.co',SB_KEY='sb_publishable_1vmxW0gx-_5Yt2mLRjVD-g_2NF1rbrL';
 const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js',SB_SRI='sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ';
 const GOOGLE_LOGIN=false; /* Google 로그인 버튼: Google Cloud OAuth 설정 뒤 true로 (Kim 요청 2026-12-05 당분간 숨김) */
-const TEACHER_JS='teacher.js?v=4';
+const TEACHER_JS='teacher.js?v=5';
 const $=s=>document.querySelector(s),KW=window.KW;
 const SEP=L.sep;
 const t=(k,o)=>{let v=L[k]??k;if(o)for(const n in o)v=v.split('{'+n+'}').join(o[n]);return v};
@@ -1371,15 +1381,33 @@ async function checkNew(){if(!A.user||A.prof?.role==='teacher')return;const[{dat
  A.newRecs=new Set(data.filter(c=>Date.parse(c.created_at)>Date.parse(ls.get('kw-seen-'+c.recording_id)||0)).map(c=>c.recording_id));
  $('#accDot').hidden=!(A.newRecs.size||A.newLes);if(A.newRecs.size&&!A.toldNew){A.toldNew=true;KW.say(t('newReply'))}else if(A.newLes&&!A.toldLes){A.toldLes=true;KW.say(t('newLes'))}}
 
+/* ---------- 레벨 (A 계단) ---------- */
+const AX=['pitch','rhythm','voice','style','expr'];
+const lvTable=()=>Array.isArray(A.settings?.level_table)?A.settings.level_table:[];
+const lvName=x=>x?((LOC==='zh-TW'?x.zh:x.ko)||x.ko||''):'';
+const lvDesc=x=>x?((LOC==='zh-TW'?x.dzh:x.dko)||x.dko||''):'';
+function latestScores(lessons,scores){const ord=new Map(lessons.map((l,i)=>[l.id,i])),S={};
+ scores.filter(s=>ord.has(s.lesson_id)).sort((a,b)=>ord.get(a.lesson_id)-ord.get(b.lesson_id)).forEach(s=>{if(S[s.axis]==null)S[s.axis]=s.score});return S}
+function levelHTML(cur,S){const tb=lvTable(),me=tb.find(x=>x.lv===cur)||{lv:cur},nx=tb.find(x=>x.lv===cur+1),need=nx?AX.filter(a=>(nx.req?.[a]||0)>(S[a]||0)):[];
+ return`<div class="ac lvc"><div class="lrow"><span class="lvn">Lv.${cur}</span><b>${esc(lvName(me))}</b>${nx?`<span class="pill">${need.length?t('lvToNext',{n:nx.lv,k:need.length}):t('lvReady',{n:nx.lv})}</span>`:`<span class="pill ok">${t('lvTop')}</span>`}</div>
+ <div class="stairs" role="img" aria-label="${esc(t('lvStair',{n:cur}))}">${[...Array(10)].map((_,i)=>`<i class="${i+1<cur?'on':i+1===cur?'cur':''}" style="height:${28+i*8}%"></i>`).join('')}</div>
+ ${AX.map(a=>{const s=S[a],r=nx?.req?.[a];return`<div class="axr"><span>${t('ax_'+a)}</span><div class="axb"><i style="width:${(s||0)*20}%"></i>${r?`<u style="left:calc(${r*20}% - 1px)"></u>`:''}</div><b>${s?s+'/5':'–'}</b></div>`}).join('')}
+ ${nx?`<p class="acMeta">${t('lvNextCond',{n:nx.lv})}${need.length?need.map(a=>`${t('ax_'+a)} ${t('lvPts',{n:nx.req[a]})}`).join(SEP):t('lvReqMet')}${t('lvTeacher')}</p><p class="acMeta">${t('lvMark')}</p>`:''}
+ <details class="lvd"><summary>${t('lvWhat')}</summary>${lvDesc(me)?`<p class="acMeta"><b>Lv.${cur} ${esc(lvName(me))}</b> — ${esc(lvDesc(me))}</p>`:''}${nx&&lvDesc(nx)?`<p class="acMeta"><b>Lv.${nx.lv} ${esc(lvName(nx))}</b> — ${esc(lvDesc(nx))}</p>`:''}<p class="acMeta">${t('lvHow')}</p></details></div>`}
+
 /* ---------- 레슨 기록 (학생) ---------- */
 const LF=['warmup','songs','good','todo','goal'];
 const lesNew=l=>Date.parse(l.updated_at)>Date.parse(ls.get('kw-lseen-'+l.id)||0);
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString(LOC,{year:'numeric',month:'long',day:'numeric'});
 async function vLes(v){if(A.selL)return vLesDetail(v,A.selL);v.innerHTML=`<p class="amsg">${t('loading')}</p>`;
- const{data,error}=await A.sb.from('lessons').select('id,lesson_date,no,goal,updated_at').eq('student_id',A.user.id).order('lesson_date',{ascending:false}).order('created_at',{ascending:false}).limit(100);
+ const[{data,error},{data:lvr},{data:sc}]=await Promise.all([A.sb.from('lessons').select('id,lesson_date,no,goal,updated_at').eq('student_id',A.user.id).order('lesson_date',{ascending:false}).order('created_at',{ascending:false}).limit(100),
+  A.sb.from('student_levels').select('level').eq('user_id',A.user.id).maybeSingle(),A.sb.from('lesson_scores').select('lesson_id,axis,score').limit(1000),
+  A.sb.from('settings').select('value').eq('key','level_table').maybeSingle().then(r=>{if(r.data&&A.settings)A.settings.level_table=r.data.value;return r})]);
  if(error){v.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}
- if(!data.length){v.innerHTML=`<div class="ac"><p>${t('noLes')}</p></div>`;return}
- v.innerHTML=`<ul class="acList" id="lesList">${data.map(l=>`<li class="go" tabindex="0" role="button" data-id="${esc(l.id)}"><div class="lrow"><b>${fmtDate(l.lesson_date)}</b>${l.no?`<span class="pill">${t('lesNo',{n:l.no})}</span>`:''}${lesNew(l)?`<span class="pill new">${t('newLesMark')}</span>`:''}</div>${l.goal?`<div class="acMeta">${t('lesGoal')}${esc(l.goal.slice(0,60))}</div>`:''}</li>`).join('')}</ul>`;
+ /* 선생님이 레벨을 정했거나 점수를 매긴 학생에게만 레벨 카드 */
+ const lv=(lvr||sc?.length)&&lvTable().length?levelHTML(lvr?.level||1,latestScores(data,sc||[])):'';
+ if(!data.length){v.innerHTML=`${lv}<div class="ac"><p>${t('noLes')}</p></div>`;return}
+ v.innerHTML=`${lv}<ul class="acList" id="lesList">${data.map(l=>`<li class="go" tabindex="0" role="button" data-id="${esc(l.id)}"><div class="lrow"><b>${fmtDate(l.lesson_date)}</b>${l.no?`<span class="pill">${t('lesNo',{n:l.no})}</span>`:''}${lesNew(l)?`<span class="pill new">${t('newLesMark')}</span>`:''}</div>${l.goal?`<div class="acMeta">${t('lesGoal')}${esc(l.goal.slice(0,60))}</div>`:''}</li>`).join('')}</ul>`;
  const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();A.selL=li.dataset.id;render()};
  const ul=v.querySelector('#lesList');ul.onclick=go;ul.onkeydown=go}
 async function vLesDetail(v,id){v.innerHTML=`<p class="amsg">${t('loading')}</p>`;

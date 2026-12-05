@@ -144,18 +144,21 @@ async function vStudents(v){loading(v);const{data,error}=await sb().rpc('student
   <div class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${fmtD(s.created_at)} · 마지막 연습 ${s.last_practice?fmtD(s.last_practice):'없음'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</div></li>`).join('')}</ul>`:'<p class="acMeta">아직 가입한 학생이 없어요.</p>';
  const ul=v.querySelector('.acList');if(ul){const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.stu=li.dataset.id;render()};ul.onclick=go;ul.onkeydown=go}}
 async function vStudent(v,id){loading(v);
- const[{data:ov},{data:prac},{data:recs},{data:bal},{data:lesR}]=await Promise.all([sb().rpc('student_overview'),sb().from('practice_sessions').select('id,started_at,duration_s,stats').eq('user_id',id).order('started_at',{ascending:false}).limit(200),sb().from('recordings').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(100),sb().rpc('credit_balance',{p_user:id}),lesWithCounts(sb().from('lessons').select('id,student_id,lesson_date,no,goal,shared').eq('student_id',id).order('lesson_date',{ascending:false}).order('created_at',{ascending:false}).limit(100)).then(r=>({data:r.data||[]}))]);
+ const[{data:ov},{data:prac},{data:recs},{data:bal},{data:lvR},{data:lesR}]=await Promise.all([sb().rpc('student_overview'),sb().from('practice_sessions').select('id,started_at,duration_s,stats').eq('user_id',id).order('started_at',{ascending:false}).limit(200),sb().from('recordings').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(100),sb().rpc('credit_balance',{p_user:id}),sb().from('student_levels').select('level').eq('user_id',id).maybeSingle().then(r=>({data:r.data})),lesWithCounts(sb().from('lessons').select('id,student_id,lesson_date,no,goal,shared').eq('student_id',id).order('lesson_date',{ascending:false}).order('created_at',{ascending:false}).limit(100)).then(r=>({data:r.data||[]}))]);
  const s=(ov||[]).find(x=>x.id===id)||{};
  v.innerHTML=`<div class="earBtns lft"><button type="button" id="tBack">← 학생 목록</button></div>
  <div class="ac"><h3>${esc(s.name||'(이름 없음)')}</h3><p class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${s.created_at?fmtD(s.created_at):'–'} · 동의 ${s.privacy_consent_at?fmtD(s.privacy_consent_at):'아직'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</p>
  ${s.deletion_requested_at?`<p class="warnT">계정 삭제 요청 (${fmtD(s.deletion_requested_at)}) · 30일 안에 처리: Supabase 대시보드 → Authentication → Users에서 이 학생을 삭제하면 연습·녹음·코멘트 기록이 지워지고, 입금 기록(금액·송금자 이름)은 세무용으로 계정 연결 없이 남아요. 녹음 파일은 먼저 Storage의 recordings·replies 버킷에서 ${esc(id)} 폴더를 지우세요.</p>`:''}</div>
  <div class="ac"><h3>이용권</h3><p class="big2">${bal??0}회</p><div class="earBtns lft"><input type="number" id="tAdj" step="1" value="1" aria-label="더하거나 뺄 횟수" style="max-width:120px"><input type="text" id="tAdjMemo" maxlength="200" placeholder="사유 (예: 레슨 보너스, 길이 차이 조정)"></div>
  <div class="earBtns lft" style="margin-top:8px"><button type="button" class="pri" id="tAdjGo">이용권 조정</button></div><p class="acMeta">양수는 더하기, 음수는 빼기. 입금 확인은 ‘입금 확인’ 탭에서 하세요(매출에 잡혀요).</p><p class="amsg" id="tMsg"></p></div>
+ <div class="ac"><h3>레벨</h3><div class="earBtns lft"><select id="tLv" aria-label="레벨">${[...Array(10)].map((_,i)=>`<option value="${i+1}"${i+1===(lvR?.level||1)?' selected':''}>Lv.${i+1} ${esc(lvNm(i+1))}</option>`).join('')}</select><button type="button" class="pri" id="tLvGo">레벨 저장</button></div>
+ <p class="acMeta">${lvR?'':'아직 정하지 않았어요 — 레벨을 저장하거나 레슨 점수를 매기면 학생 화면에 레벨 카드가 보여요. '}올릴 때는 보통 레슨 기록의 ‘올리기’ 버튼(조건 확인)을 쓰고, 처음 정할 때·내릴 때 여기서 바꿔요.</p><p class="amsg" id="lvMsg"></p></div>
  <h3 class="h3">레슨 기록</h3><div class="earBtns lft"><button type="button" class="pri" id="tLesNew">이 학생 레슨 기록 쓰기</button></div>${lesR.length?`<ul class="acList" id="tLes">${lesR.map(l=>lesItem(l,false)).join('')}</ul>`:'<p class="acMeta">아직 없어요.</p>'}
  <h3 class="h3">보낸 녹음</h3>${(recs||[]).length?`<ul class="acList" id="tRecs">${recs.map(r=>`<li class="go" tabindex="0" role="button" data-id="${esc(r.id)}"><div class="lrow"><b>${fmtD(r.created_at)}</b><span class="pill${r.status==='done'?' ok':''}">${r.status==='done'?'답변 완료':'새로 옴'}</span></div><div class="acMeta">${fmtDur(r.duration_s)}${r.note?' · '+esc(r.note.slice(0,60)):''}</div></li>`).join('')}</ul>`:'<p class="acMeta">없어요.</p>'}
  <h3 class="h3">연습 기록</h3><div id="tPrac"></div>`;
  KA.practiceView($('#tPrac'),prac||[]);
  $('#tBack').onclick=()=>{T.stu=null;render()};
+ $('#tLvGo').onclick=async()=>{const n=+$('#tLv').value;if(!confirm(`Lv.${n}(${lvNm(n)})${ro(n)} 저장할까요? 학생 화면에 바로 보여요.`))return;$('#tLvGo').disabled=true;try{await setLevel(id,n);KA.msg('저장했어요.',2,'lvMsg')}catch(e){KA.msg(errT(e),1,'lvMsg')}$('#tLvGo').disabled=false};
  $('#tLesNew').onclick=()=>{T.les='new';T.lesStu=id;T.lesBack='stu';render()};bindLes($('#tLes'),'stu');
  $('#tAdjGo').onclick=async()=>{const d=Math.trunc(+$('#tAdj').value);if(!d)return msg('0이 아닌 숫자를 넣어 주세요.',1);if(!confirm(`이용권을 ${d>0?'+':''}${d}회 조정할까요?`))return;
   const{error}=await sb().from('credit_tx').insert({user_id:id,delta:d,reason:'adjust',memo:$('#tAdjMemo').value.trim()||null});if(error)return msg(errT(error),1);render()};
@@ -231,6 +234,26 @@ async function vMatEdit(v,id){loading(v);
   const{error}=await sb().from('materials').delete().eq('id',id);if(error)return msg(errT(error),1);
   const{data:rm,error:se}=await sb().storage.from('materials').remove([m.storage_path]);if(se||!rm?.length)alert('자료는 지웠지만 저장소 파일을 지우지 못했어요(학생은 받을 수 없어요). Supabase Storage › materials에서 '+m.storage_path+' 파일을 지워 주세요.');T.mat=null;render()}}
 
+/* ---------- 레벨 ---------- */
+const AXK={pitch:'음정',rhythm:'박자·리듬',voice:'발성·호흡',style:'스타일',expr:'연기·표현'};
+const lvT=()=>Array.isArray(T.settings.level_table)?T.settings.level_table:[];
+const lvNm=lv=>lvT().find(x=>x.lv===lv)?.ko||'';
+const ro=n=>[3,6,10].includes(+n)?'으로':'로';/* Lv.3으로·Lv.4로 */
+async function stuLevel(id){const{data}=await sb().from('student_levels').select('level').eq('user_id',id).maybeSingle();return data?.level||1}
+/* 학생의 레슨별 점수 중 축마다 가장 최근 값 (skip 레슨 제외) */
+async function latestAll(id,skip){const{data:ls}=await sb().from('lessons').select('id').eq('student_id',id).order('lesson_date',{ascending:false}).order('created_at',{ascending:false}).limit(200);
+ const ids=(ls||[]).map(l=>l.id).filter(x=>x!==skip),S={};if(ids.length){const{data:sc}=await sb().from('lesson_scores').select('lesson_id,axis,score').in('lesson_id',ids);const ord=new Map(ids.map((x,i)=>[x,i]));
+  (sc||[]).filter(s=>ord.has(s.lesson_id)).sort((a,b)=>ord.get(a.lesson_id)-ord.get(b.lesson_id)).forEach(s=>{if(S[s.axis]==null)S[s.axis]=s.score})}return S}
+async function appRef(id){const since=new Date(Date.now()-28*864e5).toISOString();const{data}=await sb().from('practice_sessions').select('duration_s,stats').eq('user_id',id).gte('started_at',since).limit(500);
+ const r=data||[],sec=r.reduce((s,x)=>s+(+x.duration_s||0),0),acc=r.map(x=>x.stats?.in25).filter(Number.isFinite),lo=r.map(x=>x.stats?.lo).filter(Number.isFinite),hi=r.map(x=>x.stats?.hi).filter(Number.isFinite);
+ const a=acc.length?Math.round(acc.reduce((p,q)=>p+q,0)/acc.length*100)+'%':'–',rg=lo.length&&hi.length?`${KW.nName(Math.min(...lo))}~${KW.nName(Math.max(...hi))} (${Math.max(...hi)-Math.min(...lo)}반음)`:'–';
+ return`앱 측정 참고(최근 4주, 연습 ${r.length}회 · ${Math.floor(sec/3600)}시간 ${Math.round(sec%3600/60)}분): 음정 ±25센트 안 ${a} · 음역 ${rg}`}
+function nextInfo(cur,S){const nx=lvT().find(x=>x.lv===cur+1);if(!nx)return{nx:null,need:[]};return{nx,need:Object.keys(AXK).filter(a=>(nx.req?.[a]||0)>(S[a]||0))}}
+async function setLevel(id,lv){const{error}=await sb().from('student_levels').upsert({user_id:id,level:lv,updated_at:new Date().toISOString()});if(error)throw error}
+const scoreHTML=sc=>`<h3 class="h3s">레벨 평가 (이번 레슨)</h3><p class="acMeta">항목마다 1~5점(– = 이번엔 평가 안 함). 학생에게 공유한 기록의 점수만 학생 화면에 보여요.</p>
+ ${Object.entries(AXK).map(([a,l])=>`<div class="lvSeg"><span>${l}</span><div class="seg" role="group" aria-label="${l}" data-ax="${a}">${['',1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-pressed="${(sc[a]||'')===n}">${n||'–'}</button>`).join('')}</div></div>`).join('')}
+ <div id="lLvInfo" class="lvInfo"></div>`;
+
 /* ---------- 레슨 기록 ---------- */
 const LESF=[['warmup','오늘 발성','예: 립트릴 사이렌 · ‘아’ 5음 음계 · 빨대 발성'],['songs','배운 곡 (어디까지)','예: [곡 제목] — 브리지까지'],['good','잘된 부분',''],['todo','아직 어려운 부분',''],['goal','다음 레슨까지 목표','예: 사이렌 하루 10분 · 후렴 녹음 1개 보내기']];
 const tpeToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -245,10 +268,10 @@ async function vLes(v){if(T.les)return vLesEdit(v,T.les);loading(v);
  v.innerHTML=`<div class="earBtns lft"><button type="button" class="pri" id="lNew">새 레슨 기록</button></div>${data.length?`<ul class="acList" id="lList">${data.map(l=>lesItem(l,true)).join('')}</ul>`:'<p class="acMeta">아직 레슨 기록이 없어요. ‘학생’ 탭의 학생 화면에서도 쓸 수 있어요.</p>'}`;
  $('#lNew').onclick=()=>{T.les='new';T.lesStu=null;T.lesBack='les';render()};bindLes($('#lList'),'les')}
 async function vLesEdit(v,id){loading(v);
- let l={student_id:T.lesStu||'',lesson_date:tpeToday(),no:null,warmup:'',songs:'',good:'',todo:'',goal:'',shared:false},pv='',notes=[],files=[];
+ let l={student_id:T.lesStu||'',lesson_date:tpeToday(),no:null,warmup:'',songs:'',good:'',todo:'',goal:'',shared:false},pv='',notes=[],files=[],sc0={};
  const{data:mats}=await sb().from('materials').select('id,title,mime,category,audience,level_min,level_max').order('created_at',{ascending:false}).limit(200);
  if(!T.stuList)T.stuList=(await sb().rpc('student_overview')).data||[];
- if(id!=='new'){const[{data,error},{data:p},{data:ns}]=await Promise.all([sb().from('lessons').select('*').eq('id',id).maybeSingle(),sb().from('lesson_private').select('note').eq('lesson_id',id).maybeSingle(),sb().from('lesson_student_notes').select('body,created_at').eq('lesson_id',id).order('created_at'),sb().from('lesson_files').select('material_id').eq('lesson_id',id)]).then(r=>{files=(r[3].data||[]).map(x=>x.material_id);return r});
+ if(id!=='new'){const[{data,error},{data:p},{data:ns}]=await Promise.all([sb().from('lessons').select('*').eq('id',id).maybeSingle(),sb().from('lesson_private').select('note').eq('lesson_id',id).maybeSingle(),sb().from('lesson_student_notes').select('body,created_at').eq('lesson_id',id).order('created_at'),sb().from('lesson_files').select('material_id').eq('lesson_id',id),sb().from('lesson_scores').select('axis,score').eq('lesson_id',id)]).then(r=>{files=(r[3].data||[]).map(x=>x.material_id);(r[4].data||[]).forEach(x=>sc0[x.axis]=x.score);return r});
   if(error||!data){v.innerHTML=`<p class="amsg err">${esc(error?errT(error):'기록을 찾지 못했어요.')}</p>`;return}l=data;pv=p?.note||'';notes=ns||[]}
  else if(l.student_id){const{data:last}=await sb().from('lessons').select('no').eq('student_id',l.student_id).order('no',{ascending:false,nullsFirst:false}).limit(1);l.no=(last?.[0]?.no||0)+1}
  const stus=T.stuList.filter(x=>x.privacy_consent_at||x.id===l.student_id);
@@ -258,12 +281,31 @@ async function vLesEdit(v,id){loading(v);
  <div class="earBtns lft"><label class="fld" style="flex:1">날짜<input type="date" id="lDate" value="${esc(l.lesson_date)}"></label><label class="fld" style="width:110px">회차<input type="number" id="lNo" min="1" max="10000" value="${l.no??''}"></label></div>
  ${LESF.map(([k,lab,ph])=>`<label class="fld">${lab}<textarea id="lf_${k}" rows="${k==='warmup'||k==='songs'?2:3}" maxlength="2000" placeholder="${esc(ph)}">${esc(l[k])}</textarea></label>`).join('')}
  <p class="acMeta">오늘 쓴 자료 (붙이면 공유한 기록에서 이 학생이 받을 수 있어요 — 자료의 공개 범위와 상관없이)</p><div class="stuPick" id="lMat">${(mats||[]).length?mats.map(m=>`<label class="chk"><input type="checkbox" value="${esc(m.id)}"${files.includes(m.id)?' checked':''}><span>${esc(m.title)} <span class="acMeta">${ftp(m.mime)} · ${CATK[m.category]||''}</span></span></label>`).join(''):'<p class="acMeta">자료실에 올린 자료가 아직 없어요.</p>'}</div>
+ ${scoreHTML(sc0)}
  <label class="fld">나만 보기 메모 (학생에게 안 보여요)<textarea id="lPriv" rows="3" maxlength="4000">${esc(pv)}</textarea></label>
  <div class="earBtns lft"><button type="button" class="pri" id="lShare">학생에게 공유</button><button type="button" id="lMine">${l.shared?'공유 내리고 나만 보기':'나만 보기로 저장'}</button>${id!=='new'?'<button type="button" class="sm" id="lDel">지우기</button>':''}</div><p class="amsg" id="tMsg"></p></div>
  ${id!=='new'?`<div class="ac"><h3>학생 메모</h3>${notes.length?notes.map(n=>`<div class="cm"><p class="pre">${esc(n.body)}</p><p class="acMeta">${fmtD(n.created_at)}</p></div>`).join(''):'<p class="acMeta">아직 없어요. 공유한 기록에 학생이 느낀 점·질문을 남길 수 있어요.</p>'}</div>`:''}`;
- if($('#lStu'))$('#lStu').onchange=async()=>{const s=$('#lStu').value;if(!s)return;const{data:last}=await sb().from('lessons').select('no').eq('student_id',s).order('no',{ascending:false,nullsFirst:false}).limit(1);$('#lNo').value=(last?.[0]?.no||0)+1};
+ if($('#lStu'))$('#lStu').onchange=async()=>{const s=$('#lStu').value;updLv();if(!s)return;const{data:last}=await sb().from('lessons').select('no').eq('student_id',s).order('no',{ascending:false,nullsFirst:false}).limit(1);$('#lNo').value=(last?.[0]?.no||0)+1};
+ const readSc=()=>Object.fromEntries([...v.querySelectorAll('.lvSeg .seg')].map(g=>[g.dataset.ax,+(g.querySelector('[aria-pressed=true]')?.dataset.n||0)||null]));
+ const lvc={};/* 학생별: 현재 레벨·다른 레슨 점수·앱 참고 */
+ const updLv=async()=>{const box=v.querySelector('#lLvInfo'),sid=id==='new'?v.querySelector('#lStu')?.value:l.student_id;if(!box)return;
+  if(!sid){box.innerHTML='<p class="acMeta">학생을 고르면 현재 레벨과 다음 단계 조건이 보여요.</p>';return}
+  if(!lvc[sid]){box.innerHTML='<p class="acMeta">불러오는 중…</p>';const[cur,old,ref]=await Promise.all([stuLevel(sid),latestAll(sid,id),appRef(sid)]);lvc[sid]={cur,old,ref}}
+  const c=lvc[sid],now=readSc(),S={...c.old};for(const a in now)if(now[a])S[a]=now[a];const{nx,need}=nextInfo(c.cur,S);
+  if(!v.contains(box))return;
+  box.innerHTML=`<p class="acMeta">${esc(c.ref)}</p><p>현재 <b>Lv.${c.cur} ${esc(lvNm(c.cur))}</b></p>
+  ${nx?`<p class="acMeta">Lv.${nx.lv} ${esc(nx.ko||'')} 조건(이번 점수 + 다른 레슨의 최근 점수): ${Object.keys(AXK).filter(a=>nx.req?.[a]).map(a=>`${AXK[a]} ${S[a]||'–'}/${nx.req[a]}`).join(' · ')||'점수 조건 없음'}</p>
+  ${need.length?`<p class="acMeta">모자란 항목: ${need.map(a=>AXK[a]).join(' · ')}</p>`:`<div class="earBtns lft"><button type="button" class="pri" id="lUp">Lv.${nx.lv}${ro(nx.lv)} 올리기 (선생님 확인)</button></div>`}`:'<p class="acMeta">가장 높은 단계예요.</p>'}
+  <p class="acMeta">조건 계산에는 ‘나만 보기’ 레슨 점수도 들어가요(학생 화면엔 공유한 레슨 점수만 보여요). 조건과 상관없이 바꾸려면 ‘학생’ 탭의 학생 상세에서.</p>`;
+  const up=box.querySelector('#lUp');if(up)up.onclick=async()=>{const q=`${nm(sid)} 학생을 Lv.${nx.lv}(${lvNm(nx.lv)})${ro(nx.lv)} 올릴까요? 학생 화면에 바로 보여요.`;
+   /* 저장 안 된 점수·공유 안 된 기록이면 레슨을 먼저 공유 저장한 뒤 올림(학생 화면 근거 점수와 맞추기) */
+   const dirty=id==='new'||!l.shared||Object.keys(AXK).some(a=>(now[a]||null)!==(sc0[a]||null));
+   if(dirty){if(!confirm(q+'\n\n이번 점수가 아직 학생에게 공유 저장되지 않았어요. 레슨 기록을 ‘학생에게 공유’로 저장하고 올릴게요.'))return;return save(true,()=>setLevel(sid,nx.lv))}
+   if(!confirm(q))return;up.disabled=true;try{await setLevel(sid,nx.lv);c.cur=nx.lv;updLv()}catch(e){up.disabled=false;msg(errT(e),1)}}};
+ v.querySelectorAll('.lvSeg .seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));updLv()});
+ updLv();
  const back=()=>{T.les=null;if(T.lesBack==='stu'){T.view='stu';T.stu=l.student_id}render()};$('#lBack').onclick=back;
- const save=async shared=>{const sid=id==='new'?$('#lStu').value:l.student_id;if(!sid)return msg('학생을 골라 주세요.',1);const d=$('#lDate').value;if(!d)return msg('날짜를 넣어 주세요.',1);
+ const save=async(shared,after)=>{const sid=id==='new'?$('#lStu').value:l.student_id;if(!sid)return msg('학생을 골라 주세요.',1);const d=$('#lDate').value;if(!d)return msg('날짜를 넣어 주세요.',1);
   const no=$('#lNo').value?Math.trunc(+$('#lNo').value):null;if(no!=null&&!(no>=1&&no<=10000))return msg('회차를 확인해 주세요.',1);
   const row={lesson_date:d,no,shared};LESF.forEach(([k])=>row[k]=$('#lf_'+k).value.trim());
   if(shared&&!LESF.some(([k])=>row[k]))return msg('공유할 내용을 한 칸 이상 써 주세요.',1);
@@ -271,8 +313,11 @@ async function vLesEdit(v,id){loading(v);
   try{let lid=id;if(id==='new'){const{data,error}=await sb().from('lessons').insert({...row,student_id:sid}).select('id').single();if(error)throw error;lid=data.id;id=lid;T.les=lid;Object.assign(l,row,{student_id:sid})}
    else if(Object.keys(row).some(k=>(row[k]??'')!==(l[k]??''))){const{error}=await sb().from('lessons').update(row).eq('id',id);if(error)throw error;Object.assign(l,row)}
    const fsel=[...v.querySelectorAll('#lMat input:checked')].map(x=>x.value);if(fsel.slice().sort().join()!==files.slice().sort().join()){const{error:fe}=await sb().from('lesson_files').delete().eq('lesson_id',lid);if(fe)throw fe;if(fsel.length){const{error:fe2}=await sb().from('lesson_files').insert(fsel.map(m=>({lesson_id:lid,material_id:m})));if(fe2)throw fe2}files=fsel}
+   const want=readSc(),ups=Object.keys(AXK).filter(a=>want[a]&&want[a]!==sc0[a]).map(a=>({lesson_id:lid,axis:a,score:want[a]})),dels=Object.keys(AXK).filter(a=>!want[a]&&sc0[a]);
+   if(ups.length){const{error:se}=await sb().from('lesson_scores').upsert(ups);if(se)throw se}
+   if(dels.length){const{error:se}=await sb().from('lesson_scores').delete().eq('lesson_id',lid).in('axis',dels);if(se)throw se}sc0={};Object.keys(AXK).forEach(a=>{if(want[a])sc0[a]=want[a]});
    const note=$('#lPriv').value.trim();if(note||pv){const{error}=await sb().from('lesson_private').upsert({lesson_id:lid,note});if(error)throw error}
-   l.student_id=sid;back()}catch(e){v.querySelectorAll('button').forEach(b=>b.disabled=false);msg(errT(e),1)}};
+   if(after)await after();l.student_id=sid;back()}catch(e){v.querySelectorAll('button').forEach(b=>b.disabled=false);msg(errT(e),1)}};
  $('#lShare').onclick=()=>save(true);$('#lMine').onclick=()=>{if(l.shared&&notes.length&&!confirm(`공유를 내리면 이 기록과 학생 메모 ${notes.length}개가 학생 화면에서 안 보이게 돼요(학생은 ‘내 정보’의 ‘모두 지우기’로만 메모를 지울 수 있어요). 계속할까요?`))return;save(false)};
  if($('#lDel'))$('#lDel').onclick=async()=>{if(!confirm('이 레슨 기록을 지울까요? 학생 메모도 함께 지워지고 되돌릴 수 없어요.'))return;const{error}=await sb().from('lessons').delete().eq('id',id);if(error)return msg(errT(error),1);back()}}
 
@@ -349,7 +394,16 @@ async function vMoney(v){loading(v);const[{data:rev,error}]=await Promise.all([s
  <label class="fld">영업세 알림선 (NT$/월)<input type="number" id="sA" min="0" step="1000" value="${alert}"></label>
  <label class="fld">학생에게 보이는 입금 안내 (LINE Pay ID, 은행·계좌번호 등)<textarea id="sI" rows="5" maxlength="2000" placeholder="예) LINE Pay: (ID)\n계좌이체: (은행명·지점) (계좌번호) (예금주)\n입금 후 ‘입금했어요’를 눌러 주세요.">${esc(S.payment_instructions||'')}</textarea></label>
  <p class="acMeta">이 안내는 로그인한 모든 학생에게 보여요.</p>
- <div class="earBtns lft"><button type="button" class="pri" id="sSave">설정 저장</button></div><p class="amsg" id="tMsg"></p></div>`;
+ <div class="earBtns lft"><button type="button" class="pri" id="sSave">설정 저장</button></div><p class="amsg" id="tMsg"></p></div>
+ <div class="ac"><h3>레벨 표 (Lv.1~10)</h3><p class="acMeta">이름·설명은 학생 화면에 그대로 보여요. 조건 = 그 레벨로 올라가려면 필요한 항목별 최소 점수(0 = 조건 없음). 처음 값은 Claude 제안이니 고쳐 주세요.</p>
+ ${lvT().length?lvT().map(x=>`<details class="lvEd" data-lv="${x.lv}"><summary>Lv.${x.lv} ${esc(x.ko)} · ${esc(x.zh)}</summary>
+ <label class="fld">이름 (한국어)<input type="text" data-k="ko" maxlength="30" value="${esc(x.ko)}"></label><label class="fld">이름 (번체)<input type="text" data-k="zh" maxlength="30" value="${esc(x.zh)}"></label>
+ <label class="fld">설명 (한국어)<textarea data-k="dko" rows="2" maxlength="300">${esc(x.dko)}</textarea></label><label class="fld">설명 (번체)<textarea data-k="dzh" rows="2" maxlength="300">${esc(x.dzh)}</textarea></label>
+ ${x.lv>1?`<p class="acMeta">Lv.${x.lv}${ro(x.lv)} 올라가는 조건</p><div class="lvReq">${Object.entries(AXK).map(([a,l])=>`<label class="fld">${l}<select data-r="${a}">${[0,1,2,3,4,5].map(n=>`<option${(x.req?.[a]||0)===n?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')}</div>`:''}</details>`).join(''):'<p class="acMeta">레벨 표가 없어요.</p>'}
+ <div class="earBtns lft"><button type="button" class="pri" id="lvSave">레벨 표 저장</button></div><p class="amsg" id="lvMsg"></p></div>`;
+ $('#lvSave').onclick=async()=>{const arr=[...v.querySelectorAll('.lvEd')].map(d=>{const o={lv:+d.dataset.lv};d.querySelectorAll('[data-k]').forEach(e=>o[e.dataset.k]=e.value.trim());o.req={};d.querySelectorAll('[data-r]').forEach(e=>{if(+e.value)o.req[e.dataset.r]=+e.value});return o});
+  if(!arr.length)return;if(arr.some(o=>!o.ko||!o.zh))return KA.msg('레벨 이름(한국어·번체)은 비울 수 없어요.',1,'lvMsg');
+  $('#lvSave').disabled=true;const{error}=await sb().from('settings').update({value:arr}).eq('key','level_table');$('#lvSave').disabled=false;if(error)return KA.msg(errT(error),1,'lvMsg');T.settings.level_table=arr;KA.msg('저장했어요.',2,'lvMsg')};
  $('#sSave').onclick=async()=>{const p=Math.round(+$('#sP').value),a=Math.round(+$('#sA').value);if(!(p>0))return msg('가격을 확인해 주세요.',1);
   const ups=[['price_per_credit_twd',p],['credit_unit_seconds',+$('#sU').value],['business_tax_alert_twd',a>0?a:50000],['payment_instructions',$('#sI').value.trim()]];
   for(const[k,val]of ups){const{error}=await sb().from('settings').update({value:val}).eq('key',k);if(error)return msg(errT(error),1)}await loadNames();msg('저장했어요.',2)}}
