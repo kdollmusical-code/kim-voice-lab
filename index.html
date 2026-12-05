@@ -13,7 +13,7 @@
    PICTURE: 오선 위 현재 음, 흰 종이 위 잉크 곡선·스펙트로그램
    COLOUR and TYPE: 흰 종이 #fff / 밤 #111, 잉크 #141414, 청록 강조 #0f766e 하나, 경고 주황 #c2410c; 브랜드 Noto Serif TC, 본문 Noto Sans KR
    LAYOUT: 굵은 잉크 괘선 헤더, 밑줄 탭, 괘선으로만 나눈 계기 */
-:root{color-scheme:light dark;--bg:light-dark(#f1ece3,#1e1a28);--paper:light-dark(#ffffff,#2a2438);--ink:light-dark(#3d3354,#f1ecfa);--mut:light-dark(#6f6488,#b3a9c9);--line:light-dark(#efdfd6,#3d3550);--grid:light-dark(#f6ece6,#332c44);--card:light-dark(#ffffff,#2a2438);--soft:light-dark(#efe9ff,#352d4a);--acc:light-dark(#7c63d4,#b3a2f0);--red:light-dark(#d9573f,#f29a87);--teal:light-dark(#22906f,#5fd1b0);--amb:light-dark(#b97a12,#f0b44c);--onc:light-dark(#fff,#1e1a28);--shadow:0 6px 20px light-dark(rgba(70,60,45,.10),rgba(0,0,0,.35))}
+:root{color-scheme:light dark;--bg:light-dark(#f1ece3,#1e1a28);--paper:light-dark(#ffffff,#2a2438);--ink:light-dark(#3d3354,#f1ecfa);--mut:light-dark(#6f6488,#b3a9c9);--line:light-dark(#efdfd6,#3d3550);--grid:light-dark(#f6ece6,#332c44);--card:light-dark(#ffffff,#2a2438);--soft:light-dark(#efe9ff,#352d4a);--acc:light-dark(#7c63d4,#b3a2f0);--red:light-dark(#b8432c,#f29a87);--teal:light-dark(#1b7459,#5fd1b0);--amb:light-dark(#b97a12,#f0b44c);--onc:light-dark(#fff,#1e1a28);--shadow:0 6px 20px light-dark(rgba(70,60,45,.10),rgba(0,0,0,.35))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum","LXGW WenKai TC","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -644,7 +644,8 @@ let C={},PAL=new Uint8ClampedArray(768),OFF=[194,65,12];
 function theme(){C={lav:rgb('--acc'),paper:rgb('--paper'),ink:rgb('--ink'),mut:rgb('--mut'),grid:rgb('--grid'),line:rgb('--line'),acc:rgb('--teal'),off:rgb('--red'),mid:rgb('--amb')};
  const P=arr(C.paper),A=arr(C.lav),I=arr(C.ink),M=arr(C.mid),R=arr(C.off),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);OFF=arr(C.acc);
  /* 스펙트로그램 위 음높이 선은 민트(팔레트에 없는 색이라 잘 구분됨). 팔레트 '노을'(2026-12-05): 약함→강함 = 종이→연한 호박→호박→코랄→라벤더→잉크. 단계마다 색상이 달라 세기 차이가 잘 보임 */
- const stops=[P,mix(P,M,.35),M,R,A,I];
+ /* 라이트 모드 코랄 토큰이 진해져(글자 대비, 2026-12-05) 라벤더보다 어두워짐 → 팔레트에서만 종이 쪽으로 15% 섞어 밝기 순서 유지 */
+ const light=P[0]+P[1]+P[2]>384,stops=[P,mix(P,M,.35),M,light?mix(R,P,.15):R,A,I];
  for(let i=0;i<256;i++){const u=i/255*(stops.length-1),k=Math.min(stops.length-2,Math.floor(u)),f=u-k;for(let c=0;c<3;c++)PAL[i*3+c]=stops[k][c]+(stops[k+1][c]-stops[k][c])*f}}
 theme();
 const FMIN=50,FMAX=5000;
