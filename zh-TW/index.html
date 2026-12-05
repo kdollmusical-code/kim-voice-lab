@@ -326,7 +326,8 @@ main section[hidden]{display:none}
 .flab{position:absolute;left:4px;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--paper) 80%,transparent);padding:0 3px;transform:translateY(-50%);pointer-events:none}
 </style>
 <section id="s-spec" hidden>
- <p class="how"><b>怎麼看</b> ・橫向條紋＝泛音（聲帶發出的聲音），條紋間距越寬，音越高。較亮的色帶＝共振峰（母音和音色）。2～4kHz 偏亮代表有「歌手共振峰」（穿透力）的成分。橘線＝基頻（音高）。</p>
+ <p class="how"><b>怎麼看</b> ・橫向條紋＝泛音（聲帶發出的聲音），條紋間距越寬，音越高。顏色接近下方色條「強」那一端、聚成一條的色帶＝共振峰（母音和音色）。2～4kHz 出現「強」那一端的顏色，代表有「歌手共振峰」（穿透力）的成分。薄荷綠線＝基頻（音高）。</p>
+ <div class="specKey" aria-hidden="true"><span>弱</span><i></i><span>強</span></div>
  <div class="fig" style="height:340px" id="specFig"><canvas id="cvSpec"></canvas></div>
  <p class="note">縱軸是對數刻度（50Hz～5kHz）。即時分析時由右往左捲動，分析檔案時會一次畫出全段。</p>
 </section>
@@ -363,9 +364,11 @@ main section[hidden]{display:none}
  <p class="how"><b>視唱聽音</b> ・聽音後跟著唱、從基準音找出音程來唱，或聽兩個音猜音程。唱的題目要先開啟「即時分析」才能評分。</p>
  <div class="seg" id="earMode" role="group" aria-label="題目類型"><button type="button" data-m="match" aria-pressed="true">跟著唱</button><button type="button" data-m="interval" aria-pressed="false">唱音程</button><button type="button" data-m="melody" aria-pressed="false">唱旋律</button><button type="button" data-m="listen" aria-pressed="false">聽音程</button></div>
  <div class="earRange"><label>最低音 <select id="earLo"></select></label><label>最高音 <select id="earHi"></select></label></div>
+ <label class="earHide"><input type="checkbox" id="earHide" checked> 隱藏音名・只看樂譜唱</label>
  <div class="earCard">
   <p class="earQ" id="earQ">按「聽題目」開始</p>
   <p class="earT" id="earT">–</p>
+  <svg class="earStaff" id="earStaff" role="img" aria-label="題目樂譜" hidden></svg>
   <div class="fig roll" id="rollFig" hidden><canvas id="cvRoll"></canvas></div>
   <div class="earBtns"><button type="button" id="earPlay">▶ 聽題目</button><button type="button" id="earNext">下一題</button></div>
   <div class="earChoices" id="earChoices"></div>
@@ -388,7 +391,7 @@ main section[hidden]{display:none}
   <h2 class="ct">金仁馨工作坊 一對一聲樂個別課</h2>
   <p class="cd">音樂劇・流行歌・聲音治療・一堂課 50 分鐘・每日限收 3 名</p>
   <div class="sb"><a id="lnIg" href="#" target="_blank" rel="noopener" aria-label="用 Instagram 私訊詢問"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a><a id="lnFb" href="#" target="_blank" rel="noopener" aria-label="用 Facebook 私訊詢問"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.6 21v-7.4h2.5l.4-2.9h-2.9V8.9c0-.8.3-1.4 1.4-1.4h1.6V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.1H8v2.9h2.5V21z"/></svg></a></div>
-  <p class="ci">報名請私訊提供：姓名・LINE ID・希望上課的日期與時間・上課頻率（每週 1 次、2 次等）・本人演唱影片（任何歌曲皆可，已上過課的學員免附）</p>
+  <p class="ci">歡迎私訊</p>
  </div>
 </footer>
 <p class="wrap copy">© 2026 金仁馨工作坊・未經授權，請勿重製或散布</p>
@@ -471,7 +474,8 @@ nav{background:var(--bg);border-bottom:0}
 .lab button[aria-pressed=true]{background:var(--acc);color:#fff}
 .lr{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
 .lab input[type=range]{accent-color:var(--acc);min-height:36px}
-.big{min-height:52px!important;padding:0 28px!important;font-size:17px!important;background:var(--acc)!important;color:#fff!important}
+button.big{min-height:52px!important;padding:0 28px!important;font-size:17px!important;background:var(--acc)!important;color:#fff!important}
+#noteBig{display:inline-block;min-width:3.9ch;margin-top:4px;padding:6px 18px 8px;border-radius:22px;background:var(--acc);color:var(--paper);text-align:center;font-size:clamp(60px,17vw,92px);line-height:1.05;letter-spacing:-.02em}
 #tongueG,#lipsG{transform-box:fill-box;transform-origin:center;transition:transform .35s ease}
 .roll{height:200px;margin:4px 0 10px}
 .earT.sm{font-size:clamp(24px,7vw,34px)}
@@ -496,6 +500,12 @@ nav{background:var(--bg);border-bottom:0}
 .earCard{background:var(--card);border-radius:24px;padding:20px;box-shadow:var(--shadow);text-align:center}
 .earQ{margin:0;color:var(--mut);font-size:15px}
 .earT{margin:6px 0 12px;font-size:clamp(44px,12vw,64px);font-weight:700;line-height:1.1}
+.specKey{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;color:var(--mut)}.specKey i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--paper),var(--amb),var(--red),var(--acc),var(--ink));box-shadow:inset 0 0 0 1px var(--line)}
+.earStaff{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 12px}.earStaff[hidden]{display:none}
+.earStaff line{stroke:var(--ink);stroke-width:1.3}.earStaff .clef{fill:var(--ink);font-family:serif}
+.earStaff .nt{fill:var(--paper);stroke:var(--ink);stroke-width:2.4}.earStaff .nt.now{fill:var(--acc);stroke:var(--acc)}.earStaff .nt.ok{stroke:var(--teal);fill:var(--paper)}
+.earStaff .acc{fill:var(--ink);font-size:17px}.earStaff .bclef{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round}.earStaff .acc.now{fill:var(--acc)}.earStaff .acc.ok{fill:var(--teal)}
+.earHide{display:flex;align-items:center;gap:10px;min-height:44px;margin:2px 0 8px;font-size:14px;color:var(--mut)}.earHide input{width:22px;height:22px;accent-color:var(--acc)}
 .earBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
 .earChoices{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:4px 0 8px}
 .earChoices button{justify-content:center}
@@ -535,7 +545,7 @@ body.hasPlayer .copy{padding-bottom:96px}
 .sb a svg{width:28px;height:28px}
 .sb a:hover{background:var(--acc);color:#fff}
 .sb a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.ci{margin:14px 0 0;font-size:13px;color:var(--mut);line-height:1.6}
+.ci{margin:14px 0 0;font-size:15px;color:var(--mut);line-height:1.6;text-align:center}
 .quote{margin:12px 0 4px;background:var(--soft);border-radius:20px;padding:12px 16px 14px}
 .quote[hidden]{display:none}
 .qh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
@@ -611,7 +621,9 @@ const rgb=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color
 const arr=c=>(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number);
 let C={},PAL=new Uint8ClampedArray(768),OFF=[194,65,12];
 function theme(){C={lav:rgb('--acc'),paper:rgb('--paper'),ink:rgb('--ink'),mut:rgb('--mut'),grid:rgb('--grid'),line:rgb('--line'),acc:rgb('--teal'),off:rgb('--red'),mid:rgb('--amb')};
- const P=arr(C.paper),A=arr(C.lav),I=arr(C.ink),stops=[P,P.map((v,i)=>v+(A[i]-v)*.3),A,I];OFF=arr(C.off);
+ const P=arr(C.paper),A=arr(C.lav),I=arr(C.ink),M=arr(C.mid),R=arr(C.off),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);OFF=arr(C.acc);
+ 
+ const stops=[P,mix(P,M,.35),M,R,A,I];
  for(let i=0;i<256;i++){const u=i/255*(stops.length-1),k=Math.min(stops.length-2,Math.floor(u)),f=u-k;for(let c=0;c<3;c++)PAL[i*3+c]=stops[k][c]+(stops[k+1][c]-stops[k][c])*f}}
 theme();
 const FMIN=50,FMAX=5000;
@@ -634,7 +646,13 @@ function drawTrace(cv,fr,t0,t1,opt={}){const{w,h,d,x}=fit(cv);x.fillStyle=C.pape
 /* ---------- spectrogram ---------- */
 let rowMap=null,rowH=0,rowSR=0;
 function rows(H,sr){if(rowMap&&rowH===H&&rowSR===sr)return rowMap;const bw=sr/FS;rowMap=[];for(let r=0;r<H;r++){const f1=FMIN*Math.pow(FMAX/FMIN,1-r/H),f0=FMIN*Math.pow(FMAX/FMIN,1-(r+1)/H);rowMap.push([Math.max(1,Math.floor(f0/bw)),Math.min(HALF-1,Math.max(Math.floor(f0/bw),Math.ceil(f1/bw)))])}rowH=H;rowSR=sr;return rowMap}
-function colPixels(img,col,W,H,sr,f0){const rm=rows(H,sr);for(let r=0;r<H;r++){let m=-200;for(let k=rm[r][0];k<=rm[r][1];k++)if(SPEC[k]>m)m=SPEC[k];const v=clamp(Math.round((m+95)/85*255),0,255),o=(r*W+col)*4;img.data[o]=PAL[v*3];img.data[o+1]=PAL[v*3+1];img.data[o+2]=PAL[v*3+2];img.data[o+3]=255}
+
+let specTop=-200,specFixed=false,specT=0;const SPAN=50;
+function specPeak(sr){const bw=sr/FS,k0=Math.max(1,Math.floor(FMIN/bw)),k1=Math.min(SPEC.length-1,Math.ceil(FMAX/bw));let m=-200;for(let k=k0;k<=k1;k++)if(SPEC[k]>m)m=SPEC[k];return m}
+let CM=new Float32Array(256);
+function colPixels(img,col,W,H,sr,f0){const rm=rows(H,sr);if(CM.length<H)CM=new Float32Array(H);const cm=CM;let top=-200;for(let r=0;r<H;r++){let m=-200;for(let k=rm[r][0];k<=rm[r][1];k++)if(SPEC[k]>m)m=SPEC[k];cm[r]=m;if(m>top)top=m}
+ if(!specFixed){const now=performance.now(),dt=specT?Math.min(.5,(now-specT)/1000):0;specT=now;specTop=Math.max(top,specTop-3*dt,-105)}const lo=specTop-SPAN;
+ for(let r=0;r<H;r++){const m=cm[r];const v=Math.round(Math.pow(clamp((m-lo)/SPAN,0,1),1.6)*255),o=(r*W+col)*4;img.data[o]=PAL[v*3];img.data[o+1]=PAL[v*3+1];img.data[o+2]=PAL[v*3+2];img.data[o+3]=255}
  if(f0>FMIN&&f0<FMAX){const y=Math.round(fToY(f0,H));for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;const o=(yy*W+col)*4;img.data[o]=OFF[0];img.data[o+1]=OFF[1];img.data[o+2]=OFF[2]}}}
 let liveCol=null;
 function liveSpec(f0,sr){const cv=$('#cvSpec');const{w,h,d,x}=fit(cv);const cw=Math.max(2,Math.round(2*d));x.drawImage(cv,-cw,0);if(!liveCol||liveCol.height!==h)liveCol=x.createImageData(1,h);colPixels(liveCol,0,1,h,sr,f0);for(let i=0;i<cw;i++)x.putImageData(liveCol,w-cw+i,0)}
@@ -776,6 +794,7 @@ async function analyzeAudio(mono,sr,label,pb,cut){if(mode==='live')stopLive();st
  const len=mono.length,hop=Math.round(sr*.01),n=Math.max(0,Math.floor((len-FS)/hop)+1);frames=[];fileSR=sr;fileDur=len/sr;mode='file';fStep=1;fTick=0;playBuf=pb;cursor=null;
  const H=256;spectroOff=document.createElement('canvas');spectroOff.width=Math.max(1,n);spectroOff.height=H;const sx=spectroOff.getContext('2d'),img=sx.createImageData(Math.max(1,n),H);
  const fb=new Float32Array(FS);let i=0;
+ specTop=-200;const NP=Math.min(n,300);for(let j=0;j<NP;j++){const ii=Math.floor(j*(n-1)/Math.max(1,NP-1));fb.set(mono.subarray(ii*hop,ii*hop+FS));analyze(fb,sr,0);specTop=Math.max(specTop,specPeak(sr))}specFixed=true;
  await new Promise(res=>{const step=()=>{const end=Math.min(n,i+250);for(;i<end;i++){fb.set(mono.subarray(i*hop,i*hop+FS));const f=analyze(fb,sr,(i*hop+FS/2)/sr);f.dt=.01;frames.push(f);colPixels(img,i,n,H,sr,f.f)}
   say(`分析中… ${Math.round(i/n*100)}%`);if(i<n)setTimeout(step,0);else res()};step()});
  sx.putImageData(img,0,0);recent=[];const v=frames.filter(f=>f.m!=null);readout(v.length?v[v.length-1]:null);
@@ -835,27 +854,46 @@ const NOTE_OPTS=[];for(let m=36;m<=84;m++)NOTE_OPTS.push(m);
 {let lo=48,hi=72;try{const r=JSON.parse(localStorage.getItem('kw-ear')||'null');if(r){lo=r[0];hi=r[1]}}catch(e){}$('#earLo').value=lo;$('#earHi').value=hi}
 const earRange=()=>{let lo=+$('#earLo').value,hi=+$('#earHi').value;if(hi<lo+5)hi=lo+5;try{localStorage.setItem('kw-ear',JSON.stringify([lo,hi]))}catch(e){}return[lo,hi]};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function newQ(){const[lo,hi]=earRange();EAR.hold=0;EAR.done=false;$('#earRes').textContent='';$('#earRes').className='earRes';$('#earChoices').innerHTML='';$('#earLive').textContent='';
- $('#rollFig').hidden=EAR.mode!=='melody';$('#earT').classList.remove('sm');EAR.seq=null;EAR.trace=[];
+
+const stOf=m=>(Math.floor(m/12)-1)*7+LET[(m%12+12)%12][0];
+function earStaff(list,cur){const el=$('#earStaff');if(!list||!list.length){el.innerHTML='';el.setAttribute('hidden','');return}el.removeAttribute('hidden');
+ const S=list.map(stOf),lo=Math.min(...S),hi=Math.max(...S),T=lo>=25,B=!T&&hi<=31,G=!T&&!B;
+ const top=T||G?38:26,bot=T?30:18,y0=Math.max(hi,top)+2,y1=Math.min(lo,bot)-2,Y=s=>(y0-s)*5+6,H=(y0-y1)*5+12,L=44,SP=list.length>2?40:46,W=L+Math.max(2,list.length)*SP+8;
+ let o='';const ln=a=>a.forEach(s=>o+=`<line x1="4" x2="${W-4}" y1="${Y(s)}" y2="${Y(s)}"/>`);
+ if(T||G){ln([30,32,34,36,38]);o+=`<text class="clef" x="8" y="${Y(30)+5}" font-size="50">𝄞</text>`}
+ if(B||G){ln([18,20,22,24,26]);const f=Y(24);o+=`<path class="bclef" d="M13 ${f} C13 ${f-13} 33 ${f-14} 33 ${f+1} C33 ${f+15} 22 ${f+24} 9 ${f+30}"/><circle class="clef" cx="13" cy="${f}" r="4"/><circle class="clef" cx="39" cy="${f-5}" r="2.3"/><circle class="clef" cx="39" cy="${f+5}" r="2.3"/>`}
+ if(G)o+=`<line x1="4" x2="4" y1="${Y(38)}" y2="${Y(18)}"/>`;
+ const shp={};list.forEach((m,i)=>{const s=S[i],x=L+i*SP+SP/2+4,y=Y(s),c=cur==null?'':i<cur?' ok':i===cur?' now':'',led=[];
+  if(T){for(let k=28;k>=s;k-=2)led.push(k);for(let k=40;k<=s;k+=2)led.push(k)}
+  else if(B){for(let k=16;k>=s;k-=2)led.push(k);for(let k=28;k<=s;k+=2)led.push(k)}
+  else{if(s===28)led.push(28);for(let k=16;k>=s;k-=2)led.push(k);for(let k=40;k<=s;k+=2)led.push(k)}
+  led.forEach(k=>o+=`<line x1="${x-13}" x2="${x+13}" y1="${Y(k)}" y2="${Y(k)}"/>`);
+  const sh=LET[(m%12+12)%12][1];if(sh){o+=`<text class="acc${c}" x="${x-21}" y="${y+6}">♯</text>`;shp[s]=1}else if(shp[s]){o+=`<text class="acc${c}" x="${x-23}" y="${y+6}">♮</text>`;shp[s]=0}
+  o+=`<ellipse class="nt${c}" cx="${x}" cy="${y}" rx="7.5" ry="5.2" transform="rotate(-18 ${x} ${y})"/>`});
+ el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.maxWidth=Math.min(440,W*1.9)+'px';el.innerHTML=o}
+let earHide=true;try{earHide=localStorage.getItem('kw-ear-hide')!=='0'}catch(e){}$('#earHide').checked=earHide;
+$('#earHide').addEventListener('change',e=>{earHide=e.target.checked;try{localStorage.setItem('kw-ear-hide',earHide?'1':'0')}catch(e){}EAR.target=null;newQ(true)});
+function newQ(silent){const[lo,hi]=earRange();EAR.hold=0;EAR.done=false;$('#earRes').textContent='';$('#earRes').className='earRes';$('#earChoices').innerHTML='';$('#earLive').textContent='';
+ $('#rollFig').hidden=EAR.mode!=='melody'||earHide;$('#earT').classList.remove('sm');EAR.seq=null;EAR.trace=[];
  if(EAR.mode==='melody'){const len=rnd(4,6),st=[-2,-1,1,2,2,3,4,-3,5];let m=rnd(lo+3,Math.max(lo+3,hi-5));EAR.seq=[m];for(let i=1;i<len;i++){m=clamp(m+st[rnd(0,st.length-1)],lo,hi);EAR.seq.push(m)}EAR.idx=0;EAR.target=EAR.seq[0];EAR.ref=null;
-  $('#earQ').textContent=`聽完旋律後，一個音一個音跟著唱（共 ${EAR.seq.length} 個音）`;$('#earT').textContent=EAR.seq.map(nName).join(' · ');$('#earT').classList.add('sm');drawRoll()}
- else if(EAR.mode==='match'){EAR.target=rnd(lo,hi);EAR.ref=null;$('#earQ').textContent='跟著聽到的音唱';$('#earT').textContent=nName(EAR.target)}
+  $('#earQ').textContent=`聽完旋律後，一個音一個音跟著唱（共 ${EAR.seq.length} 個音）`;$('#earT').textContent=earHide?'看著樂譜唱':EAR.seq.map(nName).join(' · ');$('#earT').classList.add('sm');earStaff(EAR.seq,0);drawRoll()}
+ else if(EAR.mode==='match'){EAR.target=rnd(lo,hi);EAR.ref=null;$('#earQ').textContent='跟著聽到的音唱';$('#earT').textContent=earHide?'?':nName(EAR.target);earStaff([EAR.target])}
  else{EAR.iv=rnd(1,12);EAR.ref=rnd(lo,Math.max(lo,hi-EAR.iv));EAR.target=EAR.ref+EAR.iv;
-  if(EAR.mode==='interval'){$('#earQ').textContent=`從基準音 ${nName(EAR.ref)} 往上唱${INTV[EAR.iv-1]}`;$('#earT').textContent='?'}
-  else{$('#earQ').textContent='兩個音之間的音程是？';$('#earT').textContent='?';const opts=new Set([EAR.iv]);while(opts.size<4)opts.add(rnd(1,12));
+  if(EAR.mode==='interval'){$('#earQ').textContent=earHide?`從樂譜上的基準音往上唱${INTV[EAR.iv-1]}`:`從基準音 ${nName(EAR.ref)} 往上唱${INTV[EAR.iv-1]}`;$('#earT').textContent='?';earStaff([EAR.ref])}
+  else{$('#earQ').textContent='兩個音之間的音程是？';$('#earT').textContent='?';earStaff(null);const opts=new Set([EAR.iv]);while(opts.size<4)opts.add(rnd(1,12));
    $('#earChoices').innerHTML=[...opts].sort((a,b)=>a-b).map(i=>`<button type="button" data-i="${i}">${INTV[i-1]}</button>`).join('')}}
- playQ()}
+ if(!silent)playQ()}
 function playQ(){if(EAR.target==null)return newQ();if(EAR.mode==='melody')playNotes(EAR.seq,.7);else if(EAR.mode==='match')playNotes([EAR.target],1.2);else if(EAR.mode==='interval')playNotes([EAR.ref],1.2);else playNotes([EAR.ref,EAR.target],.9)}
 function earScore(ok){EAR.tries++;if(ok)EAR.right++;$('#earScore').textContent=`答對 ${EAR.right} / ${EAR.tries}`}
 $('#earPlay').addEventListener('click',playQ);$('#earNext').addEventListener('click',newQ);
-$('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));EAR.target=null;$('#earQ').textContent='按「聽題目」開始';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen';$('#rollFig').hidden=true});
+$('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));EAR.target=null;$('#earQ').textContent='按「聽題目」開始';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen';$('#rollFig').hidden=true;earStaff(null)});
 $('#earChoices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||EAR.done)return;EAR.done=true;const ok=+b.dataset.i===EAR.iv;b.classList.add(ok?'right':'wrong');if(!ok)$(`#earChoices [data-i="${EAR.iv}"]`).classList.add('right');
- $('#earRes').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:`可惜，答案是${INTV[EAR.iv-1]}（${nName(EAR.ref)} → ${nName(EAR.target)}）`;$('#earRes').className='earRes'+(ok?'':' no');$('#earT').textContent=`${nName(EAR.ref)} → ${nName(EAR.target)}`;earScore(ok)});
+ $('#earRes').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:`可惜，答案是${INTV[EAR.iv-1]}（${nName(EAR.ref)} → ${nName(EAR.target)}）`;$('#earRes').className='earRes'+(ok?'':' no');$('#earT').textContent=`${nName(EAR.ref)} → ${nName(EAR.target)}`;earStaff([EAR.ref,EAR.target]);earScore(ok)});
 function earLive(f){if(tab!=='ear'||EAR.mode==='listen'||EAR.target==null||EAR.done)return;
- if(!f||f.m==null){$('#earLive').textContent='請發出聲音';return}const c=Math.round((f.m-EAR.target)*100);$('#earLive').textContent=`目前 ${nName(f.m)}・和目標差 ${c>0?'+':''}${c} 音分`;
+ if(!f||f.m==null){$('#earLive').textContent='請發出聲音';return}const c=Math.round((f.m-EAR.target)*100);$('#earLive').textContent=earHide?(Math.abs(c)<=30?'差不多對了':c>0?`比目標高・+${c} 音分`:`比目標低・${c} 音分`):`目前 ${nName(f.m)}・和目標差 ${c>0?'+':''}${c} 音分`;
  $('#earNeedle').style.left=clamp(50+c/2,0,100)+'%';$('#earNeedle').style.background=Math.abs(c)<=30?'var(--teal)':'var(--red)';
- if(EAR.mode==='melody'){EAR.trace.push([EAR.idx,f.m]);if(EAR.trace.length>400)EAR.trace.shift();if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.5){EAR.idx++;EAR.hold=0;EAR.trace=[];if(EAR.idx>=EAR.seq.length){EAR.done=true;$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);setTimeout(()=>{if(tab==='ear'&&EAR.mode==='melody')newQ()},1800)}else{EAR.target=EAR.seq[EAR.idx]}}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5);drawRoll(f.m);return}
- if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.7){EAR.done=true;$('#earT').textContent=nName(EAR.target);$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);setTimeout(()=>{if(tab==='ear')newQ()},1400)}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5)}
+ if(EAR.mode==='melody'){EAR.trace.push([EAR.idx,f.m]);if(EAR.trace.length>400)EAR.trace.shift();if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.5){EAR.idx++;EAR.hold=0;EAR.trace=[];earStaff(EAR.seq,EAR.idx);if(EAR.idx>=EAR.seq.length){EAR.done=true;$('#earT').textContent=EAR.seq.map(nName).join(' · ');$('#rollFig').hidden=false;$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);setTimeout(()=>{if(tab==='ear'&&EAR.mode==='melody')newQ()},3500)}else{EAR.target=EAR.seq[EAR.idx]}}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5);drawRoll(f.m);return}
+ if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.7){EAR.done=true;$('#earT').textContent=nName(EAR.target);if(EAR.mode==='interval')earStaff([EAR.ref,EAR.target],2);else earStaff([EAR.target],1);$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);setTimeout(()=>{if(tab==='ear')newQ()},1400)}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5)}
 
 
 function makeReport(){if(!frames.length){$('#report').innerHTML='<p class="note">還沒有可以分析的紀錄。請上傳錄音檔或即時唱一段。</p>';return''}
@@ -960,7 +998,7 @@ function loop(){if(mode!=='live')return;an.getFloatTimeDomainData(tbuf);const t=
  earLive(f);
  if(performance.now()-lastSlow>500){lastSlow=performance.now();renderSum();if(tab==='reg'||tab==='range'||tab==='press'||tab==='form')renderTab()}
  raf=requestAnimationFrame(loop)}
-async function startLive(){try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
+async function startLive(){specTop=-200;specFixed=false;specT=0;try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=FS;an.smoothingTimeConstant=0;src.connect(an);tbuf=new Float32Array(FS);
  stopPlay(true);if(mode==='file'){frames=[];spectroOff=null;playBuf=null;cursor=null}$('#player').hidden=true;document.body.classList.remove('hasPlayer');fStep=3;mode='live';$('#micBtn').textContent='■ 停止';$('#micBtn').classList.add('on');say(START[Math.floor(Math.random()*START.length)]+' · 請在安靜的地方、不要戴耳機，嘴巴和手機保持約 30 公分');
