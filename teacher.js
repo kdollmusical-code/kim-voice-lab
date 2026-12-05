@@ -7,7 +7,7 @@ if(window.KWT)return;
 const KW=window.KW,KA=window.KWA,sb=()=>KA.sb(),esc=KA.esc,fmtD=KA.fmtD,fmtDur=KA.fmtDur;
 const $=s=>document.querySelector(s);
 const won=n=>'NT$'+(+n||0).toLocaleString();
-const T={ntc:null,stuList:null,view:'queue',filter:'pending',sel:null,stu:null,names:{},settings:{},raf:0,stopRec:null};
+const T={les:null,lesStu:null,lesBack:'les',ntc:null,stuList:null,view:'queue',filter:'pending',sel:null,stu:null,names:{},settings:{},raf:0,stopRec:null};
 
 const st=document.createElement('style');st.id='tch-css';st.textContent=`
 #tchPanel .seg{margin-bottom:14px}
@@ -25,12 +25,12 @@ const st=document.createElement('style');st.id='tch-css';st.textContent=`
 
 const P=document.createElement('div');P.className='panel sheet';P.id='tchPanel';P.hidden=true;
 P.innerHTML=`<div class="pcard" role="dialog" aria-modal="true" aria-labelledby="tchH"><div class="shd"><h2 id="tchH">선생님 대시보드</h2><button type="button" class="pclose" id="tClose">닫기</button></div>
-<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue">녹음 대기열</button><button type="button" data-v="pay">입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="ntc">공지</button><button type="button" data-v="money">매출·설정</button></div><div id="tView"></div></div>`;
+<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue">녹음 대기열</button><button type="button" data-v="pay">입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="les">레슨 기록</button><button type="button" data-v="ntc">공지</button><button type="button" data-v="money">매출·설정</button></div><div id="tView"></div></div>`;
 document.body.appendChild(P);
 P.addEventListener('click',e=>{if(e.target===P||e.target.closest('#tClose'))P.hidden=true});
 new MutationObserver(()=>{if(P.hidden)cleanup()}).observe(P,{attributes:true,attributeFilter:['hidden']});
 function cleanup(){if(T.burl){URL.revokeObjectURL(T.burl);T.burl=null}cancelAnimationFrame(T.raf);T.raf=0;if(T.stopRec){T.stopRec();T.stopRec=null}P.querySelectorAll('audio').forEach(a=>a.pause())}
-$('#tTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.view=b.dataset.v;T.sel=null;T.stu=null;T.ntc=null;render()};
+$('#tTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.view=b.dataset.v;T.sel=null;T.stu=null;T.ntc=null;T.les=null;render()};
 const msg=(x,err)=>KA.msg(x,err,'tMsg');
 const errT=KA.errT;
 const loading=v=>{v.innerHTML='<p class="amsg">불러오는 중…</p>'};
@@ -41,8 +41,8 @@ const nm=id=>esc(T.names[id]?.name||'(이름 없음)');
 
 function render(){cleanup();$('#tView').onclick=null;P.querySelectorAll('#tTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.view));const v=$('#tView');
  if(KA.prof()?.role!=='teacher'){v.innerHTML='<p class="amsg err">선생님 계정으로 로그인해야 볼 수 있어요.</p>';return}
- if(T.sel)return vDetail(v,T.sel);if(T.stu)return vStudent(v,T.stu);
- ({queue:vQueue,pay:vPay,stu:vStudents,ntc:vNtc,money:vMoney})[T.view](v);
+ if(T.sel)return vDetail(v,T.sel);if(T.les)return vLesEdit(v,T.les);if(T.stu)return vStudent(v,T.stu);
+ ({queue:vQueue,pay:vPay,stu:vStudents,les:vLes,ntc:vNtc,money:vMoney})[T.view](v);
  const del=Object.values(T.names).filter(p=>p.deletion_requested_at);if(del.length){const b=document.createElement('p');b.className='warnT';b.textContent=`계정 삭제 요청 ${del.length}건 (${del.map(p=>p.name||'').join(', ')}) — 요청일로부터 30일 안에 처리해 주세요. ‘학생’ 탭에서 방법을 볼 수 있어요.`;v.before(b);T.banner&&T.banner.remove();T.banner=b}else if(T.banner){T.banner.remove();T.banner=null}}
 
 /* ---------- 녹음 대기열 ---------- */
@@ -144,20 +144,64 @@ async function vStudents(v){loading(v);const{data,error}=await sb().rpc('student
   <div class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${fmtD(s.created_at)} · 마지막 연습 ${s.last_practice?fmtD(s.last_practice):'없음'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</div></li>`).join('')}</ul>`:'<p class="acMeta">아직 가입한 학생이 없어요.</p>';
  const ul=v.querySelector('.acList');if(ul){const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.stu=li.dataset.id;render()};ul.onclick=go;ul.onkeydown=go}}
 async function vStudent(v,id){loading(v);
- const[{data:ov},{data:prac},{data:recs},{data:bal}]=await Promise.all([sb().rpc('student_overview'),sb().from('practice_sessions').select('id,started_at,duration_s,stats').eq('user_id',id).order('started_at',{ascending:false}).limit(200),sb().from('recordings').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(100),sb().rpc('credit_balance',{p_user:id})]);
+ const[{data:ov},{data:prac},{data:recs},{data:bal},{data:lesR}]=await Promise.all([sb().rpc('student_overview'),sb().from('practice_sessions').select('id,started_at,duration_s,stats').eq('user_id',id).order('started_at',{ascending:false}).limit(200),sb().from('recordings').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(100),sb().rpc('credit_balance',{p_user:id}),lesWithCounts(sb().from('lessons').select('id,student_id,lesson_date,no,goal,shared').eq('student_id',id).order('lesson_date',{ascending:false}).order('created_at',{ascending:false}).limit(100)).then(r=>({data:r.data||[]}))]);
  const s=(ov||[]).find(x=>x.id===id)||{};
  v.innerHTML=`<div class="earBtns lft"><button type="button" id="tBack">← 학생 목록</button></div>
  <div class="ac"><h3>${esc(s.name||'(이름 없음)')}</h3><p class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${s.created_at?fmtD(s.created_at):'–'} · 동의 ${s.privacy_consent_at?fmtD(s.privacy_consent_at):'아직'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</p>
  ${s.deletion_requested_at?`<p class="warnT">계정 삭제 요청 (${fmtD(s.deletion_requested_at)}) · 30일 안에 처리: Supabase 대시보드 → Authentication → Users에서 이 학생을 삭제하면 연습·녹음·코멘트 기록이 지워지고, 입금 기록(금액·송금자 이름)은 세무용으로 계정 연결 없이 남아요. 녹음 파일은 먼저 Storage의 recordings·replies 버킷에서 ${esc(id)} 폴더를 지우세요.</p>`:''}</div>
  <div class="ac"><h3>이용권</h3><p class="big2">${bal??0}회</p><div class="earBtns lft"><input type="number" id="tAdj" step="1" value="1" aria-label="더하거나 뺄 횟수" style="max-width:120px"><input type="text" id="tAdjMemo" maxlength="200" placeholder="사유 (예: 레슨 보너스, 길이 차이 조정)"></div>
  <div class="earBtns lft" style="margin-top:8px"><button type="button" class="pri" id="tAdjGo">이용권 조정</button></div><p class="acMeta">양수는 더하기, 음수는 빼기. 입금 확인은 ‘입금 확인’ 탭에서 하세요(매출에 잡혀요).</p><p class="amsg" id="tMsg"></p></div>
+ <h3 class="h3">레슨 기록</h3><div class="earBtns lft"><button type="button" class="pri" id="tLesNew">이 학생 레슨 기록 쓰기</button></div>${lesR.length?`<ul class="acList" id="tLes">${lesR.map(l=>lesItem(l,false)).join('')}</ul>`:'<p class="acMeta">아직 없어요.</p>'}
  <h3 class="h3">보낸 녹음</h3>${(recs||[]).length?`<ul class="acList" id="tRecs">${recs.map(r=>`<li class="go" tabindex="0" role="button" data-id="${esc(r.id)}"><div class="lrow"><b>${fmtD(r.created_at)}</b><span class="pill${r.status==='done'?' ok':''}">${r.status==='done'?'답변 완료':'새로 옴'}</span></div><div class="acMeta">${fmtDur(r.duration_s)}${r.note?' · '+esc(r.note.slice(0,60)):''}</div></li>`).join('')}</ul>`:'<p class="acMeta">없어요.</p>'}
  <h3 class="h3">연습 기록</h3><div id="tPrac"></div>`;
  KA.practiceView($('#tPrac'),prac||[]);
  $('#tBack').onclick=()=>{T.stu=null;render()};
+ $('#tLesNew').onclick=()=>{T.les='new';T.lesStu=id;T.lesBack='stu';render()};bindLes($('#tLes'),'stu');
  $('#tAdjGo').onclick=async()=>{const d=Math.trunc(+$('#tAdj').value);if(!d)return msg('0이 아닌 숫자를 넣어 주세요.',1);if(!confirm(`이용권을 ${d>0?'+':''}${d}회 조정할까요?`))return;
   const{error}=await sb().from('credit_tx').insert({user_id:id,delta:d,reason:'adjust',memo:$('#tAdjMemo').value.trim()||null});if(error)return msg(errT(error),1);render()};
  const ul=$('#tRecs');if(ul){const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.sel=li.dataset.id;render()};ul.onclick=go;ul.onkeydown=go}}
+
+/* ---------- 레슨 기록 ---------- */
+const LESF=[['warmup','오늘 발성','예: 립트릴 사이렌 · ‘아’ 5음 음계 · 빨대 발성'],['songs','배운 곡 (어디까지)','예: [곡 제목] — 브리지까지'],['good','잘된 부분',''],['todo','아직 어려운 부분',''],['goal','다음 레슨까지 목표','예: 사이렌 하루 10분 · 후렴 녹음 1개 보내기']];
+const tpeToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const lesItem=(l,showName)=>`<li class="go" tabindex="0" role="button" data-les="${esc(l.id)}"><div class="lrow"><b>${showName?nm(l.student_id)+' · ':''}${esc(l.lesson_date)}${l.no?` · ${l.no}회차`:''}</b><span class="pill${l.shared?' ok':''}">${l.shared?'학생에게 공유됨':'나만 보기'}</span>${l.nc?`<span class="pill new">학생 메모 ${l.nc}</span>`:''}</div>${l.goal?`<div class="acMeta">목표: ${esc(l.goal.slice(0,60))}</div>`:''}</li>`;
+function bindLes(ul,from){if(!ul)return;const go=e=>{const li=e.target.closest('li[data-les]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.les=li.dataset.les;T.lesBack=from;T.view='les';render()};ul.onclick=go;ul.onkeydown=go}
+async function lesWithCounts(q){const{data,error}=await q;if(error)return{error};const ids=data.map(l=>l.id);let nc={};
+ if(ids.length){const{data:ns}=await sb().from('lesson_student_notes').select('lesson_id').in('lesson_id',ids);(ns||[]).forEach(n=>nc[n.lesson_id]=(nc[n.lesson_id]||0)+1)}
+ return{data:data.map(l=>({...l,nc:nc[l.id]||0}))}}
+async function vLes(v){if(T.les)return vLesEdit(v,T.les);loading(v);
+ const{data,error}=await lesWithCounts(sb().from('lessons').select('id,student_id,lesson_date,no,goal,shared').order('lesson_date',{ascending:false}).order('created_at',{ascending:false}).limit(100));
+ if(error){v.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}
+ v.innerHTML=`<div class="earBtns lft"><button type="button" class="pri" id="lNew">새 레슨 기록</button></div>${data.length?`<ul class="acList" id="lList">${data.map(l=>lesItem(l,true)).join('')}</ul>`:'<p class="acMeta">아직 레슨 기록이 없어요. ‘학생’ 탭의 학생 화면에서도 쓸 수 있어요.</p>'}`;
+ $('#lNew').onclick=()=>{T.les='new';T.lesStu=null;T.lesBack='les';render()};bindLes($('#lList'),'les')}
+async function vLesEdit(v,id){loading(v);
+ let l={student_id:T.lesStu||'',lesson_date:tpeToday(),no:null,warmup:'',songs:'',good:'',todo:'',goal:'',shared:false},pv='',notes=[];
+ if(!T.stuList)T.stuList=(await sb().rpc('student_overview')).data||[];
+ if(id!=='new'){const[{data,error},{data:p},{data:ns}]=await Promise.all([sb().from('lessons').select('*').eq('id',id).maybeSingle(),sb().from('lesson_private').select('note').eq('lesson_id',id).maybeSingle(),sb().from('lesson_student_notes').select('body,created_at').eq('lesson_id',id).order('created_at')]);
+  if(error||!data){v.innerHTML=`<p class="amsg err">${esc(error?errT(error):'기록을 찾지 못했어요.')}</p>`;return}l=data;pv=p?.note||'';notes=ns||[]}
+ else if(l.student_id){const{data:last}=await sb().from('lessons').select('no').eq('student_id',l.student_id).order('no',{ascending:false,nullsFirst:false}).limit(1);l.no=(last?.[0]?.no||0)+1}
+ const stus=T.stuList.filter(x=>x.privacy_consent_at||x.id===l.student_id);
+ v.innerHTML=`<div class="earBtns lft"><button type="button" id="lBack">← ${T.lesBack==='stu'?'학생 화면':'레슨 기록 목록'}</button></div>
+ <div class="ac"><h3>레슨 기록${l.student_id&&id!=='new'?' · '+nm(l.student_id):''}${id!=='new'?` <span class="pill${l.shared?' ok':''}">${l.shared?'학생에게 공유됨':'나만 보기'}</span>`:''}</h3>
+ ${id==='new'?`<label class="fld">학생<select id="lStu"><option value="">학생 고르기…</option>${stus.map(x=>`<option value="${esc(x.id)}"${x.id===l.student_id?' selected':''}>${esc(x.name||'(이름 없음)')}</option>`).join('')}</select></label>`:''}
+ <div class="earBtns lft"><label class="fld" style="flex:1">날짜<input type="date" id="lDate" value="${esc(l.lesson_date)}"></label><label class="fld" style="width:110px">회차<input type="number" id="lNo" min="1" max="10000" value="${l.no??''}"></label></div>
+ ${LESF.map(([k,lab,ph])=>`<label class="fld">${lab}<textarea id="lf_${k}" rows="${k==='warmup'||k==='songs'?2:3}" maxlength="2000" placeholder="${esc(ph)}">${esc(l[k])}</textarea></label>`).join('')}
+ <label class="fld">나만 보기 메모 (학생에게 안 보여요)<textarea id="lPriv" rows="3" maxlength="4000">${esc(pv)}</textarea></label>
+ <div class="earBtns lft"><button type="button" class="pri" id="lShare">학생에게 공유</button><button type="button" id="lMine">${l.shared?'공유 내리고 나만 보기':'나만 보기로 저장'}</button>${id!=='new'?'<button type="button" class="sm" id="lDel">지우기</button>':''}</div><p class="amsg" id="tMsg"></p></div>
+ ${id!=='new'?`<div class="ac"><h3>학생 메모</h3>${notes.length?notes.map(n=>`<div class="cm"><p class="pre">${esc(n.body)}</p><p class="acMeta">${fmtD(n.created_at)}</p></div>`).join(''):'<p class="acMeta">아직 없어요. 공유한 기록에 학생이 느낀 점·질문을 남길 수 있어요.</p>'}</div>`:''}`;
+ if($('#lStu'))$('#lStu').onchange=async()=>{const s=$('#lStu').value;if(!s)return;const{data:last}=await sb().from('lessons').select('no').eq('student_id',s).order('no',{ascending:false,nullsFirst:false}).limit(1);$('#lNo').value=(last?.[0]?.no||0)+1};
+ const back=()=>{T.les=null;if(T.lesBack==='stu'){T.view='stu';T.stu=l.student_id}render()};$('#lBack').onclick=back;
+ const save=async shared=>{const sid=id==='new'?$('#lStu').value:l.student_id;if(!sid)return msg('학생을 골라 주세요.',1);const d=$('#lDate').value;if(!d)return msg('날짜를 넣어 주세요.',1);
+  const no=$('#lNo').value?Math.trunc(+$('#lNo').value):null;if(no!=null&&!(no>=1&&no<=10000))return msg('회차를 확인해 주세요.',1);
+  const row={lesson_date:d,no,shared};LESF.forEach(([k])=>row[k]=$('#lf_'+k).value.trim());
+  if(shared&&!LESF.some(([k])=>row[k]))return msg('공유할 내용을 한 칸 이상 써 주세요.',1);
+  v.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{let lid=id;if(id==='new'){const{data,error}=await sb().from('lessons').insert({...row,student_id:sid}).select('id').single();if(error)throw error;lid=data.id;id=lid;T.les=lid;Object.assign(l,row,{student_id:sid})}
+   else if(Object.keys(row).some(k=>(row[k]??'')!==(l[k]??''))){const{error}=await sb().from('lessons').update(row).eq('id',id);if(error)throw error;Object.assign(l,row)}
+   const note=$('#lPriv').value.trim();if(note||pv){const{error}=await sb().from('lesson_private').upsert({lesson_id:lid,note});if(error)throw error}
+   l.student_id=sid;back()}catch(e){v.querySelectorAll('button').forEach(b=>b.disabled=false);msg(errT(e),1)}};
+ $('#lShare').onclick=()=>save(true);$('#lMine').onclick=()=>{if(l.shared&&notes.length&&!confirm(`공유를 내리면 이 기록과 학생 메모 ${notes.length}개가 학생 화면에서 안 보이게 돼요(학생은 ‘내 정보’의 ‘모두 지우기’로만 메모를 지울 수 있어요). 계속할까요?`))return;save(false)};
+ if($('#lDel'))$('#lDel').onclick=async()=>{if(!confirm('이 레슨 기록을 지울까요? 학생 메모도 함께 지워지고 되돌릴 수 없어요.'))return;const{error}=await sb().from('lessons').delete().eq('id',id);if(error)return msg(errT(error),1);back()}}
 
 /* ---------- 공지 ---------- */
 const KIND={important:'중요',practice:'연습',info:'안내'};
