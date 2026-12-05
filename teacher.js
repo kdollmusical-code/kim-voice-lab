@@ -7,7 +7,7 @@ if(window.KWT)return;
 const KW=window.KW,KA=window.KWA,sb=()=>KA.sb(),esc=KA.esc,fmtD=KA.fmtD,fmtDur=KA.fmtDur;
 const $=s=>document.querySelector(s);
 const won=n=>'NT$'+(+n||0).toLocaleString();
-const T={les:null,lesStu:null,lesBack:'les',ntc:null,stuList:null,view:'queue',filter:'pending',sel:null,stu:null,names:{},settings:{},raf:0,stopRec:null};
+const T={mat:null,les:null,lesStu:null,lesBack:'les',ntc:null,stuList:null,view:'queue',filter:'pending',sel:null,stu:null,names:{},settings:{},raf:0,stopRec:null};
 
 const st=document.createElement('style');st.id='tch-css';st.textContent=`
 #tchPanel .seg{margin-bottom:14px}
@@ -25,12 +25,12 @@ const st=document.createElement('style');st.id='tch-css';st.textContent=`
 
 const P=document.createElement('div');P.className='panel sheet';P.id='tchPanel';P.hidden=true;
 P.innerHTML=`<div class="pcard" role="dialog" aria-modal="true" aria-labelledby="tchH"><div class="shd"><h2 id="tchH">선생님 대시보드</h2><button type="button" class="pclose" id="tClose">닫기</button></div>
-<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue">녹음 대기열</button><button type="button" data-v="pay">입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="les">레슨 기록</button><button type="button" data-v="ntc">공지</button><button type="button" data-v="money">매출·설정</button></div><div id="tView"></div></div>`;
+<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue">녹음 대기열</button><button type="button" data-v="pay">입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="les">레슨 기록</button><button type="button" data-v="lib">자료실</button><button type="button" data-v="ntc">공지</button><button type="button" data-v="money">매출·설정</button></div><div id="tView"></div></div>`;
 document.body.appendChild(P);
 P.addEventListener('click',e=>{if(e.target===P||e.target.closest('#tClose'))P.hidden=true});
 new MutationObserver(()=>{if(P.hidden)cleanup()}).observe(P,{attributes:true,attributeFilter:['hidden']});
 function cleanup(){if(T.burl){URL.revokeObjectURL(T.burl);T.burl=null}cancelAnimationFrame(T.raf);T.raf=0;if(T.stopRec){T.stopRec();T.stopRec=null}P.querySelectorAll('audio').forEach(a=>a.pause())}
-$('#tTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.view=b.dataset.v;T.sel=null;T.stu=null;T.ntc=null;T.les=null;render()};
+$('#tTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.view=b.dataset.v;T.sel=null;T.stu=null;T.ntc=null;T.les=null;T.mat=null;render()};
 const msg=(x,err)=>KA.msg(x,err,'tMsg');
 const errT=KA.errT;
 const loading=v=>{v.innerHTML='<p class="amsg">불러오는 중…</p>'};
@@ -42,7 +42,7 @@ const nm=id=>esc(T.names[id]?.name||'(이름 없음)');
 function render(){cleanup();$('#tView').onclick=null;P.querySelectorAll('#tTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.view));const v=$('#tView');
  if(KA.prof()?.role!=='teacher'){v.innerHTML='<p class="amsg err">선생님 계정으로 로그인해야 볼 수 있어요.</p>';return}
  if(T.sel)return vDetail(v,T.sel);if(T.les)return vLesEdit(v,T.les);if(T.stu)return vStudent(v,T.stu);
- ({queue:vQueue,pay:vPay,stu:vStudents,les:vLes,ntc:vNtc,money:vMoney})[T.view](v);
+ ({queue:vQueue,pay:vPay,stu:vStudents,les:vLes,lib:vLib,ntc:vNtc,money:vMoney})[T.view](v);
  const del=Object.values(T.names).filter(p=>p.deletion_requested_at);if(del.length){const b=document.createElement('p');b.className='warnT';b.textContent=`계정 삭제 요청 ${del.length}건 (${del.map(p=>p.name||'').join(', ')}) — 요청일로부터 30일 안에 처리해 주세요. ‘학생’ 탭에서 방법을 볼 수 있어요.`;v.before(b);T.banner&&T.banner.remove();T.banner=b}else if(T.banner){T.banner.remove();T.banner=null}}
 
 /* ---------- 녹음 대기열 ---------- */
@@ -161,6 +161,76 @@ async function vStudent(v,id){loading(v);
   const{error}=await sb().from('credit_tx').insert({user_id:id,delta:d,reason:'adjust',memo:$('#tAdjMemo').value.trim()||null});if(error)return msg(errT(error),1);render()};
  const ul=$('#tRecs');if(ul){const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.sel=li.dataset.id;render()};ul.onclick=go;ul.onkeydown=go}}
 
+/* ---------- 자료실 ---------- */
+const CATK={vocal:'발성 연습',sight:'시창',song:'곡',etc:'기타'};
+const MT=/^(application\/pdf|image\/(png|jpeg|webp)|audio\/.+)$/;
+const fsz=b=>b>=1048576?(b/1048576).toFixed(1)+'MB':Math.max(1,Math.round(b/1024))+'KB';
+const ftp=m=>/pdf/.test(m)?'PDF':/^image/.test(m)?'이미지':/^audio/.test(m)?'음원':'파일';
+const scopeK=(m,n)=>m.audience==='all'?'전체 학생':m.audience==='level'?`Lv.${m.level_min}~${m.level_max}`:`고른 학생 ${n||0}명`;
+function audHTML(m,tg,stus){const lv=k=>[...Array(10)].map((_,i)=>`<option${m[k]===i+1?' selected':''}>${i+1}</option>`).join('');
+ return`<label class="fld">공개 범위<select id="mA"><option value="some"${m.audience==='some'?' selected':''}>특정 학생</option><option value="level"${m.audience==='level'?' selected':''}>레벨 범위</option><option value="all"${m.audience==='all'?' selected':''}>전체 학생</option></select></label>
+ <div class="earBtns lft" id="mLv"${m.audience==='level'?'':' hidden'}><label class="fld">Lv. 부터<select id="mL1">${lv('level_min')}</select></label><label class="fld">Lv. 까지<select id="mL2">${lv('level_max')}</select></label></div>
+ <div class="stuPick" id="mS"${m.audience==='some'?'':' hidden'}>${stus.length?stus.map(x=>`<label class="chk"><input type="checkbox" value="${esc(x.id)}"${tg.includes(x.id)?' checked':''}><span>${esc(x.name||'(이름 없음)')}</span></label>`).join(''):'<p class="acMeta">동의를 마친 학생이 아직 없어요.</p>'}</div>
+ <p class="warnT acMeta" id="mCopy"${m.audience==='some'?' hidden':''}>시판 악보·편곡은 저작권 때문에 ‘전체 학생’이나 넓은 레벨 범위로 올리지 말고, 수업하는 학생에게만 공개해 주세요.</p>`}
+/* 공개 범위가 넓어지면(특정 학생→레벨·전체, 레벨→전체, 레벨 범위 확대) 저작권 확인 */
+const widens=(o,a)=>a.audience==='all'?o.audience!=='all':a.audience==='level'?(o.audience==='some'||(o.audience==='level'&&(a.level_min<o.level_min||a.level_max>o.level_max))):false;
+const pubAsk=a=>confirm(`${a.audience==='all'?'전체 학생':`Lv.${a.level_min}~${a.level_max} 학생`}에게 공개할까요? 시판 악보·편곡이면 ‘특정 학생’으로 바꿔 주세요.`);
+function bindAud(v){const a=$('#mA');a.onchange=()=>{$('#mLv').hidden=a.value!=='level';$('#mS').hidden=a.value!=='some';$('#mCopy').hidden=a.value==='some'}}
+function readAud(v){const audience=$('#mA').value,ids=[...v.querySelectorAll('#mS input:checked')].map(x=>x.value);let level_min=+$('#mL1').value,level_max=+$('#mL2').value;
+ if(level_min>level_max)[level_min,level_max]=[level_max,level_min];if(audience==='some'&&!ids.length)return{err:'자료를 받을 학생을 한 명 이상 골라 주세요.'};return{audience,level_min,level_max,ids}}
+async function setTargets(id,a){const{error:e1}=await sb().from('material_targets').delete().eq('material_id',id);if(e1)throw e1;
+ if(a.audience==='some'){const{error:e2}=await sb().from('material_targets').insert(a.ids.map(u=>({material_id:id,user_id:u})));if(e2)throw e2}}
+async function vLib(v){if(T.mat)return vMatEdit(v,T.mat);loading(v);
+ const[{data,error},{data:tg}]=await Promise.all([sb().from('materials').select('*').order('created_at',{ascending:false}).limit(300),sb().from('material_targets').select('material_id')]);
+ if(error){v.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}
+ if(!T.stuList)T.stuList=(await sb().rpc('student_overview')).data||[];
+ const stus=T.stuList.filter(x=>x.privacy_consent_at),cnt={};(tg||[]).forEach(x=>cnt[x.material_id]=(cnt[x.material_id]||0)+1);
+ const used=data.reduce((s,m)=>s+(+m.size_bytes||0),0);
+ v.innerHTML=`<div class="ac"><h3>자료 올리기</h3>
+ <label class="fld">파일 (PDF·이미지·음원, 50MB까지)<input type="file" id="mF" accept="application/pdf,image/png,image/jpeg,image/webp,audio/*"></label>
+ <label class="fld">제목<input type="text" id="mT" maxlength="120" placeholder="예: ‘아’ 5음 음계 악보"></label>
+ <label class="fld">분류<select id="mC">${Object.entries(CATK).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
+ ${audHTML({audience:'some',level_min:1,level_max:10},[],stus)}
+ <label class="fld">설명 (선택)<textarea id="mN" rows="2" maxlength="1000"></textarea></label>
+ <div class="earBtns lft"><button type="button" class="pri" id="mUp">올리기</button></div><p class="amsg" id="tMsg"></p>
+ <p class="acMeta">저장 공간: 자료 ${fsz(used)} 사용 중 (무료 플랜은 녹음·답장·자료를 합쳐 1GB)</p></div>
+ <h3 class="h3">올린 자료 ${data.length}개</h3>${data.length?`<ul class="acList" id="mList">${data.map(m=>`<li class="go" tabindex="0" role="button" data-id="${esc(m.id)}"><div class="lrow"><span class="pill">${ftp(m.mime)}</span><b>${esc(m.title)}</b><span class="pill${m.audience==='all'?' no':''}">${esc(scopeK(m,cnt[m.id]))}</span></div><div class="acMeta">${CATK[m.category]||m.category} · ${fmtD(m.created_at)} · ${fsz(m.size_bytes)}</div></li>`).join('')}</ul>`:'<p class="acMeta">아직 올린 자료가 없어요.</p>'}`;
+ bindAud(v);
+ $('#mF').onchange=()=>{const f=$('#mF').files[0];if(f&&!$('#mT').value)$('#mT').value=f.name.replace(/\.[^.]+$/,'').slice(0,120)};
+ $('#mUp').onclick=async()=>{const f=$('#mF').files[0];if(!f)return msg('파일을 골라 주세요.',1);if(f.size>50*1024*1024)return msg('50MB보다 큰 파일은 올릴 수 없어요.',1);
+  const mime=f.type||'';if(!MT.test(mime))return msg('PDF, PNG·JPG·WEBP 이미지, 음원 파일만 올릴 수 있어요.',1);
+  const title=$('#mT').value.trim();if(!title)return msg('제목을 써 주세요.',1);const a=readAud(v);if(a.err)return msg(a.err,1);
+  if(a.audience!=='some'&&!pubAsk(a))return;
+  const ext=(f.name.match(/\.([a-z0-9]{1,5})$/i)?.[1]||(mime.split('/')[1]||'bin')).toLowerCase().replace(/[^a-z0-9]/g,''),path=`${crypto.randomUUID()}.${ext}`;
+  $('#mUp').disabled=true;msg('올리는 중…');
+  const{error:ue}=await sb().storage.from('materials').upload(path,f,{contentType:mime,upsert:false});if(ue){$('#mUp').disabled=false;return msg(errT(ue),1)}
+  const{data:m,error}=await sb().from('materials').insert({title,category:$('#mC').value,storage_path:path,mime,size_bytes:f.size,audience:a.audience==='some'?'some':a.audience,level_min:a.level_min,level_max:a.level_max,note:$('#mN').value.trim()}).select('id').single();
+  if(error){await sb().storage.from('materials').remove([path]);$('#mUp').disabled=false;return msg(errT(error),1)}
+  try{await setTargets(m.id,a)}catch(e){alert('자료는 올렸지만 학생 지정에 실패했어요. 자료 화면에서 받을 학생을 다시 골라 저장해 주세요.\n'+errT(e));T.mat=m.id;return render()}
+  render()};
+ const ul=$('#mList');if(ul){const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.mat=li.dataset.id;render()};ul.onclick=go;ul.onkeydown=go}}
+async function vMatEdit(v,id){loading(v);
+ const[{data:m,error},{data:tg},{data:lf}]=await Promise.all([sb().from('materials').select('*').eq('id',id).maybeSingle(),sb().from('material_targets').select('user_id').eq('material_id',id),sb().from('lesson_files').select('lesson_id').eq('material_id',id)]);
+ if(error||!m){v.innerHTML=`<p class="amsg err">${esc(error?errT(error):'자료를 찾지 못했어요.')}</p>`;return}
+ if(!T.stuList)T.stuList=(await sb().rpc('student_overview')).data||[];
+ const ids=(tg||[]).map(x=>x.user_id),stus=T.stuList.filter(x=>x.privacy_consent_at||ids.includes(x.id));
+ v.innerHTML=`<div class="earBtns lft"><button type="button" id="mBack">← 자료 목록</button></div>
+ <div class="ac"><h3>${esc(m.title)}</h3><p class="acMeta">${ftp(m.mime)} · ${fsz(m.size_bytes)} · ${fmtD(m.created_at)}${(lf||[]).length?` · 레슨 기록 ${lf.length}개에 붙어 있음(그 학생은 공개 범위와 상관없이 볼 수 있어요)`:''}</p>
+ <div class="earBtns lft"><button type="button" id="mOpen">열어 보기</button></div>
+ <label class="fld">제목<input type="text" id="mT" maxlength="120" value="${esc(m.title)}"></label>
+ <label class="fld">분류<select id="mC">${Object.entries(CATK).map(([k,l])=>`<option value="${k}"${m.category===k?' selected':''}>${l}</option>`).join('')}</select></label>
+ ${audHTML(m,ids,stus)}
+ <label class="fld">설명 (선택)<textarea id="mN" rows="2" maxlength="1000">${esc(m.note)}</textarea></label>
+ <div class="earBtns lft"><button type="button" class="pri" id="mSave">저장</button><button type="button" class="sm" id="mDel">지우기</button></div><p class="amsg" id="tMsg"></p></div>`;
+ bindAud(v);$('#mBack').onclick=()=>{T.mat=null;render()};
+ $('#mOpen').onclick=async()=>{const{data,error}=await sb().storage.from('materials').createSignedUrl(m.storage_path,600);if(error)return msg(errT(error),1);window.open(data.signedUrl,'_blank','noopener')};
+ $('#mSave').onclick=async()=>{const title=$('#mT').value.trim();if(!title)return msg('제목을 써 주세요.',1);const a=readAud(v);if(a.err)return msg(a.err,1);
+  if(widens(m,a)&&!pubAsk(a))return;
+  $('#mSave').disabled=true;try{await setTargets(id,a);const{error}=await sb().from('materials').update({title,category:$('#mC').value,audience:a.audience,level_min:a.level_min,level_max:a.level_max,note:$('#mN').value.trim()}).eq('id',id);if(error)throw error;T.mat=null;render()}catch(e){$('#mSave').disabled=false;msg(errT(e),1)}};
+ $('#mDel').onclick=async()=>{if(!confirm('이 자료를 지울까요? 학생 화면과 레슨 기록에서도 사라지고 되돌릴 수 없어요.'))return;
+  const{error}=await sb().from('materials').delete().eq('id',id);if(error)return msg(errT(error),1);
+  const{data:rm,error:se}=await sb().storage.from('materials').remove([m.storage_path]);if(se||!rm?.length)alert('자료는 지웠지만 저장소 파일을 지우지 못했어요(학생은 받을 수 없어요). Supabase Storage › materials에서 '+m.storage_path+' 파일을 지워 주세요.');T.mat=null;render()}}
+
 /* ---------- 레슨 기록 ---------- */
 const LESF=[['warmup','오늘 발성','예: 립트릴 사이렌 · ‘아’ 5음 음계 · 빨대 발성'],['songs','배운 곡 (어디까지)','예: [곡 제목] — 브리지까지'],['good','잘된 부분',''],['todo','아직 어려운 부분',''],['goal','다음 레슨까지 목표','예: 사이렌 하루 10분 · 후렴 녹음 1개 보내기']];
 const tpeToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -175,9 +245,10 @@ async function vLes(v){if(T.les)return vLesEdit(v,T.les);loading(v);
  v.innerHTML=`<div class="earBtns lft"><button type="button" class="pri" id="lNew">새 레슨 기록</button></div>${data.length?`<ul class="acList" id="lList">${data.map(l=>lesItem(l,true)).join('')}</ul>`:'<p class="acMeta">아직 레슨 기록이 없어요. ‘학생’ 탭의 학생 화면에서도 쓸 수 있어요.</p>'}`;
  $('#lNew').onclick=()=>{T.les='new';T.lesStu=null;T.lesBack='les';render()};bindLes($('#lList'),'les')}
 async function vLesEdit(v,id){loading(v);
- let l={student_id:T.lesStu||'',lesson_date:tpeToday(),no:null,warmup:'',songs:'',good:'',todo:'',goal:'',shared:false},pv='',notes=[];
+ let l={student_id:T.lesStu||'',lesson_date:tpeToday(),no:null,warmup:'',songs:'',good:'',todo:'',goal:'',shared:false},pv='',notes=[],files=[];
+ const{data:mats}=await sb().from('materials').select('id,title,mime,category,audience,level_min,level_max').order('created_at',{ascending:false}).limit(200);
  if(!T.stuList)T.stuList=(await sb().rpc('student_overview')).data||[];
- if(id!=='new'){const[{data,error},{data:p},{data:ns}]=await Promise.all([sb().from('lessons').select('*').eq('id',id).maybeSingle(),sb().from('lesson_private').select('note').eq('lesson_id',id).maybeSingle(),sb().from('lesson_student_notes').select('body,created_at').eq('lesson_id',id).order('created_at')]);
+ if(id!=='new'){const[{data,error},{data:p},{data:ns}]=await Promise.all([sb().from('lessons').select('*').eq('id',id).maybeSingle(),sb().from('lesson_private').select('note').eq('lesson_id',id).maybeSingle(),sb().from('lesson_student_notes').select('body,created_at').eq('lesson_id',id).order('created_at'),sb().from('lesson_files').select('material_id').eq('lesson_id',id)]).then(r=>{files=(r[3].data||[]).map(x=>x.material_id);return r});
   if(error||!data){v.innerHTML=`<p class="amsg err">${esc(error?errT(error):'기록을 찾지 못했어요.')}</p>`;return}l=data;pv=p?.note||'';notes=ns||[]}
  else if(l.student_id){const{data:last}=await sb().from('lessons').select('no').eq('student_id',l.student_id).order('no',{ascending:false,nullsFirst:false}).limit(1);l.no=(last?.[0]?.no||0)+1}
  const stus=T.stuList.filter(x=>x.privacy_consent_at||x.id===l.student_id);
@@ -186,6 +257,7 @@ async function vLesEdit(v,id){loading(v);
  ${id==='new'?`<label class="fld">학생<select id="lStu"><option value="">학생 고르기…</option>${stus.map(x=>`<option value="${esc(x.id)}"${x.id===l.student_id?' selected':''}>${esc(x.name||'(이름 없음)')}</option>`).join('')}</select></label>`:''}
  <div class="earBtns lft"><label class="fld" style="flex:1">날짜<input type="date" id="lDate" value="${esc(l.lesson_date)}"></label><label class="fld" style="width:110px">회차<input type="number" id="lNo" min="1" max="10000" value="${l.no??''}"></label></div>
  ${LESF.map(([k,lab,ph])=>`<label class="fld">${lab}<textarea id="lf_${k}" rows="${k==='warmup'||k==='songs'?2:3}" maxlength="2000" placeholder="${esc(ph)}">${esc(l[k])}</textarea></label>`).join('')}
+ <p class="acMeta">오늘 쓴 자료 (붙이면 공유한 기록에서 이 학생이 받을 수 있어요 — 자료의 공개 범위와 상관없이)</p><div class="stuPick" id="lMat">${(mats||[]).length?mats.map(m=>`<label class="chk"><input type="checkbox" value="${esc(m.id)}"${files.includes(m.id)?' checked':''}><span>${esc(m.title)} <span class="acMeta">${ftp(m.mime)} · ${CATK[m.category]||''}</span></span></label>`).join(''):'<p class="acMeta">자료실에 올린 자료가 아직 없어요.</p>'}</div>
  <label class="fld">나만 보기 메모 (학생에게 안 보여요)<textarea id="lPriv" rows="3" maxlength="4000">${esc(pv)}</textarea></label>
  <div class="earBtns lft"><button type="button" class="pri" id="lShare">학생에게 공유</button><button type="button" id="lMine">${l.shared?'공유 내리고 나만 보기':'나만 보기로 저장'}</button>${id!=='new'?'<button type="button" class="sm" id="lDel">지우기</button>':''}</div><p class="amsg" id="tMsg"></p></div>
  ${id!=='new'?`<div class="ac"><h3>학생 메모</h3>${notes.length?notes.map(n=>`<div class="cm"><p class="pre">${esc(n.body)}</p><p class="acMeta">${fmtD(n.created_at)}</p></div>`).join(''):'<p class="acMeta">아직 없어요. 공유한 기록에 학생이 느낀 점·질문을 남길 수 있어요.</p>'}</div>`:''}`;
@@ -198,6 +270,7 @@ async function vLesEdit(v,id){loading(v);
   v.querySelectorAll('button').forEach(b=>b.disabled=true);
   try{let lid=id;if(id==='new'){const{data,error}=await sb().from('lessons').insert({...row,student_id:sid}).select('id').single();if(error)throw error;lid=data.id;id=lid;T.les=lid;Object.assign(l,row,{student_id:sid})}
    else if(Object.keys(row).some(k=>(row[k]??'')!==(l[k]??''))){const{error}=await sb().from('lessons').update(row).eq('id',id);if(error)throw error;Object.assign(l,row)}
+   const fsel=[...v.querySelectorAll('#lMat input:checked')].map(x=>x.value);if(fsel.slice().sort().join()!==files.slice().sort().join()){const{error:fe}=await sb().from('lesson_files').delete().eq('lesson_id',lid);if(fe)throw fe;if(fsel.length){const{error:fe2}=await sb().from('lesson_files').insert(fsel.map(m=>({lesson_id:lid,material_id:m})));if(fe2)throw fe2}files=fsel}
    const note=$('#lPriv').value.trim();if(note||pv){const{error}=await sb().from('lesson_private').upsert({lesson_id:lid,note});if(error)throw error}
    l.student_id=sid;back()}catch(e){v.querySelectorAll('button').forEach(b=>b.disabled=false);msg(errT(e),1)}};
  $('#lShare').onclick=()=>save(true);$('#lMine').onclick=()=>{if(l.shared&&notes.length&&!confirm(`공유를 내리면 이 기록과 학생 메모 ${notes.length}개가 학생 화면에서 안 보이게 돼요(학생은 ‘내 정보’의 ‘모두 지우기’로만 메모를 지울 수 있어요). 계속할까요?`))return;save(false)};
