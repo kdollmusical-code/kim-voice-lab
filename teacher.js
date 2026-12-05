@@ -24,6 +24,7 @@ const st=document.createElement('style');st.id='tch-css';st.textContent=`
 .stuPick{max-height:240px;overflow:auto;background:var(--soft);border-radius:14px;padding:4px 12px;margin:-6px 0 14px}
 .nprev{border-left:4px solid var(--acc);padding:4px 0 4px 12px}
 .nopay [data-pay]{display:none!important}
+.tAvt{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none;display:inline-block;vertical-align:middle}.tAvt.big{width:96px;height:96px}.lrow .tAvt{margin-right:2px}.tHead{display:flex;align-items:center;gap:14px}.tHead h3{margin:0}
 `;document.head.appendChild(st);
 
 const P=document.createElement('div');P.className='panel sheet';P.id='tchPanel';P.hidden=true;
@@ -142,16 +143,21 @@ async function vPay(v){loading(v);
   b.disabled=true;const{error}=await sb().rpc('decide_payment',{p_request:q.id,p_confirm:ok});if(error){b.disabled=false;return msg(errT(error),1)}v.onclick=null;vPay(v)}}
 
 /* ---------- 학생 ---------- */
+/* 학생 얼굴 사진(avatars 버킷, 서명 주소 1시간) — 사진 없으면 빈 동그라미 */
+const avt=(u,big)=>u?`<img class="tAvt${big?' big':''}" src="${esc(u)}" alt="">`:`<span class="tAvt${big?' big':''}" aria-hidden="true"></span>`;
+const lesPill=v=>v===true?'<span class="pill ok">1:1 레슨</span>':v==null?'<span class="pill">레슨 여부 모름</span>':'';
 async function vStudents(v){loading(v);const{data,error}=await sb().rpc('student_overview');if(error){v.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}
- v.innerHTML=data.length?`<ul class="acList">${data.map(s=>`<li class="go" tabindex="0" role="button" data-id="${esc(s.id)}"><div class="lrow"><b>${esc(s.name||'(이름 없음)')}</b>${s.deletion_requested_at?'<span class="pill no">삭제 요청</span>':''}${!s.privacy_consent_at?'<span class="pill no">동의 전</span>':''}${s.pending_recordings?`<span class="pill new" data-pay>새 녹음 ${s.pending_recordings}</span>`:''}<span class="pill" data-pay>이용권 ${s.balance}회</span></div>
+ const U=await KA.signed('avatars',data.map(s=>s.avatar_path)).catch(()=>({}));
+ v.innerHTML=data.length?`<ul class="acList">${data.map(s=>`<li class="go" tabindex="0" role="button" data-id="${esc(s.id)}"><div class="lrow">${avt(U[s.avatar_path])}<b>${esc(s.name||'(이름 없음)')}</b>${lesPill(s.lesson_student)}${s.deletion_requested_at?'<span class="pill no">삭제 요청</span>':''}${!s.privacy_consent_at?'<span class="pill no">동의 전</span>':''}${s.pending_recordings?`<span class="pill new" data-pay>새 녹음 ${s.pending_recordings}</span>`:''}<span class="pill" data-pay>이용권 ${s.balance}회</span></div>
   <div class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${fmtD(s.created_at)} · 마지막 연습 ${s.last_practice?fmtD(s.last_practice):'없음'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</div></li>`).join('')}</ul>`:'<p class="acMeta">아직 가입한 학생이 없어요.</p>';
  const ul=v.querySelector('.acList');if(ul){const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.stu=li.dataset.id;render()};ul.onclick=go;ul.onkeydown=go}}
 async function vStudent(v,id){loading(v);
  const[{data:ov},{data:prac},{data:recs},{data:bal},{data:lvR},{data:lesR}]=await Promise.all([sb().rpc('student_overview'),sb().from('practice_sessions').select('id,started_at,duration_s,stats').eq('user_id',id).order('started_at',{ascending:false}).limit(200),sb().from('recordings').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(100),sb().rpc('credit_balance',{p_user:id}),sb().from('student_levels').select('level').eq('user_id',id).maybeSingle().then(r=>({data:r.data})),lesWithCounts(sb().from('lessons').select('id,student_id,lesson_date,no,goal,shared').eq('student_id',id).order('lesson_date',{ascending:false}).order('created_at',{ascending:false}).limit(100)).then(r=>({data:r.data||[]}))]);
- const s=(ov||[]).find(x=>x.id===id)||{};
+ const s=(ov||[]).find(x=>x.id===id)||{},U=await KA.signed('avatars',[s.avatar_path]).catch(()=>({}));
  v.innerHTML=`<div class="earBtns lft"><button type="button" id="tBack">← 학생 목록</button></div>
- <div class="ac"><h3>${esc(s.name||'(이름 없음)')}</h3><p class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${s.created_at?fmtD(s.created_at):'–'} · 동의 ${s.privacy_consent_at?fmtD(s.privacy_consent_at):'아직'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</p>
- ${s.deletion_requested_at?`<p class="warnT">계정 삭제 요청 (${fmtD(s.deletion_requested_at)}) · 30일 안에 처리: Supabase 대시보드 → Authentication → Users에서 이 학생을 삭제하면 연습·녹음·코멘트 기록이 지워지고, 입금 기록(금액·송금자 이름)은 세무용으로 계정 연결 없이 남아요. 녹음 파일은 먼저 Storage의 recordings·replies 버킷에서 ${esc(id)} 폴더를 지우세요.</p>`:''}</div>
+ <div class="ac"><div class="tHead">${avt(U[s.avatar_path],1)}<h3>${esc(s.name||'(이름 없음)')}</h3></div><p class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${s.created_at?fmtD(s.created_at):'–'} · 동의 ${s.privacy_consent_at?fmtD(s.privacy_consent_at):'아직'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</p>
+ ${s.deletion_requested_at?`<p class="warnT">계정 삭제 요청 (${fmtD(s.deletion_requested_at)}) · 30일 안에 처리: Supabase 대시보드 → Authentication → Users에서 이 학생을 삭제하면 연습·녹음·코멘트 기록이 지워지고, 입금 기록(금액·송금자 이름)은 세무용으로 계정 연결 없이 남아요. 녹음·사진 파일은 먼저 Storage의 recordings·replies·avatars 버킷에서 ${esc(id)} 폴더를 지우세요.</p>`:''}
+ <div class="earBtns lft" style="margin-top:8px"><select id="tLesSt" aria-label="1:1 레슨 여부"><option value="1"${s.lesson_student===true?' selected':''}>1:1 레슨생</option><option value="0"${s.lesson_student===false?' selected':''}>레슨생 아님</option><option value=""${s.lesson_student==null?' selected':''}>모름(학생이 안 고름)</option></select><button type="button" id="tLesStGo">레슨 여부 저장</button></div><p class="acMeta">학생이 가입할 때 고른 값이에요. 틀렸으면 여기서 바꿔요.</p><p class="amsg" id="lsMsg"></p></div>
  <div class="ac" data-pay><h3>이용권</h3><p class="big2">${bal??0}회</p><div class="earBtns lft"><input type="number" id="tAdj" step="1" value="1" aria-label="더하거나 뺄 횟수" style="max-width:120px"><input type="text" id="tAdjMemo" maxlength="200" placeholder="사유 (예: 레슨 보너스, 길이 차이 조정)"></div>
  <div class="earBtns lft" style="margin-top:8px"><button type="button" class="pri" id="tAdjGo">이용권 조정</button></div><p class="acMeta">양수는 더하기, 음수는 빼기. 입금 확인은 ‘입금 확인’ 탭에서 하세요(매출에 잡혀요).</p><p class="amsg" id="tMsg"></p></div>
  <div class="ac"><h3>레벨</h3><div class="earBtns lft"><select id="tLv" aria-label="레벨">${[...Array(10)].map((_,i)=>`<option value="${i+1}"${i+1===(lvR?.level||1)?' selected':''}>Lv.${i+1} ${esc(lvNm(i+1))}</option>`).join('')}</select><button type="button" class="pri" id="tLvGo">레벨 저장</button></div>
@@ -161,6 +167,7 @@ async function vStudent(v,id){loading(v);
  <h3 class="h3">연습 기록</h3><div id="tPrac"></div>`;
  KA.practiceView($('#tPrac'),prac||[]);
  $('#tBack').onclick=()=>{T.stu=null;render()};
+ $('#tLesStGo').onclick=async()=>{const v=$('#tLesSt').value,val=v===''?null:v==='1';$('#tLesStGo').disabled=true;const{error}=await sb().rpc('set_lesson_student',{p_user:id,p_val:val});$('#tLesStGo').disabled=false;if(error)return KA.msg(errT(error),1,'lsMsg');KA.msg('저장했어요.',2,'lsMsg')};
  $('#tLvGo').onclick=async()=>{const n=+$('#tLv').value;if(!confirm(`Lv.${n}(${lvNm(n)})${ro(n)} 저장할까요? 학생 화면에 바로 보여요.`))return;$('#tLvGo').disabled=true;try{await setLevel(id,n);KA.msg('저장했어요.',2,'lvMsg')}catch(e){KA.msg(errT(e),1,'lvMsg')}$('#tLvGo').disabled=false};
  $('#tLesNew').onclick=()=>{T.les='new';T.lesStu=id;T.lesBack='stu';render()};bindLes($('#tLes'),'stu');
  $('#tAdjGo').onclick=async()=>{const d=Math.trunc(+$('#tAdj').value);if(!d)return msg('0이 아닌 숫자를 넣어 주세요.',1);if(!confirm(`이용권을 ${d>0?'+':''}${d}회 조정할까요?`))return;

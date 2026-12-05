@@ -445,6 +445,7 @@ main section[hidden]{display:none}
 
 <section id="s-ear" hidden>
  <p class="how"><b>시창청음</b> · 들려주는 음을 듣고 따라 부르거나, 기준음에서 음정을 찾아 부르거나, 두 음의 음정을 듣고 맞혀요. 부르기 문제는 ‘실시간 시작’을 켜야 채점돼요.</p>
+ <p class="how" id="earOct">옥타브는 따지지 않아요. C3·C4·C5처럼 어느 높이로 불러도 같은 음이면 맞아요. 선율은 첫 음을 부른 높이에서 이어 불러요.</p>
  <div class="seg" id="earMode" role="group" aria-label="문제 종류"><button type="button" data-m="match" aria-pressed="true">음 따라 부르기</button><button type="button" data-m="interval" aria-pressed="false">음정 부르기</button><button type="button" data-m="melody" aria-pressed="false">선율 부르기</button><button type="button" data-m="listen" aria-pressed="false">듣고 맞히기</button></div>
  <div class="earRange"><label>낮은 음 <select id="earLo"></select></label><label>높은 음 <select id="earHi"></select></label></div>
  <label class="earHide"><input type="checkbox" id="earHide" checked> 음이름 숨기기 · 악보만 보고 부르기</label>
@@ -1001,10 +1002,10 @@ let earHide=true;try{earHide=localStorage.getItem('kw-ear-hide')!=='0'}catch(e){
 $('#earHide').addEventListener('change',e=>{earHide=e.target.checked;try{localStorage.setItem('kw-ear-hide',earHide?'1':'0')}catch(e){}EAR.target=null;newQ(true)});
 function newQ(silent){const[lo,hi]=earRange();EAR.hold=0;$('#earNext').classList.remove('pri');EAR.done=false;$('#earRes').textContent='';$('#earRes').className='earRes';$('#earChoices').innerHTML='';$('#earLive').textContent='';
  $('#rollFig').hidden=EAR.mode!=='melody'||earHide;$('#earT').classList.remove('sm');EAR.seq=null;EAR.trace=[];
- if(EAR.mode==='melody'){const len=rnd(4,6),st=[-2,-1,1,2,2,3,4,-3,5];let m=rnd(lo+3,Math.max(lo+3,hi-5));EAR.seq=[m];for(let i=1;i<len;i++){m=clamp(m+st[rnd(0,st.length-1)],lo,hi);EAR.seq.push(m)}EAR.idx=0;EAR.target=EAR.seq[0];EAR.ref=null;
+ if(EAR.mode==='melody'){const len=rnd(4,6),st=[-2,-1,1,2,2,3,4,-3,5];let m=rnd(lo+3,Math.max(lo+3,hi-5));EAR.seq=[m];for(let i=1;i<len;i++){m=clamp(m+st[rnd(0,st.length-1)],lo,hi);EAR.seq.push(m)}EAR.idx=0;EAR.oct=null;EAR.ov=[];EAR.target=EAR.seq[0];EAR.ref=null;
   $('#earQ').textContent=`선율을 듣고 한 음씩 따라 불러요 (${EAR.seq.length}음)`;$('#earT').textContent=earHide?'악보를 보고 불러요':EAR.seq.map(nName).join(' · ');$('#earT').classList.add('sm');earStaff(EAR.seq,0);drawRoll()}
  else if(EAR.mode==='match'){EAR.target=rnd(lo,hi);EAR.ref=null;$('#earQ').textContent='들려주는 음을 따라 불러요';$('#earT').textContent=earHide?'?':nName(EAR.target);earStaff([EAR.target])}
- else{EAR.iv=rnd(1,12);EAR.ref=rnd(lo,Math.max(lo,hi-EAR.iv));EAR.target=EAR.ref+EAR.iv;
+ else{EAR.iv=rnd(1,EAR.mode==='interval'?11:12);/* 음정 부르기는 옥타브를 안 따지므로 완전8도 제외 */EAR.ref=rnd(lo,Math.max(lo,hi-EAR.iv));EAR.target=EAR.ref+EAR.iv;
   if(EAR.mode==='interval'){$('#earQ').textContent=earHide?`악보의 기준음에서 ${INTV[EAR.iv-1]} 위를 불러요`:`기준음 ${nName(EAR.ref)}에서 ${INTV[EAR.iv-1]} 위를 불러요`;$('#earT').textContent='?';earStaff([EAR.ref])}
   else{$('#earQ').textContent='두 음 사이의 음정은?';$('#earT').textContent='?';earStaff(null);const opts=new Set([EAR.iv]);while(opts.size<4)opts.add(rnd(1,12));
    $('#earChoices').innerHTML=[...opts].sort((a,b)=>a-b).map(i=>`<button type="button" data-i="${i}">${INTV[i-1]}</button>`).join('')}}
@@ -1012,14 +1013,14 @@ function newQ(silent){const[lo,hi]=earRange();EAR.hold=0;$('#earNext').classList
 function playQ(){if(EAR.target==null)return newQ();if(EAR.mode==='melody')playNotes(EAR.seq,.7/earSpd);else if(EAR.mode==='match')playNotes([EAR.target],1.2);else if(EAR.mode==='interval')playNotes([EAR.ref],1.2);else playNotes([EAR.ref,EAR.target],.9)}
 function earScore(ok){EAR.tries++;if(ok)EAR.right++;$('#earScore').textContent=`맞힌 문제 ${EAR.right} / ${EAR.tries}`}
 $('#earPlay').addEventListener('click',playQ);$('#earNext').addEventListener('click',()=>newQ());
-$('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));EAR.target=null;$('#earQ').textContent='‘문제 듣기’를 눌러 시작해요';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen';$('#earSpdW').hidden=EAR.mode!=='melody';$('#earNext').classList.remove('pri');$('#rollFig').hidden=true;earStaff(null)});
+$('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));EAR.target=null;$('#earQ').textContent='‘문제 듣기’를 눌러 시작해요';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen';$('#earOct').hidden=EAR.mode==='listen';$('#earSpdW').hidden=EAR.mode!=='melody';$('#earNext').classList.remove('pri');$('#rollFig').hidden=true;earStaff(null)});
 $('#earChoices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||EAR.done)return;EAR.done=true;const ok=+b.dataset.i===EAR.iv;b.classList.add(ok?'right':'wrong');if(!ok)$(`#earChoices [data-i="${EAR.iv}"]`).classList.add('right');
  $('#earRes').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:`아쉬워요. 정답은 ${INTV[EAR.iv-1]} (${nName(EAR.ref)} → ${nName(EAR.target)})`;$('#earRes').className='earRes'+(ok?'':' no');$('#earT').textContent=`${nName(EAR.ref)} → ${nName(EAR.target)}`;earStaff([EAR.ref,EAR.target]);earScore(ok);$('#earNext').classList.add('pri')});
 function earLive(f){if(tab!=='ear'||EAR.mode==='listen'||EAR.target==null||EAR.done)return;
  if(performance.now()<earMute){EAR.hold=0;$('#earLive').textContent='잘 듣고, 끝나면 불러요';return}
- if(!f||f.m==null){$('#earLive').textContent='소리를 내 주세요';return}const c=Math.round((f.m-EAR.target)*100);$('#earLive').textContent=earHide?(Math.abs(c)<=30?'거의 맞아요':c>0?`목표보다 높아요 · +${c}센트`:`목표보다 낮아요 · ${c}센트`):`지금 ${nName(f.m)} · 목표와 ${c>0?'+':''}${c}센트`;
+ if(!f||f.m==null){$('#earLive').textContent='소리를 내 주세요';return}/* Kim 요청: 옥타브는 따지지 않음 — 어느 높이로 불러도 같은 음이면 맞음(목표와 가장 가까운 옥타브 기준 센트) */const lock=EAR.mode==='melody'&&EAR.oct!=null,c=lock?Math.round((f.m-EAR.oct-EAR.target)*100):Math.round((((f.m-EAR.target)*100%1200)+1800)%1200-600),mF=lock?f.m-EAR.oct:EAR.target+c/100;/* 선율은 첫 음을 부른 옥타브로 끝까지(윤곽 유지) */$('#earLive').textContent=earHide?(Math.abs(c)<=30?'거의 맞아요':Math.abs(c)>100?(c>0?`높아요 · +${c}센트`:`낮아요 · ${c}센트`):c>0?`조금 높아요 · +${c}센트`:`조금 낮아요 · ${c}센트`):`지금 ${nName(f.m)} · 목표와 ${c>0?'+':''}${c}센트`;
  $('#earNeedle').style.left=clamp(50+c/2,0,100)+'%';$('#earNeedle').style.background=Math.abs(c)<=30?'var(--teal)':'var(--red)';
- if(EAR.mode==='melody'){EAR.trace.push([EAR.idx,f.m]);if(EAR.trace.length>400)EAR.trace.shift();if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.5){EAR.idx++;EAR.hold=0;EAR.trace=[];earStaff(EAR.seq,EAR.idx);if(EAR.idx>=EAR.seq.length){EAR.done=true;$('#earT').textContent=EAR.seq.map(nName).join(' · ');$('#rollFig').hidden=false;$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);$('#earNext').classList.add('pri')}else{EAR.target=EAR.seq[EAR.idx]}}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5);drawRoll(f.m);return}
+ if(EAR.mode==='melody'){EAR.trace.push([EAR.idx,mF]);if(EAR.trace.length>400)EAR.trace.shift();if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.oct==null)EAR.ov.push(Math.round((f.m-EAR.target)/12));if(EAR.hold>=.5){if(EAR.oct==null){const n={};EAR.ov.forEach(k=>n[k]=(n[k]||0)+1);EAR.oct=12*+Object.keys(n).sort((a,b)=>n[b]-n[a])[0]}/* 첫 음을 유지한 동안 가장 많이 나온 옥타브로 고정(한 프레임 옥타브 오류에 안 흔들리게) */EAR.idx++;EAR.hold=0;EAR.trace=[];earStaff(EAR.seq,EAR.idx);if(EAR.idx>=EAR.seq.length){EAR.done=true;$('#earT').textContent=EAR.seq.map(nName).join(' · ');$('#rollFig').hidden=false;$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);$('#earNext').classList.add('pri')}else{EAR.target=EAR.seq[EAR.idx]}}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5);drawRoll(mF);return}
  if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.7){EAR.done=true;$('#earT').textContent=nName(EAR.target);if(EAR.mode==='interval')earStaff([EAR.ref,EAR.target],2);else earStaff([EAR.target],1);$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);$('#earNext').classList.add('pri')}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5)}
 
 /* ---------- 심층 분석 ---------- */
@@ -1430,6 +1431,7 @@ window.KW={stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames
 .cm{border-left:4px solid var(--acc);padding:6px 0 6px 12px;margin:10px 0}
 .cm .ts{min-height:44px;padding:0 12px;font-size:13px;box-shadow:none;background:var(--soft)}
 .chart{height:180px;position:relative;margin:0 0 6px;border-radius:16px;overflow:hidden}.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.phRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}.avt{width:64px;height:64px;border-radius:50%;background:var(--soft);overflow:hidden;flex:none;display:inline-block}.avt img{width:100%;height:100%;object-fit:cover;display:block}.phF small{display:block}.lesSeg{margin:6px 0 0}.lesSeg button{min-height:44px}
 .privacy{font-size:14px;max-height:42vh;overflow:auto;background:var(--soft);border-radius:14px;padding:10px 14px;margin:0 0 12px}
 .privacy h4{margin:10px 0 2px;font-size:15px}.privacy p{margin:0 0 4px}
 .danger{border:2px solid var(--red)}
@@ -1466,8 +1468,8 @@ window.KW={stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames
 "checkMail":"메일을 보냈어요. 메일의 로그인 링크를 누르거나, 메일에 있는 6자리 코드를 아래에 넣어 주세요. 안 보이면 스팸함도 확인해 주세요.",
 "otpCode":"메일로 받은 6자리 코드","verify":"코드로 로그인","badEmail":"이메일 주소를 확인해 주세요.","linkExpired":"로그인 링크가 만료됐거나 이미 사용됐어요. 메일을 다시 받아 주세요.",
 "consentH":"시작하기 전에 꼭 읽어 주세요",
-"privacy":"<h4>누가 모으나요</h4><p>金仁馨工作坊(보컬 코치 Kim)</p><h4>무엇을 모으나요</h4><p>이메일(로그인용), 이름, LINE ID(선택), 연습 요약 숫자(시간·음역·음정 정확도 등 — 소리는 저장하지 않아요), ‘선생님께 보내기’로 직접 올린 녹음과 메모, 이용권 입금 신청 정보(송금자 이름·금액·방법), 선생님이 쓴 레슨 기록·레슨 평가 점수·레벨, 내가 남긴 레슨 메모, 선생님 공지를 읽었는지 여부.</p><h4>왜 모으나요</h4><p>내 연습 기록 보기, 선생님의 녹음 코멘트(유료), 이용권 관리, 레슨 기록·레벨 공유, 공지 전달. 광고나 다른 목적에 쓰지 않고, 다른 사람이나 회사에 주지 않아요.</p><h4>누가 볼 수 있나요</h4><p>나와 金仁馨工作坊 선생님만 볼 수 있어요.</p><h4>어디에 저장되나요</h4><p>Supabase 클라우드(싱가포르 서버)에 암호화된 연결로 저장돼요.</p><h4>언제까지 보관하나요</h4><p>계정을 쓰는 동안 보관해요. ‘내 정보’에서 기록과 녹음을 언제든 직접 지울 수 있고, 계정 삭제를 요청하면 30일 안에 모두 지워요. 단, 입금 기록은 세금 신고에 필요한 기간 동안 보관해요.</p><h4>나의 권리</h4><p>대만 개인정보보호법(個人資料保護法) 제3조에 따라 열람·복사·정정·이용 중지·삭제를 요청할 수 있어요. 기록·녹음 삭제와 계정 삭제 요청은 ‘내 정보’에서 바로 할 수 있고, 그 밖의 요청은 LINE이나 Instagram 메시지로 선생님께 보내 주세요. 동의하지 않아도 발성 분석 기능은 로그인 없이 그대로 쓸 수 있어요.</p><h4>소리는 언제 올라가나요</h4><p>분석은 모두 이 기기 안에서 해요. 녹음은 내가 ‘보내기’를 누를 때만 선생님께 올라가요.</p>",
-"nameL":"이름(선생님이 알아볼 수 있게)","lineL":"LINE ID (선택)","agree":"위 내용을 읽었고, 개인정보 수집·이용에 동의해요.","minor":"만 18세 미만이에요.","guardian":"보호자(부모님 등)가 위 내용을 읽고 동의했어요.",
+"privacy":"<h4>누가 모으나요</h4><p>金仁馨工作坊(보컬 코치 Kim)</p><h4>무엇을 모으나요</h4><p>이메일(로그인용), 이름, LINE ID(선택), 1:1 레슨을 받고 있는지 여부, 얼굴 사진(선택), 연습 요약 숫자(시간·음역·음정 정확도 등 — 소리는 저장하지 않아요), ‘선생님께 보내기’로 직접 올린 녹음과 메모, 이용권 입금 신청 정보(송금자 이름·금액·방법), 선생님이 쓴 레슨 기록·레슨 평가 점수·레벨, 내가 남긴 레슨 메모, 선생님 공지를 읽었는지 여부.</p><h4>왜 모으나요</h4><p>선생님이 학생을 알아보기(레슨 여부·사진), 내 연습 기록 보기, 선생님의 녹음 코멘트(유료), 이용권 관리, 레슨 기록·레벨 공유, 공지 전달. 광고나 다른 목적에 쓰지 않고, 다른 사람이나 회사에 주지 않아요.</p><h4>누가 볼 수 있나요</h4><p>나와 金仁馨工作坊 선생님만 볼 수 있어요.</p><h4>어디에 저장되나요</h4><p>Supabase 클라우드(싱가포르 서버)에 암호화된 연결로 저장돼요.</p><h4>언제까지 보관하나요</h4><p>계정을 쓰는 동안 보관해요. ‘내 정보’에서 기록과 녹음을 언제든 직접 지울 수 있고, 계정 삭제를 요청하면 30일 안에 모두 지워요. 단, 입금 기록은 세금 신고에 필요한 기간 동안 보관해요.</p><h4>나의 권리</h4><p>대만 개인정보보호법(個人資料保護法) 제3조에 따라 열람·복사·정정·이용 중지·삭제를 요청할 수 있어요. 기록·녹음 삭제와 계정 삭제 요청은 ‘내 정보’에서 바로 할 수 있고, 그 밖의 요청은 LINE이나 Instagram 메시지로 선생님께 보내 주세요. 동의하지 않아도 발성 분석 기능은 로그인 없이 그대로 쓸 수 있어요.</p><h4>소리는 언제 올라가나요</h4><p>분석은 모두 이 기기 안에서 해요. 녹음은 내가 ‘보내기’를 누를 때만 선생님께 올라가요.</p>",
+"nameL":"이름(선생님이 알아볼 수 있게)","lesQ":"지금 金仁馨工作坊에서 1:1 레슨을 받고 있나요?","lesYes":"네, 받고 있어요","lesAnsNo":"아니요","needLes":"1:1 레슨을 받고 있는지 골라 주세요.","photoL":"얼굴 사진 (선택 · 선생님만 봐요)","photoWhy":"선생님이 나를 알아볼 수 있게 올려 주세요. 작게 줄여서 올리고, ‘내 정보’에서 언제든 바꾸거나 지울 수 있어요.","photoPick":"사진 고르기","photoChange":"사진 바꾸기","photoDel":"사진 지우기","photoBad":"사진 파일(JPG·PNG 등)만 올릴 수 있어요.","photoFail":"사진을 올리지 못했어요. ‘내 정보’에서 다시 올려 주세요.","photoSaved":"사진을 저장했어요.","photoGone":"사진을 지웠어요.","lineL":"LINE ID (선택)","agree":"위 내용을 읽었고, 개인정보 수집·이용에 동의해요.","minor":"만 18세 미만이에요.","guardian":"보호자(부모님 등)가 위 내용을 읽고 동의했어요.",
 "start":"동의하고 시작하기","needAgree":"동의 항목에 체크해 주세요.","needGuard":"만 18세 미만이면 보호자 동의가 필요해요.","needName":"이름을 적어 주세요.",
 "tab_rec":"녹음·코멘트","tab_prac":"연습 기록","tab_cred":"이용권","tab_me":"내 정보",
 "noPrac":"아직 저장된 연습 기록이 없어요.","pracHow":"로그인한 상태로 실시간 분석을 30초 이상 하고 정지하면 자동으로 저장돼요. 녹음 파일 분석은 위쪽 ‘이 기록 저장’을 눌러 저장해요. 소리는 저장하지 않고 숫자 요약만 저장해요.",
@@ -1497,7 +1499,7 @@ const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd
 const PAYMENTS=false; /* 결제(이용권·입금)·녹음 코멘트 화면: Kim 요청 2026-12-05 '사용자 늘리기 우선, 결제 빼기' → 숨김. 다시 켜려면 true (서버·코드는 그대로) */
 window.KW_PAYMENTS=PAYMENTS;
 const GOOGLE_LOGIN=false; /* Google 로그인 버튼: Google Cloud OAuth 설정 뒤 true로 (Kim 요청 2026-12-05 당분간 숨김) */
-const TEACHER_JS='teacher.js?v=6';
+const TEACHER_JS='teacher.js?v=7';
 const $=s=>document.querySelector(s),KW=window.KW;
 const SEP=L.sep;
 const t=(k,o)=>{let v=L[k]??k;if(o)for(const n in o)v=v.split('{'+n+'}').join(o[n]);return v};
@@ -1559,20 +1561,36 @@ function vLogin(b){b.innerHTML=`${A.flash?`<p class="amsg err">${esc(A.flash)}</
  $('#aVerify').onclick=async()=>{const c=$('#aCode').value.replace(/\D/g,'');if(c.length<6)return msg(t('eCode'),1);const{error}=await A.sb.auth.verifyOtp({email:$('#aEmail').value.trim(),token:c,type:'email'});if(error)msg(errT(error),1)};
  if(GOOGLE_LOGIN)$('#aGoogle').onclick=async()=>{const{error}=await A.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect()}});if(error)msg(errT(error),1)}}
 
+/* 1:1 레슨 여부·얼굴 사진(v1.4c, Kim 요청). 사진은 512px JPEG로 줄여 올림 — 이때 사진 속 위치 정보(EXIF)도 지워짐. 경로 avatars/{uid}/face-시각.jpg */
+const lesHTML=(id,v)=>`<div class="fld"><span>${t('lesQ')}</span><div class="seg lesSeg" role="group" id="${id}">${[[1,'lesYes'],[0,'lesAnsNo']].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${v===!!k}">${t(l)}</button>`).join('')}</div></div>`;
+const photoHTML=(id,hide)=>`<div class="fld phF" id="${id}W"${hide?' hidden':''}><span>${t('photoL')}</span><div class="phRow"><span class="avt"><img id="${id}Img" alt="" hidden></span><input type="file" id="${id}In" accept="image/*" hidden><button type="button" id="${id}Pick">${t('photoPick')}</button><button type="button" class="sm" id="${id}Del" hidden>${t('photoDel')}</button></div><small class="acMeta">${t('photoWhy')}</small></div>`;
+function segBind(id,fn){$('#'+id).onclick=e=>{const x=e.target.closest('button');if(!x)return;$('#'+id).querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));fn(x.dataset.v==='1')}}
+function photoShow(id,src){const im=$('#'+id+'Img');if(im.dataset.blob)URL.revokeObjectURL(im.dataset.blob);im.dataset.blob=src&&src.startsWith('blob:')?src:'';im.onerror=()=>{im.hidden=true};if(src){im.src=src;im.hidden=false}else{im.removeAttribute('src');im.hidden=true}$('#'+id+'Del').hidden=!src;$('#'+id+'Pick').textContent=t(src?'photoChange':'photoPick')}
+async function photoJpeg(file){if(!file||(file.type&&!/^image\//.test(file.type)))throw new Error('bad');const url=URL.createObjectURL(file);
+ try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const k=Math.min(1,512/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g2=c.getContext('2d');g2.fillStyle='#fff';g2.fillRect(0,0,w,h);/* 투명 PNG가 JPEG에서 검게 되지 않게 */g2.drawImage(im,0,0,w,h);
+  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('bad')),'image/jpeg',.85))}catch(e){throw new Error('bad')}finally{URL.revokeObjectURL(url)}}
+async function photoSave(blob){const old=A.prof.avatar_path,path=`${A.user.id}/face-${Date.now()}.jpg`;const{error:e1}=await A.sb.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg'});if(e1)throw e1;
+ const{data,error}=await A.sb.from('profiles').update({avatar_path:path}).eq('id',A.user.id).select().single();if(error){await A.sb.storage.from('avatars').remove([path]);throw error}A.prof=data;if(old&&old!==path)await A.sb.storage.from('avatars').remove([old])}
+async function photoDrop(){const old=A.prof.avatar_path;const{data,error}=await A.sb.from('profiles').update({avatar_path:null}).eq('id',A.user.id).select().single();if(error)throw error;A.prof=data;if(old)await A.sb.storage.from('avatars').remove([old])}
 function vConsent(b){const nm=A.prof.name&&!A.prof.name.includes('@')?A.prof.name:'',g=!!A.prof.guardian_consent;
  b.innerHTML=`<div class="ac"><h3>${t('consentH')}</h3>${A.prof.privacy_consent_at?`<p class="amsg err">${t('reConsent')}</p>`:''}<div class="privacy">${t('privacy')}</div>
  <label class="fld">${t('nameL')}<input type="text" id="cName" maxlength="40" autocomplete="name" value="${esc(nm)}"></label>
  <label class="fld">${t('lineL')}<input type="text" id="cLine" maxlength="40" value="${esc(A.prof.line_id||'')}"></label>
+ ${lesHTML('cLes',A.prof.lesson_student)}${photoHTML('cPh',A.prof.lesson_student!==true)}
  <label class="chk"><input type="checkbox" id="cAgree"><span>${t('agree')}</span></label>
  <label class="chk"><input type="checkbox" id="cMinor"${g?' checked':''}><span>${t('minor')}</span></label>
  <label class="chk" id="cGuardW"${g?'':' hidden'}><input type="checkbox" id="cGuard"${g?' checked':''}><span>${t('guardian')}</span></label>
  <div class="earBtns lft"><button type="button" class="pri" id="cSave">${t('start')}</button><button type="button" id="cOut">${t('logout')}</button></div><div class="earBtns lft" style="margin-top:6px"><button type="button" class="sm" id="cNo">${t('noAgree')}</button></div><p class="amsg" id="aMsg"></p></div>`;
  $('#cMinor').onchange=e=>{$('#cGuardW').hidden=!e.target.checked};$('#cOut').onclick=logout;
+ let les=A.prof.lesson_student??null,ph=null,phU=null;segBind('cLes',v=>{les=v;$('#cPhW').hidden=!v});
+ $('#cPhPick').onclick=()=>$('#cPhIn').click();$('#cPhDel').onclick=()=>{ph=null;phU=null;photoShow('cPh',null)};
+ $('#cPhIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{ph=await photoJpeg(f);phU=URL.createObjectURL(ph);photoShow('cPh',phU);msg('')}catch(x){msg(t('photoBad'),1)}};
  $('#cNo').onclick=async()=>{if(!confirm(t('noAgreeAsk')))return;const{error}=await A.sb.from('profiles').update({deletion_requested_at:new Date().toISOString()}).eq('id',A.user.id);if(error)return msg(errT(error),1);await logout();KW.say(t('delAccDone'))};
  $('#cSave').onclick=async()=>{if(!$('#cAgree').checked)return msg(t('needAgree'),1);const minor=$('#cMinor').checked;if(minor&&!$('#cGuard').checked)return msg(t('needGuard'),1);
-  const name=$('#cName').value.trim();if(!name)return msg(t('needName'),1);$('#cSave').disabled=true;
-  const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#cLine').value.trim()||null,guardian_consent:minor,privacy_consent_at:new Date().toISOString(),privacy_version:PRIVACY_V,locale:LOC==='zh-TW'?'zh-TW':'ko'}).eq('id',A.user.id).select().single();
-  $('#cSave').disabled=false;if(error)return msg(errT(error),1);A.prof=data;updRow();render();loadNotices()}}
+  const name=$('#cName').value.trim();if(!name)return msg(t('needName'),1);if(les==null)return msg(t('needLes'),1);$('#cSave').disabled=true;
+  const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#cLine').value.trim()||null,guardian_consent:minor,lesson_student:les,privacy_consent_at:new Date().toISOString(),privacy_version:PRIVACY_V,locale:LOC==='zh-TW'?'zh-TW':'ko'}).eq('id',A.user.id).select().single();
+  if(error){$('#cSave').disabled=false;return msg(errT(error),1)}A.prof=data;let pf=false;if(les&&ph)try{await photoSave(ph)}catch(x){console.warn(x);pf=true}
+  $('#cSave').disabled=false;updRow();render();loadNotices();if(pf)KW.say(t('photoFail'),true)}}
 async function logout(){await A.sb.auth.signOut();A.uid=undefined;onAuth(null)}
 
 function vMain(b){b.innerHTML=`<div class="seg" role="group" id="aTabs">${['les','rec','lib','prac','cred','me'].filter(k=>PAYMENTS||(k!=='rec'&&k!=='cred')).map(k=>`<button type="button" data-v="${k}" aria-pressed="${A.view===k}">${t('tab_'+k)}</button>`).join('')}</div><div id="aView"></div>`;
@@ -1804,10 +1822,15 @@ async function vCred(v){v.innerHTML=`<p class="amsg">${t('loading')}</p>`;
 /* ---------- 내 정보 ---------- */
 function vMe(v){const P=A.prof;v.innerHTML=`<div class="ac"><h3>${t('meH')}</h3><p class="acMeta">${esc(A.user.email||'')}${P.guardian_consent?SEP+t('minorOk'):''}</p>
  <label class="fld">${t('nameL')}<input type="text" id="mName" maxlength="40" value="${esc(P.name||'')}"></label><label class="fld">${t('lineL')}<input type="text" id="mLine" maxlength="40" value="${esc(P.line_id||'')}"></label>
+ ${lesHTML('mLes',P.lesson_student)}${photoHTML('mPh',P.lesson_student!==true&&!P.avatar_path)}
  <div class="earBtns lft"><button type="button" class="pri" id="mSave">${t('saveMe')}</button><button type="button" id="mOut">${t('logout')}</button></div><p class="amsg" id="aMsg"></p></div>
  <div class="ac danger"><h3>${t('dangerH')}</h3><div class="earBtns lft"><button type="button" id="mWipe">${t('wipe')}</button><button type="button" id="mDel"${P.deletion_requested_at?' disabled':''}>${P.deletion_requested_at?t('delAccPending',{d:fmtD(P.deletion_requested_at)}):t('delAcc')}</button></div><p class="amsg" id="aMsg2"></p></div>`;
- $('#mOut').onclick=logout;
- $('#mSave').onclick=async()=>{const name=$('#mName').value.trim();if(!name)return msg(t('needName'),1);const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#mLine').value.trim()||null}).eq('id',A.user.id).select().single();if(error)return msg(errT(error),1);A.prof=data;msg(t('savedMe'),2)};
+ $('#mOut').onclick=logout;let les=P.lesson_student??null;segBind('mLes',x=>{les=x;$('#mPhW').hidden=!x&&!A.prof.avatar_path});
+ if(P.avatar_path)signed('avatars',[P.avatar_path]).then(u=>photoShow('mPh',u[P.avatar_path]||null)).catch(()=>{});
+ $('#mPhPick').onclick=()=>$('#mPhIn').click();
+ $('#mPhIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b;try{b=await photoJpeg(f)}catch(x){return msg(t('photoBad'),1)}msg(t('loading'));try{if(les!==A.prof.lesson_student){const{data,error}=await A.sb.from('profiles').update({lesson_student:les}).eq('id',A.user.id).select().single();if(error)throw error;A.prof=data}await photoSave(b);const u=URL.createObjectURL(b);photoShow('mPh',u);msg(t('photoSaved'),2)}catch(x){console.warn(x);msg(errT(x),1)}};
+ $('#mPhDel').onclick=async()=>{try{await photoDrop();photoShow('mPh',null);$('#mPhW').hidden=les!==true;msg(t('photoGone'),2)}catch(x){msg(errT(x),1)}};
+ $('#mSave').onclick=async()=>{const name=$('#mName').value.trim();if(!name)return msg(t('needName'),1);const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#mLine').value.trim()||null,lesson_student:les}).eq('id',A.user.id).select().single();if(error)return msg(errT(error),1);A.prof=data;msg(t('savedMe'),2)};
  $('#mWipe').onclick=async()=>{if(!confirm(t('wipeAsk')))return;msg(t('loading'),0,'aMsg2');
   try{const{data:recs,error:e1}=await A.sb.from('recordings').select('id,storage_path').eq('user_id',A.user.id);if(e1)throw e1;await wipeRecs(recs||[]);
    const{error}=await A.sb.from('practice_sessions').delete().eq('user_id',A.user.id);if(error)throw error;const{error:e3}=await A.sb.from('lesson_student_notes').delete().eq('user_id',A.user.id);if(e3)throw e3;msg(t('wiped'),2,'aMsg2')}catch(e){console.warn(e);msg(t('delFail'),1,'aMsg2')}};
