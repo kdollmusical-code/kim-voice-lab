@@ -50,7 +50,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
   <div class="top">
    <div class="brand"><h1>金仁馨工作坊</h1><p>오늘도 천천히, 편하게 불러 봐요</p></div>
    <p class="chip" id="chip">오늘 0분</p>
-   <div class="hb"><button type="button" id="helpBtn">사용법</button><button type="button" id="setBtn">설정</button></div>
+   <div class="hb"><button type="button" id="accBtn"> <i class="dot" id="accDot" hidden></i></button><button type="button" id="tchBtn" hidden></button><button type="button" id="helpBtn">사용법</button><button type="button" id="setBtn">설정</button></div>
    <div class="ctl">
     <button id="micBtn" type="button">● 실시간 시작</button>
     <label class="btn" id="fileLbl">녹음 파일 분석<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac"></label>
@@ -60,6 +60,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
   </div>
   <p id="status">마이크로 실시간 분석하거나, 녹음 파일(음성 메모 등)을 올려 분석하세요.</p>
   <div class="quote" id="quote"><div class="qh"><span>오늘의 한마디</span><button type="button" id="qNext">다른 글귀</button><button type="button" id="qClose" aria-label="닫기">×</button></div><p class="q" id="qT"></p><p class="qa" id="qA"></p></div>
+  <div class="accRow" id="accRow" hidden><button type="button" id="saveRec"></button><button type="button" id="sendRec" hidden></button></div>
   <div class="sumbar" id="sumBar"><div><span>시간</span><b id="sTime">–</b></div><div><span>음역</span><b id="sRange">–</b></div><div><span>중앙값</span><b id="sMed">–</b></div><div><span>발성 비율</span><b id="sVoice">–</b></div><div><span>음 개수</span><b id="sNotes">–</b></div><div><span>노이즈 플로어</span><b id="sNoise">–</b></div></div>
  </div>
 </header>
@@ -127,6 +128,7 @@ main section[hidden]{display:none}
  <div class="sum" id="regSum">아직 감지된 전환이 없어요</div>
  <ul class="evs" id="regList"></ul>
  <p class="note">H1–H2는 1배음과 2배음의 세기 차이로, 성대 접촉이 얇을수록(두성·기식) 커지고 두꺼울수록(흉성·압착) 작아지는 경향이 있는 연구용 지표입니다. 모음과 포먼트의 영향을 받으므로 같은 모음으로 측정해야 비교가 의미 있습니다.</p>
+ <p class="note">가사가 있는 노래는 모음이 계속 바뀌어 음색 전환이 실제보다 많이 잡힐 수 있어요. 사이렌이나 ‘아’ 음계로 확인하고, C5 이상의 음은 음색 전환을 판정하지 않아요.</p>
 </section>
 
 <style>
@@ -587,18 +589,32 @@ function yin(buf,sr){const sr2=sr/2,W=HALF/2;for(let i=0;i<HALF;i++)DS[i]=(buf[2
  if(tau<0){let b=tmin;for(let t=tmin;t<=tmax;t++)if(D[t]<D[b])b=t;if(D[b]>.3)return{f:0,c:0};tau=b}
  let bt=tau;if(tau>1&&tau<tmax){const s0=D[tau-1],s1=D[tau],s2=D[tau+1],den=s0+s2-2*s1;if(den)bt=tau+(s0-s2)/(2*den)}
  return{f:sr2/bt,c:1-D[tau]}}
+/* 옥타브 오류 보정 (2026-12-05 실제 목소리 보정): 벨팅·압착처럼 2배음이 강하면 YIN이 한 옥타브 위를 잡음.
+   후보 f가 진짜면 f/2·3f/2 자리는 배음 사이 골짜기, 가짜(진짜는 f/2)면 거기에도 배음 봉우리가 있음.
+   기준값: Kim 녹음 8개(여·남 사이렌/아 음계/벨팅/목조임)를 Praat와 대조해 정함 — 옥타브 오류 96% 교정, 정상 프레임 오판 0.5%. */
+const OCT={gap:22,peak:30,conf:.96,glUp:15,glDn:15,tol:.7};
+let OEV=null;
+function octFix(f,c,bw){OEV=null;if(f/2<60)return f;
+ const pk=x=>{const c=x/bw,r=Math.max(1,.04*x/bw);let m=-300;for(let k=Math.max(1,Math.floor(c-r));k<=Math.min(HALF-1,Math.ceil(c+r));k++)if(SPEC[k]>m)m=SPEC[k];return m};
+ const vl=x=>{const c=x/bw,r=Math.max(1,.04*x/bw);let m=300;for(let k=Math.max(1,Math.floor(c-r));k<=Math.min(HALF-1,Math.ceil(c+r));k++)if(SPEC[k]<m)m=SPEC[k];return m};
+ if(4*f>=HALF*bw-200)return f;
+ const Pi=Math.max(pk(f),pk(2*f)),Ph=Math.max(pk(.5*f),pk(1.5*f)),V=Math.min(vl(.75*f),vl(1.25*f)),Vi=Math.min(vl(1.5*f),vl(2.5*f));
+ /* OEV: 이 프레임의 옥타브 근거 — up: f/2 자리 봉우리 세기(크면 f가 너무 높을 가능성), dn: 홀수배 f·3f 자리가 골짜기인 정도(크면 f가 너무 낮을 가능성) — deGlitch가 사용 */
+ OEV={up:Pi-Ph<OCT.gap?Ph-V:0,dn:Math.max(pk(2*f),pk(4*f))-Math.max(pk(f),pk(3*f))};
+ if(c>=OCT.conf)return f;
+ if(Pi-Ph<OCT.gap&&Ph-V>OCT.peak){OEV.half=1;return f/2}return f}
 const REF=20*Math.log10(FS/4);
 const SPEC=new Float32Array(HALF);
 function analyze(buf,sr,t){let s=0;for(let i=0;i<FS;i++)s+=buf[i]*buf[i];const db=10*Math.log10(s/FS+1e-12);
  const p=db>-60?yin(buf,sr):{f:0,c:0};
  for(let i=0;i<FS;i++){RE[i]=buf[i]*hann[i];IM[i]=0}fft();
  for(let k=0;k<HALF;k++)SPEC[k]=10*Math.log10(RE[k]*RE[k]+IM[k]*IM[k]+1e-12)-2*REF;
- const bw=sr/FS,voiced=p.f>55&&p.f<1600&&p.c>.8&&db>SET.gate;
+ const bw=sr/FS;if(p.f>0)p.f=octFix(p.f,p.c,bw);const voiced=p.f>55&&p.f<1600&&p.c>.8&&db>SET.gate;
  let h=null,a=null,F=null,sf=null;
  if(voiced){if(p.f<500&&(fTick++%fStep===0))F=formants(buf,sr);let e1=0,e2=0;for(let k=Math.ceil(50/bw);k<HALF;k++){const fq=k*bw;if(fq>5000)break;const e=Math.pow(10,SPEC[k]/10);e1+=e;if(fq>=2400&&fq<=3600)e2+=e}sf=10*Math.log10((e2+1e-20)/(e1+1e-20));const pk=n=>{const c=n*p.f/bw,r=Math.max(1,.12*p.f/bw);let m=-200;for(let k=Math.max(1,Math.floor(c-r));k<=Math.min(HALF-1,Math.ceil(c+r));k++)if(SPEC[k]>m)m=SPEC[k];return m};
   if(2*p.f<sr/2-200)h=pk(1)-pk(2);
   let lo=0,hi=0;for(let k=Math.ceil(50/bw);k<HALF;k++){const f=k*bw,e=Math.pow(10,SPEC[k]/10);if(f<1000)lo+=e;else if(f<5000)hi+=e}a=10*Math.log10((hi+1e-20)/(lo+1e-20))}
- return{t,db,f:voiced?p.f:0,c:p.c,m:voiced?69+12*Math.log2(p.f/SET.a4):null,h,a,F,sf,dt:0}}
+ const m=voiced?69+12*Math.log2(p.f/SET.a4):null;return{t,db,f:voiced?p.f:0,c:p.c,m,m0:m,ev:voiced?OEV:null,h,a,F,sf,dt:0}}
 /* ---------- 포먼트 (LPC + Durand–Kerner) ---------- */
 let fTick=0,fStep=1;const LPO=12;
 function formants(buf,sr){const dec=Math.max(1,Math.round(sr/11025)),fs=sr/dec,N=Math.floor(FS/dec),x=new Float64Array(N);
@@ -615,7 +631,7 @@ function formants(buf,sr){const dec=Math.max(1,Math.round(sr/11025)),fs=sr/dec,N
  out.sort((p,q)=>p-q);return out.length>=2?out.slice(0,3):null}
 
 /* ---------- state ---------- */
-let frames=[],mode='idle',ctx=null,stream=null,an=null,tbuf=null,raf=0,fileSR=0,fileDur=0,spectroOff=null;
+let tOff=0,frames=[],mode='idle',ctx=null,stream=null,an=null,tbuf=null,raf=0,fileSR=0,fileDur=0,spectroOff=null;
 const st=$('#status');
 function say(t,err){st.textContent=t;st.className=err?'err':''}
 
@@ -666,10 +682,29 @@ specLabels();
 function drawFileSpec(){if(!spectroOff)return;const{w,h,d,x}=fit($('#cvSpec'));x.imageSmoothingEnabled=true;x.drawImage(spectroOff,0,0,w,h);if(cursor!=null&&fileDur){const cx=cursor/fileDur*w;x.strokeStyle=C.ink;x.lineWidth=2*d;x.beginPath();x.moveTo(cx,0);x.lineTo(cx,h);x.stroke()}}
 
 /* ---------- register events ---------- */
+/* 2026-12-05 실제 목소리 보정: 성구 판정 기준값(근거는 CLAUDE.md 15절)
+   crack: 0.06초 안 점프(반음, 정확히 1·1.5·2옥타브 점프는 검출 오류로 제외) · tim: 음색(H1–H2) 변화 dB · timMax: 이 MIDI 미만에서만 음색 전환 판정(C5=72, 그 위는 배음이 포먼트와 겹쳐 H1–H2가 모음 영향으로 크게 흔들림) · win: 앞뒤 비교 구간(초) */
+const REG={crack:2.5,tim:12,timMax:72,win:.15};
+const isOct=d=>[12,19.02,24].some(r=>Math.abs(Math.abs(d)-r)<OCT.tol);
+/* 짧은 옥타브 튐 정리: 앞뒤 0.2초 음높이 중앙값과 정확히 1·1.5·2옥타브 차이 나는 프레임은 검출 오류로 보고 되돌림 */
+function deGlitch(i){const f=frames[i];f.g=1;if(f.m0==null||!f.ev)return;const ms=[];
+ for(let j=i-1;j>=0&&frames[j].t>=f.t-.2&&frames[j].t<=f.t;j--)if(frames[j].m0!=null)ms.push(frames[j].m0);
+ for(let j=i+1;j<frames.length&&frames[j].t<=f.t+.2&&frames[j].t>=f.t;j++)if(frames[j].m0!=null)ms.push(frames[j].m0);
+ if(ms.length<6)return;const d=f.m0-med(ms);
+ /* 실제로 부른 짧은 옥타브 도약은 남기도록: 위로 튄 프레임은 f/2 봉우리(up), 아래로 튄 프레임은 홀수배 골짜기(dn) 근거가 있을 때만 되돌림 */
+ if(d>0?f.ev.up<OCT.glUp:(f.ev.dn<OCT.glDn&&!(f.ev.half&&Math.abs(d+12)<OCT.tol)))return;
+ /* octFix가 반으로 낮춘 프레임(ev.half)이 주변보다 정확히 한 옥타브 낮으면 잘못 낮춘 것 → 되돌림 */
+ for(const r of[12,19.02,24])if(Math.abs(Math.abs(d)-r)<OCT.tol){const sg=Math.sign(d);f.m-=sg*r;f.f*=Math.pow(2,-sg*r/12);f.h=null;f.F=null;break}}
 function regEvents(fr){const v=fr.filter(f=>f.m!=null&&f.c>.85),ev=[];let last=-9;
- for(let i=1;i<v.length;i++){const a=v[i-1],b=v[i],dm=b.m-a.m;if(b.t-a.t<.06&&Math.abs(dm)>=1.6&&b.t-last>.4){ev.push({t:b.t,m:Math.min(a.m,b.m)+Math.abs(dm)/2,from:a.m,to:b.m,kind:'음 끊김(크랙)'});last=b.t}}
- const K=6;for(let i=K;i<v.length-K;i++){const A=v.slice(i-K,i).map(f=>f.h).filter(x=>x!=null),B=v.slice(i+1,i+K+1).map(f=>f.h).filter(x=>x!=null);if(A.length<K-2||B.length<K-2)continue;if(v[i+K].t-v[i-K].t>.3)continue;
-  const ha=med(A),hb=med(B),dm=Math.abs(v[i+K].m-v[i-K].m);if(Math.abs(hb-ha)>=7&&dm<3&&v[i].t-last>.5&&!ev.some(e=>Math.abs(e.t-v[i].t)<.4)){ev.push({t:v[i].t,m:v[i].m,from:v[i-K].m,to:v[i+K].m,kind:hb>ha?'음색 전환 · 가벼워짐(두성 쪽)':'음색 전환 · 무거워짐(흉성 쪽)'});last=v[i].t}}
+ for(let i=1;i<v.length;i++){const a=v[i-1],b=v[i],dm=b.m-a.m;if(b.t-a.t<.06&&Math.abs(dm)>=REG.crack&&!isOct(dm)&&b.t-last>.4){ev.push({t:b.t,m:Math.min(a.m,b.m)+Math.abs(dm)/2,from:a.m,to:b.m,kind:'음 끊김(크랙)'});last=b.t}}
+ let lo=0,hi=0;
+ for(let i=0;i<v.length;i++){const t=v[i].t;if(v[i].m>=REG.timMax)continue;
+  while(lo<i&&v[lo].t<t-REG.win)lo++;if(hi<i)hi=i;while(hi+1<v.length&&v[hi+1].t<=t+REG.win)hi++;
+  const Af=v.slice(lo,i),Bf=v.slice(i+1,hi+1);if(Af.length<4||Bf.length<4)continue;
+  if(Bf[Bf.length-1].t<t+REG.win*.6||t-Af[0].t<REG.win*.6)continue;
+  const A=Af.map(f=>f.h).filter(x=>x!=null),B=Bf.map(f=>f.h).filter(x=>x!=null);if(A.length<3||B.length<3||A.length<Af.length*.6||B.length<Bf.length*.6)continue;
+  const ha=med(A),hb=med(B),ma=med(Af.map(f=>f.m)),mb=med(Bf.map(f=>f.m));
+  if(Math.abs(hb-ha)>=REG.tim&&Math.abs(mb-ma)<3&&Math.max(ma,mb)<REG.timMax&&t-last>.5&&!ev.some(e=>Math.abs(e.t-t)<.4)){ev.push({t,m:v[i].m,from:ma,to:mb,kind:hb>ha?'음색 전환 · 가벼워짐(두성 쪽)':'음색 전환 · 무거워짐(흉성 쪽)'});last=t}}
  return ev.sort((a,b)=>a.t-b.t)}
 function renderReg(){const t1=frames.length?frames[frames.length-1].t:1,t0=frames.length?frames[0].t:0,ev=regEvents(frames);
  drawTrace($('#cvReg'),frames,t0,t1,{byH:true,events:ev,cursor:mode==='file'?cursor:null});
@@ -794,17 +829,18 @@ function renderSum(){const S=stats();$('#sTime').textContent=frames.length?mmss(
  $('#sVoice').textContent=S.ratio!=null?Math.round(S.ratio*100)+'%':'–';$('#sNotes').textContent=frames.length?S.segs:'–';$('#sNoise').textContent=S.noise!=null?(S.noise<-100?'< -100 dB':Math.round(S.noise)+' dB'):'–'}
 
 /* ---------- 파일·예시 분석과 재생 ---------- */
-let playBuf=null,pctx=null,psrc=null,playing=false,pStart=0,pOff=0,cursor=null,praf=0,lastDraw=0;
-async function analyzeAudio(mono,sr,label,pb,cut){if(mode==='live')stopLive();stopPlay(true);
+let lastBlob=null,playBuf=null,pctx=null,psrc=null,playing=false,pStart=0,pOff=0,cursor=null,praf=0,lastDraw=0;
+const changed=()=>{try{dispatchEvent(new Event('kw:change'))}catch(e){}};
+async function analyzeAudio(mono,sr,label,pb,cut){if(mode==='live')stopLive();stopPlay(true);lastBlob=null;
  const len=mono.length,hop=Math.round(sr*.01),n=Math.max(0,Math.floor((len-FS)/hop)+1);frames=[];fileSR=sr;fileDur=len/sr;mode='file';fStep=1;fTick=0;playBuf=pb;cursor=null;
  const H=256;spectroOff=document.createElement('canvas');spectroOff.width=Math.max(1,n);spectroOff.height=H;const sx=spectroOff.getContext('2d'),img=sx.createImageData(Math.max(1,n),H);
  const fb=new Float32Array(FS);let i=0;
  specTop=-200;const NP=Math.min(n,300);for(let j=0;j<NP;j++){const ii=Math.floor(j*(n-1)/Math.max(1,NP-1));fb.set(mono.subarray(ii*hop,ii*hop+FS));analyze(fb,sr,0);specTop=Math.max(specTop,specPeak(sr))}specFixed=true;
  await new Promise(res=>{const step=()=>{const end=Math.min(n,i+250);for(;i<end;i++){fb.set(mono.subarray(i*hop,i*hop+FS));const f=analyze(fb,sr,(i*hop+FS/2)/sr);f.dt=.01;frames.push(f);colPixels(img,i,n,H,sr,f.f)}
   say(`분석 중… ${Math.round(i/n*100)}%`);if(i<n)setTimeout(step,0);else res()};step()});
- sx.putImageData(img,0,0);recent=[];const v=frames.filter(f=>f.m!=null);readout(v.length?v[v.length-1]:null);
+ sx.putImageData(img,0,0);for(let i=0;i<frames.length;i++)deGlitch(i);recent=[];const v=frames.filter(f=>f.m!=null);readout(v.length?v[v.length-1]:null);
  say(`“${label}” 분석 완료 · ${fileDur.toFixed(1)}초${cut?' (앞 3분만 분석)':''} · 유성음 ${Math.round(v.length/Math.max(1,frames.length)*100)}%`);
- $('#player').hidden=false;document.body.classList.add('hasPlayer');$('#plSeek').max=fileDur.toFixed(2);$('#plSeek').value=0;$('#plTime').textContent=mmss(0);renderTab();renderSum()}
+ $('#player').hidden=false;document.body.classList.add('hasPlayer');$('#plSeek').max=fileDur.toFixed(2);$('#plSeek').value=0;$('#plTime').textContent=mmss(0);renderTab();renderSum();changed()}
 const frameAt=t=>frames.length?frames[clamp(Math.round((t-FS/2/fileSR)/.01),0,frames.length-1)]:null;
 const nowT=()=>playing?pOff+(pctx.currentTime-pStart):pOff;
 function setCursor(t){cursor=t;pOff=t;$('#plSeek').value=t;$('#plTime').textContent=mmss(t);const f=frameAt(t);recent=[];readout(f);if(tab==='organ')updLive(f);renderTab()}
@@ -901,12 +937,15 @@ function earLive(f){if(tab!=='ear'||EAR.mode==='listen'||EAR.target==null||EAR.d
  if(Math.abs(c)<=30){EAR.hold+=f.dt;if(EAR.hold>=.7){EAR.done=true;$('#earT').textContent=nName(EAR.target);if(EAR.mode==='interval')earStaff([EAR.ref,EAR.target],2);else earStaff([EAR.target],1);$('#earRes').textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];$('#earRes').className='earRes';earScore(true);setTimeout(()=>{if(tab==='ear')newQ()},1400)}}else EAR.hold=Math.max(0,EAR.hold-f.dt*.5)}
 
 /* ---------- 심층 분석 ---------- */
-function makeReport(){if(!frames.length){$('#report').innerHTML='<p class="note">아직 분석할 기록이 없어요. 녹음 파일을 올리거나 실시간으로 불러 주세요.</p>';return''}
- const S=stats(),v=S.v,ns=perNote().filter(o=>o.dur>=.3),ev=regEvents(frames);
+function quality(){
  let segsC=[];{let cur=null,buf=[];const flush=()=>{if(buf.length*.01>=.3||buf.reduce((a,f)=>a+(f.dt||.01),0)>=.3)segsC.push(buf.map(f=>(f.m-Math.round(f.m))*100));buf=[]};for(const f of frames){if(f.m==null){flush();cur=null;continue}const n=Math.round(f.m);if(n!==cur){flush();cur=n}buf.push(f)}flush()}
  const allC=segsC.flat(),in10=allC.length?allC.filter(c=>Math.abs(c)<=10).length/allC.length:null,in25=allC.length?allC.filter(c=>Math.abs(c)<=25).length/allC.length:null,medDev=allC.length?med(segsC.map(s=>med(s))).toFixed(0):null;
  const stab=segsC.length?med(segsC.map(s=>{const m=s.reduce((a,b)=>a+b,0)/s.length;return Math.sqrt(s.reduce((a,b)=>a+(b-m)**2,0)/s.length)})):null;
  const pr=perNote().filter(o=>o.dur>=.4&&o.h.length>=8);let pressFrom=null;if(pr.length>=3){pr.forEach(o=>{o.H=med(o.h);o.A=med(o.a)});const cut=Math.max(1,Math.round(pr.length*.4)),bH=med(pr.slice(0,cut).map(o=>o.H)),bA=med(pr.slice(0,cut).map(o=>o.A));for(const o of pr){if(Math.max(0,bH-o.H)+Math.max(0,o.A-bA)/2>=7){pressFrom=o.n;break}}}
+ return{in10,in25,medDev:medDev!=null?+medDev:null,stab,pressFrom,pr}}
+function makeReport(){if(!frames.length){$('#report').innerHTML='<p class="note">아직 분석할 기록이 없어요. 녹음 파일을 올리거나 실시간으로 불러 주세요.</p>';return''}
+ const S=stats(),v=S.v,ns=perNote().filter(o=>o.dur>=.3),ev=regEvents(frames);
+ const{in10,in25,medDev,stab,pressFrom,pr}=quality();
  const sfs=v.map(f=>f.sf).filter(x=>x!=null),sf=sfs.length?med(sfs):null;
  const good=[],todo=[];
  if(in25!=null){if(in25>=.7)good.push(`음정이 안정적이에요. 유지한 음의 ${Math.round(in25*100)}%가 ±25센트 안에 있어요.`);else todo.push(`유지한 음 중 ±25센트 안에 든 비율이 ${Math.round(in25*100)}%예요. ‘음 따라 부르기’(시창청음)와 롱톤으로 한 음을 4초씩 곧게 유지하는 연습을 해 보세요.`)}
@@ -989,13 +1028,13 @@ $('#tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='Arro
 /* ---------- live ---------- */
 let lastSlow=0;
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
-let practice=0,session=0,nextBreak=(SET.brk||1e9)*60;try{practice=+localStorage.getItem('kw-prac-'+today())||0}catch(e){}
+let liveFrom=0,liveSes=0,practice=0,session=0,nextBreak=(SET.brk||1e9)*60;try{practice=+localStorage.getItem('kw-prac-'+today())||0}catch(e){}
 function streak(){let n=0;const d=new Date();for(let k=0;k<400;k++){const key=`kw-prac-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;let v=0;try{v=+localStorage.getItem(key)||0}catch(e){}if(v>0)n++;else if(k>0)break;d.setDate(d.getDate()-1)}return n}
 let praised=false;
 function chip(){const st=streak();$('#chip').textContent=`오늘 ${Math.floor(practice/60)}분`+(st>=2?` · ${st}일 연속`:'');if(!praised&&st>=2&&practice>=300){praised=true;say(`${st}일째 연습 중이에요. 정말 멋져요!`)}}chip();
 function addPractice(f){session+=f.dt;if(f.m!=null)practice+=f.dt;if(Math.floor(practice)%5===0){chip();try{localStorage.setItem('kw-prac-'+today(),Math.round(practice))}catch(e){}}
  if(session>=nextBreak){nextBreak+=(SET.brk||1e9)*60;say(`${Math.round(session/60)}분 연습했어요. 물 한 모금 마시고 1분 쉬어 가요`)}}
-function loop(){if(mode!=='live')return;an.getFloatTimeDomainData(tbuf);const t=ctx.currentTime,f=analyze(tbuf,ctx.sampleRate,t);const p=frames[frames.length-1];f.dt=p?Math.min(.05,t-p.t):0;frames.push(f);addPractice(f);if(frames.length>60*60*10)frames.splice(0,6000);
+function loop(){if(mode!=='live')return;an.getFloatTimeDomainData(tbuf);const t=ctx.currentTime+tOff,f=analyze(tbuf,ctx.sampleRate,t);const p=frames[frames.length-1];f.dt=p?Math.min(.05,t-p.t):0;frames.push(f);addPractice(f);{let i=frames.length-1;while(i>=0&&frames[i].t>t-.25)i--;while(i>=0&&!frames[i].g){deGlitch(i);i--}}if(frames.length>60*60*10){frames.splice(0,6000);liveFrom=Math.max(0,liveFrom-6000)}
  readout(f);
  if(tab==='pitch')drawTrace($('#cvPitch'),frames.slice(-600),t-8,t);
  if(tab==='spec')liveSpec(f.f,ctx.sampleRate);
@@ -1006,26 +1045,353 @@ function loop(){if(mode!=='live')return;an.getFloatTimeDomainData(tbuf);const t=
 async function startLive(){specTop=-200;specFixed=false;specT=0;try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=FS;an.smoothingTimeConstant=0;src.connect(an);tbuf=new Float32Array(FS);
- stopPlay(true);if(mode==='file'){frames=[];spectroOff=null;playBuf=null;cursor=null}$('#player').hidden=true;document.body.classList.remove('hasPlayer');fStep=3;mode='live';$('#micBtn').textContent='■ 정지';$('#micBtn').classList.add('on');say(START[Math.floor(Math.random()*START.length)]+' · 이어폰 없이 조용한 곳에서, 입과 폰 사이 30cm 정도 유지하세요');
+ stopPlay(true);if(mode==='file'){frames=[];spectroOff=null;playBuf=null;cursor=null;lastBlob=null}tOff=frames.length?frames[frames.length-1].t+1-ctx.currentTime:0;$('#player').hidden=true;document.body.classList.remove('hasPlayer');fStep=3;mode='live';lastBlob=null;liveFrom=frames.length;liveSes=session;changed();$('#micBtn').textContent='■ 정지';$('#micBtn').classList.add('on');say(START[Math.floor(Math.random()*START.length)]+' · 이어폰 없이 조용한 곳에서, 입과 폰 사이 30cm 정도 유지하세요');
  const{x,w,h}=fit($('#cvSpec'));x.fillStyle=C.paper;x.fillRect(0,0,w,h);loop()}
  catch(e){say('이 화면에서는 마이크를 쓸 수 없어요. ‘녹음 파일 분석’으로 음성 메모를 올리거나, 웹 주소로 배포된 버전(https)에서 실시간 기능을 쓰세요.',true)}}
-function stopLive(){mode=frames.length?'stopped':'idle';cancelAnimationFrame(raf);try{stream&&stream.getTracks().forEach(t=>t.stop());ctx&&ctx.close()}catch(e){}$('#micBtn').textContent='● 실시간 시작';$('#micBtn').classList.remove('on');updLive(null);say(session>=60?`${Math.round(session/60)}분 동안 연습했어요. 수고했어요! ${END[Math.floor(Math.random()*END.length)]}`:'정지됨 · 각 탭에서 지금까지의 기록을 볼 수 있어요');renderTab()}
+function stopLive(){for(let i=frames.length-1;i>=0&&!frames[i].g;i--)deGlitch(i);mode=frames.length?'stopped':'idle';cancelAnimationFrame(raf);try{stream&&stream.getTracks().forEach(t=>t.stop());ctx&&ctx.close()}catch(e){}$('#micBtn').textContent='● 실시간 시작';$('#micBtn').classList.remove('on');updLive(null);say(session>=60?`${Math.round(session/60)}분 동안 연습했어요. 수고했어요! ${END[Math.floor(Math.random()*END.length)]}`:'정지됨 · 각 탭에서 지금까지의 기록을 볼 수 있어요');renderTab();try{dispatchEvent(new CustomEvent('kw:livestop',{detail:{session:session-liveSes,from:liveFrom}}))}catch(e){}}
 $('#micBtn').addEventListener('click',()=>mode==='live'?stopLive():startLive());
-$('#resetBtn').addEventListener('click',()=>{if(mode==='live')stopLive();stopPlay(true);frames=[];spectroOff=null;playBuf=null;cursor=null;$('#player').hidden=true;document.body.classList.remove('hasPlayer');mode='idle';recent=[];readout(null);say('기록을 지웠어요');renderTab();renderSum()});
+$('#resetBtn').addEventListener('click',()=>{if(mode==='live')stopLive();stopPlay(true);frames=[];spectroOff=null;playBuf=null;cursor=null;$('#player').hidden=true;document.body.classList.remove('hasPlayer');mode='idle';recent=[];readout(null);lastBlob=null;say('기록을 지웠어요');renderTab();renderSum();changed()});
 
 /* ---------- file ---------- */
-$('#file').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;if(mode==='live')stopLive();
- say(`“${file.name}” 불러오는 중…`);
+async function loadBlob(file,label,kind){if(mode==='live')stopLive();label=label||file.name;
+ say(`“${label}” 불러오는 중…`);
  try{const ab=await file.arrayBuffer();const ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);const buf=await ac.decodeAudioData(ab);
   const sr=buf.sampleRate,len=Math.min(buf.length,Math.round(sr*180)),mono=new Float32Array(len);for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)mono[i]+=d[i]/buf.numberOfChannels}
-  await analyzeAudio(mono,sr,file.name,buf,buf.length>len)}
- catch(err){mode=frames.length?'file':'idle';say('이 파일을 읽지 못했어요. m4a·mp3·wav 파일인지 확인하거나, 다른 형식으로 다시 저장해 올려 주세요.',true)}});
+  await analyzeAudio(mono,sr,label,buf,buf.length>len);lastBlob={blob:file,label,kind:kind||'own'};changed();return buf.duration}
+ catch(err){mode=frames.length?'file':'idle';say('이 파일을 읽지 못했어요. m4a·mp3·wav 파일인지 확인하거나, 다른 형식으로 다시 저장해 올려 주세요.',true);return null}}
+$('#file').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(file)loadBlob(file)});
 
 const reTheme=()=>{theme();if(mode!=='live')renderTab()};try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTheme)}catch(e){}
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
 let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(mode!=='live')renderTab()},120)}).observe(document.body);
 let saved='pitch';try{saved=localStorage.getItem('kw-tab')||'pitch'}catch(e){}
 show(ORG&&document.querySelector(`#tabs [data-t="${saved}"]`)?saved:'pitch');
+/* 계정·선생님 화면(아래 스크립트, teacher.js)이 쓰는 연결 고리. 분석 값은 읽기만 한다. */
+window.KW={stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames,mode:()=>mode,fileDur:()=>fileDur,spectro:()=>spectroOff,colors:()=>C,
+ play:startPlay,pause:()=>stopPlay(),playing:()=>playing,now:nowT,seek:setCursor,stopLive:()=>{if(mode==='live')stopLive()},stopPlay:()=>stopPlay(true),lastBlob:()=>lastBlob,
+ summary:i=>{const keep=frames,km=mode;frames=keep.slice(i||0);if(mode==='live')mode='stopped';try{return{S:stats(),Q:quality(),n:frames.length,t0:frames.length?frames[0].t:0}}finally{frames=keep;mode=km}}};
+}
+</script>
+<div class="panel sheet" id="accPanel" hidden><div class="pcard" role="dialog" aria-modal="true" aria-labelledby="accH">
+ <div class="shd"><h2 id="accH"></h2><button type="button" class="pclose" id="accClose"></button></div>
+ <div id="accBody"></div></div></div>
+<style id="acc-css">
+/* 계정 시트 (W3 토큰만 사용) */
+.hb .dot{width:9px;height:9px;border-radius:5px;background:var(--red);display:inline-block}
+.hb .dot[hidden],.hb button[hidden]{display:none}
+.accRow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.accRow[hidden]{display:none}
+.accRow button{min-height:44px;font-size:14px}
+.sheet .pcard{width:min(760px,100%);max-height:94vh;min-height:min(640px,94vh)}
+.shd{display:flex;align-items:center;gap:8px;margin:0 0 12px}.shd h2{flex:1;margin:0}
+.ac{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin:0 0 12px}
+.ac h3{font-size:17px;margin:0 0 8px}
+.ac p{margin:0 0 8px}
+.acMeta{font-size:13px;color:var(--mut)}
+.acList{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.acList li{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.acList li.go{cursor:pointer}
+.acList li.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lrow b{flex:1;min-width:8em}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;background:var(--soft);color:var(--acc);white-space:nowrap}
+.pill.ok{color:var(--teal)}.pill.no{color:var(--red)}.pill.new{background:var(--red);color:#fff}
+.ac textarea,.ac input[type=text],.ac input[type=email],.ac input[type=number]{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
+.ac select{font:inherit;font-size:16px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:6px 0;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.chk[hidden]{display:none}
+.pri{background:var(--acc)!important;color:#fff!important}
+.pri:disabled{opacity:.5;cursor:not-allowed}
+.lft{justify-content:flex-start}
+.sm{min-height:44px;padding:0 12px;font-size:13px}
+.warnT{color:var(--red)}.okT{color:var(--teal)}
+.big2{font-size:36px;font-weight:700;line-height:1.1;margin:2px 0 6px}
+.amsg{min-height:1.4em;margin:8px 0 0;font-size:14px;color:var(--mut)}
+.amsg.err{color:var(--red);font-weight:700}
+.amsg.ok{color:var(--teal);font-weight:700}
+.rec{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.rec .tm{font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px;min-width:4.5em}
+.ac audio,.acList audio{width:100%;margin-top:8px;min-height:44px}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.cm{border-left:4px solid var(--acc);padding:6px 0 6px 12px;margin:10px 0}
+.cm .ts{min-height:44px;padding:0 12px;font-size:13px;box-shadow:none;background:var(--soft)}
+.chart{height:180px;position:relative;margin:0 0 6px;border-radius:16px;overflow:hidden}.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.privacy{font-size:14px;max-height:42vh;overflow:auto;background:var(--soft);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.privacy h4{margin:10px 0 2px;font-size:15px}.privacy p{margin:0 0 4px}
+.danger{border:2px solid var(--red)}
+</style>
+<script>
+{
+/* 학생 계정: Supabase 로그인·동의·연습 기록·녹음 보내기·이용권. 문구는 아래 L에만 쓴다(번체판은 i18n/account_zh.json으로 통째로 교체) */
+/*L{*/const L={
+"acc":"내 계정","teacher":"선생님","close":"닫기","saveRec":"이 기록 저장","sendRec":"선생님께 보내기",
+"loading":"불러오는 중…","loadFail":"서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.","profErr":"계정 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.",
+"loginH":"로그인","loginWhy":"발성 분석은 로그인 없이도 그대로 쓸 수 있어요. 로그인하면 연습 기록을 저장하고, 녹음을 선생님께 보내 코멘트를 받을 수 있어요. 로그인하면 이메일 주소가 저장되고, 다음 화면에서 개인정보 안내를 보고 동의 여부를 정할 수 있어요.",
+"email":"이메일","sendLink":"로그인 메일 받기","google":"Google로 로그인","sending":"보내는 중…",
+"checkMail":"메일을 보냈어요. 메일의 로그인 링크를 누르거나, 메일에 있는 6자리 코드를 아래에 넣어 주세요. 안 보이면 스팸함도 확인해 주세요.",
+"otpCode":"메일로 받은 6자리 코드","verify":"코드로 로그인","badEmail":"이메일 주소를 확인해 주세요.","linkExpired":"로그인 링크가 만료됐거나 이미 사용됐어요. 메일을 다시 받아 주세요.",
+"consentH":"시작하기 전에 꼭 읽어 주세요",
+"privacy":"<h4>누가 모으나요</h4><p>金仁馨工作坊(보컬 코치 Kim)</p><h4>무엇을 모으나요</h4><p>이메일(로그인용), 이름, LINE ID(선택), 연습 요약 숫자(시간·음역·음정 정확도 등 — 소리는 저장하지 않아요), ‘선생님께 보내기’로 직접 올린 녹음과 메모, 이용권 입금 신청 정보(송금자 이름·금액·방법).</p><h4>왜 모으나요</h4><p>내 연습 기록 보기, 선생님의 녹음 코멘트(유료), 이용권 관리. 광고나 다른 목적에 쓰지 않고, 다른 사람이나 회사에 주지 않아요.</p><h4>누가 볼 수 있나요</h4><p>나와 金仁馨工作坊 선생님만 볼 수 있어요.</p><h4>어디에 저장되나요</h4><p>Supabase 클라우드(싱가포르 서버)에 암호화된 연결로 저장돼요.</p><h4>언제까지 보관하나요</h4><p>계정을 쓰는 동안 보관해요. ‘내 정보’에서 기록과 녹음을 언제든 직접 지울 수 있고, 계정 삭제를 요청하면 30일 안에 모두 지워요. 단, 입금 기록은 세금 신고에 필요한 기간 동안 보관해요.</p><h4>나의 권리</h4><p>대만 개인정보보호법(個人資料保護法) 제3조에 따라 열람·복사·정정·이용 중지·삭제를 요청할 수 있어요. 기록·녹음 삭제와 계정 삭제 요청은 ‘내 정보’에서 바로 할 수 있고, 그 밖의 요청은 LINE이나 Instagram 메시지로 선생님께 보내 주세요. 동의하지 않아도 발성 분석 기능은 로그인 없이 그대로 쓸 수 있어요.</p><h4>소리는 언제 올라가나요</h4><p>분석은 모두 이 기기 안에서 해요. 녹음은 내가 ‘보내기’를 누를 때만 선생님께 올라가요.</p>",
+"nameL":"이름(선생님이 알아볼 수 있게)","lineL":"LINE ID (선택)","agree":"위 내용을 읽었고, 개인정보 수집·이용에 동의해요.","minor":"만 18세 미만이에요.","guardian":"보호자(부모님 등)가 위 내용을 읽고 동의했어요.",
+"start":"동의하고 시작하기","needAgree":"동의 항목에 체크해 주세요.","needGuard":"만 18세 미만이면 보호자 동의가 필요해요.","needName":"이름을 적어 주세요.",
+"tab_rec":"녹음·코멘트","tab_prac":"연습 기록","tab_cred":"이용권","tab_me":"내 정보",
+"noPrac":"아직 저장된 연습 기록이 없어요.","pracHow":"로그인한 상태로 실시간 분석을 30초 이상 하고 정지하면 자동으로 저장돼요. 녹음 파일 분석은 위쪽 ‘이 기록 저장’을 눌러 저장해요. 소리는 저장하지 않고 숫자 요약만 저장해요.",
+"pracChart":"음역 변화","pracChartNote":"막대 = 그날 낸 최저~최고음, 점 = 중앙값. 왼쪽이 예전, 오른쪽이 최근이에요.",
+"srcLive":"실시간","srcFile":"파일","pTime":"시간","pRange":"음역","pMed":"중앙값","pAcc":"음정 ±25센트","pPress":"{n}부터 강한 닫힘 경향(참고 지표, 진단 아님)","del":"삭제","delAsk":"이 기록을 지울까요? 되돌릴 수 없어요.",
+"dur":"{m}분 {s}초",
+"sendH":"새 녹음 보내기","sendHow":"녹음 {u}분까지 이용권 1회(NT${p})가 쓰여요. 더 길면 {u}분마다 1회씩 더 쓰여요. 보내기 전에 쓰이는 횟수를 먼저 보여 드려요.",
+"pickFile":"녹음 파일 고르기","recordNow":"지금 녹음하기","useCurrent":"지금 분석한 파일 보내기",
+"rStart":"● 녹음 시작","rPause":"❚❚ 일시정지","rResume":"▶ 이어서","rStop":"■ 끝내기","rAgain":"다시 녹음","rMic":"마이크를 쓸 수 없어요. https 주소에서 열었는지, 마이크 권한을 허용했는지 확인해 주세요.","rMax":"최대 {m}분까지 녹음돼요.",
+"analyzing":"길이를 확인하는 중…","badAudio":"이 소리 파일을 읽지 못했어요. m4a·mp3·wav로 다시 저장해 올려 주세요.","tooBig":"파일이 너무 커요(최대 50MB). 더 짧게 잘라 주세요.",
+"sendInfo":"길이 {d} · 이용권 {n}회 사용 · 남은 이용권 {b}회","needMore":"이용권이 {n}회 부족해요. ‘이용권’ 탭에서 충전해 주세요.","goCred":"이용권 충전하러 가기",
+"noteL":"선생님께 질문이나 메모 (선택)","notePh":"예: 후렴 고음에서 목이 조이는 느낌이 있어요","sendGo":"이용권 쓰고 보내기","uploading":"올리는 중… 화면을 닫지 말아 주세요","sent":"보냈어요! 선생님 답장이 오면 ‘내 계정’에 빨간 점으로 표시돼요.",
+"myRecs":"보낸 녹음","noRecs":"아직 보낸 녹음이 없어요.","stPending":"답장 기다리는 중","stDone":"답장 완료","newMark":"새 답장","credUsed":"이용권 {n}회",
+"back":"← 목록","openAna":"분석 화면에서 보기","myNote":"내 메모","replies":"선생님 답장","noReplies":"아직 답장이 없어요. 조금만 기다려 주세요.","whole":"전체","voiceReply":"음성 답장",
+"delRec":"이 녹음 지우기","delRecAsk":"이 녹음과 받은 답장을 모두 지울까요? 쓴 이용권은 돌아오지 않아요.","deleted":"지웠어요.",
+"balance":"남은 이용권","nTimes":"{n}회","priceInfo":"1회 NT${p} · 녹음 {u}분까지 1회","howPay":"입금 방법","noInstr":"선생님이 아직 입금 안내를 올리지 않았어요. LINE으로 선생님께 문의해 주세요.",
+"paidH":"입금했어요","paidHow":"입금한 뒤 아래를 보내면, 선생님이 확인하고 이용권을 넣어 드려요.","howMany":"충전할 횟수","nTimesP":"{n}회 · NT${p}","bank":"계좌이체","payerL":"송금한 사람 이름(또는 계좌 끝 5자리)","memoL":"메모 (선택)","memoPh":"예: 12월 5일 오후 3시에 보냈어요","paidGo":"입금 신청 보내기","needPayer":"송금한 사람 이름을 적어 주세요.","paidSent":"신청했어요. 선생님이 확인하면 이용권이 들어와요.",
+"myReqs":"입금 신청 내역","rqPending":"확인 기다리는 중","rqOk":"확인됨","rqNo":"반려됨","noReqs":"아직 신청 내역이 없어요.",
+"meH":"내 정보","saveMe":"저장","savedMe":"저장했어요.","logout":"로그아웃","minorOk":"보호자 동의 완료",
+"dangerH":"기록 지우기·계정 삭제","wipe":"내 연습 기록·녹음 모두 지우기","wipeAsk":"연습 기록과 보낸 녹음, 받은 답장을 모두 지울까요? 되돌릴 수 없어요. (입금 기록은 남아요)","wiped":"모두 지웠어요.",
+"delAcc":"계정 삭제 요청","delAccAsk":"계정 삭제를 요청할까요? 선생님이 30일 안에 계정과 모든 기록을 지워요.","delAccDone":"삭제 요청을 보냈어요. 30일 안에 처리돼요.","delAccPending":"계정 삭제 요청됨 ({d})",
+"saved":"연습 기록을 저장했어요.","autoSaved":"연습 기록을 내 계정에 저장했어요.","already":"이미 저장한 기록이에요.","newReply":"선생님 답장이 도착했어요. ‘내 계정’에서 확인해 보세요.",
+"eRate":"너무 자주 요청했어요. 1분쯤 기다렸다가 다시 해 주세요.","eCredit":"이용권이 부족해요. ‘이용권’ 탭에서 충전해 주세요.","eConsent":"개인정보 동의가 필요해요.","eNet":"인터넷 연결을 확인해 주세요.","eGoogle":"Google 로그인이 아직 준비되지 않았어요. 이메일로 로그인해 주세요.","eCode":"코드가 맞지 않거나 만료됐어요. 메일을 다시 받아 주세요.","eGen":"문제가 생겼어요. 잠시 뒤 다시 해 주세요.","sep":" · ","delFail":"지우지 못한 것이 있어요. 잠시 뒤 다시 해 주세요.","noAgree":"동의하지 않음 (계정 삭제 요청)","noAgreeAsk":"동의하지 않으면 계정 기능을 쓸 수 없어요. 계정 삭제를 요청하고 로그아웃할까요? (발성 분석은 그대로 쓸 수 있어요)"
+};/*}L*/
+const SB_URL='https://ikcmituewpvtefpxkeps.supabase.co',SB_KEY='sb_publishable_1vmxW0gx-_5Yt2mLRjVD-g_2NF1rbrL';
+const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js',SB_SRI='sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ';
+const TEACHER_JS='teacher.js?v=1';
+const $=s=>document.querySelector(s),KW=window.KW;
+const SEP=L.sep;
+const t=(k,o)=>{let v=L[k]??k;if(o)for(const n in o)v=v.split('{'+n+'}').join(o[n]);return v};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LOC=document.documentElement.lang.startsWith('zh')?'zh-TW':'ko-KR';
+const fmtD=d=>new Date(d).toLocaleString(LOC,{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));return t('dur',{m:Math.floor(s/60),s:s%60})};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const A={liveFrom:0,sb:null,user:null,prof:null,uid:undefined,view:'rec',sel:null,loading:null,loadErr:false,flash:'',savedKey:'',newRecs:new Set(),cleanup:[]};
+const price=()=>+(A.settings?.price_per_credit_twd??200),unitS=()=>+(A.settings?.credit_unit_seconds??180),unitMin=()=>Math.round(unitS()/60);
+const MAXB=50*1024*1024;
+
+$('#accH').textContent=t('acc');$('#accClose').textContent=t('close');
+$('#accBtn').firstChild.textContent=t('acc')+' ';$('#tchBtn').textContent=t('teacher');
+$('#saveRec').textContent=t('saveRec');$('#sendRec').textContent=t('sendRec');
+
+function errT(e){const m=String(e?.message||e||'');
+ if(/rate|429|seconds/i.test(m))return t('eRate');if(/insufficient credits/.test(m))return t('eCredit');if(/consent/.test(m))return t('eConsent');
+ if(/fetch|network|load/i.test(m))return t('eNet');if(/provider is not enabled|Unsupported provider/i.test(m))return t('eGoogle');if(/token|expired|invalid.*otp/i.test(m))return t('eCode');
+ return t('eGen')+' ('+m.slice(0,120)+')'}
+function msg(x,err,id){const el=document.getElementById(id||'aMsg');if(el){el.textContent=x;el.className='amsg'+(err===1?' err':err===2?' ok':'')}}
+
+/* ---------- Supabase 지연 로딩 ---------- */
+function loadSB(){if(A.loading)return A.loading;
+ A.loading=new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src=SB_JS;s.integrity=SB_SRI;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})
+ .then(()=>{A.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});A.loadErr=false;
+  A.sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>onAuth(ses),0)});return A.sb.auth.getSession().then(({data})=>onAuth(data.session))})
+ .catch(e=>{A.loading=null;A.loadErr=true;throw e});return A.loading}
+async function onAuth(ses){const u=ses?.user||null,id=u?.id||null;if(id===A.uid)return;A.uid=id;A.user=u;A.prof=null;A.sel=null;
+ if(u){const{data}=await A.sb.from('profiles').select('*').eq('id',u.id).maybeSingle();A.prof=data||null;
+  const{data:st}=await A.sb.from('settings').select('key,value');A.settings=Object.fromEntries((st||[]).map(r=>[r.key,r.value]));
+  if(/access_token/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);checkNew()}
+ $('#tchBtn').hidden=A.prof?.role!=='teacher';if(!u)$('#accDot').hidden=true;updRow();if(!$('#accPanel').hidden)render()}
+const ready=()=>!!(A.user&&A.prof&&A.prof.privacy_consent_at);
+
+/* ---------- 시트 열고 닫기 ---------- */
+function openAcc(view){if(view)A.view=view;$('#accPanel').hidden=false;render();$('#accClose').focus();loadSB().then(render,()=>render())}
+$('#accBtn').addEventListener('click',()=>openAcc());
+$('#accPanel').addEventListener('click',e=>{if(e.target===$('#accPanel')||e.target.closest('#accClose'))$('#accPanel').hidden=true});
+new MutationObserver(()=>{if($('#accPanel').hidden){A.cleanup.forEach(f=>{try{f()}catch(e){}});A.cleanup=[];document.querySelectorAll('#accPanel audio').forEach(a=>a.pause())}}).observe($('#accPanel'),{attributes:true,attributeFilter:['hidden']});
+function render(){const b=$('#accBody');A.cleanup.forEach(f=>{try{f()}catch(e){}});A.cleanup=[];
+ if(!A.sb){b.innerHTML=`<p class="amsg${A.loadErr?' err':''}">${A.loadErr?t('loadFail'):t('loading')}</p>`;return}
+ if(!A.user)return vLogin(b);
+ if(!A.prof){b.innerHTML=`<p class="amsg err">${t('profErr')}</p>`;return}
+ if(!A.prof.privacy_consent_at)return vConsent(b);
+ vMain(b)}
+const redirect=()=>location.origin+location.pathname;
+
+function vLogin(b){b.innerHTML=`${A.flash?`<p class="amsg err">${esc(A.flash)}</p>`:''}<div class="ac"><h3>${t('loginH')}</h3><p class="acMeta">${t('loginWhy')}</p>
+ <label class="fld">${t('email')}<input type="email" id="aEmail" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
+ <div class="earBtns lft"><button type="button" class="pri" id="aSend">${t('sendLink')}</button><button type="button" id="aGoogle">${t('google')}</button></div>
+ <div id="aOtp" hidden><label class="fld">${t('otpCode')}<input type="text" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><div class="earBtns lft"><button type="button" class="pri" id="aVerify">${t('verify')}</button></div></div>
+ <p class="amsg" id="aMsg"></p></div>`;A.flash='';
+ $('#aSend').onclick=async()=>{const e=$('#aEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return msg(t('badEmail'),1);msg(t('sending'));$('#aSend').disabled=true;
+  const{error}=await A.sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:redirect(),shouldCreateUser:true}});$('#aSend').disabled=false;
+  if(error)return msg(errT(error),1);$('#aOtp').hidden=false;msg(t('checkMail'),2)};
+ $('#aVerify').onclick=async()=>{const c=$('#aCode').value.replace(/\D/g,'');if(c.length<6)return msg(t('eCode'),1);const{error}=await A.sb.auth.verifyOtp({email:$('#aEmail').value.trim(),token:c,type:'email'});if(error)msg(errT(error),1)};
+ $('#aGoogle').onclick=async()=>{const{error}=await A.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect()}});if(error)msg(errT(error),1)}}
+
+function vConsent(b){const nm=A.prof.name&&!A.prof.name.includes('@')?A.prof.name:'';
+ b.innerHTML=`<div class="ac"><h3>${t('consentH')}</h3><div class="privacy">${t('privacy')}</div>
+ <label class="fld">${t('nameL')}<input type="text" id="cName" maxlength="40" autocomplete="name" value="${esc(nm)}"></label>
+ <label class="fld">${t('lineL')}<input type="text" id="cLine" maxlength="40" value="${esc(A.prof.line_id||'')}"></label>
+ <label class="chk"><input type="checkbox" id="cAgree"><span>${t('agree')}</span></label>
+ <label class="chk"><input type="checkbox" id="cMinor"><span>${t('minor')}</span></label>
+ <label class="chk" id="cGuardW" hidden><input type="checkbox" id="cGuard"><span>${t('guardian')}</span></label>
+ <div class="earBtns lft"><button type="button" class="pri" id="cSave">${t('start')}</button><button type="button" id="cOut">${t('logout')}</button></div><div class="earBtns lft" style="margin-top:6px"><button type="button" class="sm" id="cNo">${t('noAgree')}</button></div><p class="amsg" id="aMsg"></p></div>`;
+ $('#cMinor').onchange=e=>{$('#cGuardW').hidden=!e.target.checked};$('#cOut').onclick=logout;
+ $('#cNo').onclick=async()=>{if(!confirm(t('noAgreeAsk')))return;const{error}=await A.sb.from('profiles').update({deletion_requested_at:new Date().toISOString()}).eq('id',A.user.id);if(error)return msg(errT(error),1);await logout();KW.say(t('delAccDone'))};
+ $('#cSave').onclick=async()=>{if(!$('#cAgree').checked)return msg(t('needAgree'),1);const minor=$('#cMinor').checked;if(minor&&!$('#cGuard').checked)return msg(t('needGuard'),1);
+  const name=$('#cName').value.trim();if(!name)return msg(t('needName'),1);$('#cSave').disabled=true;
+  const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#cLine').value.trim()||null,guardian_consent:minor,privacy_consent_at:new Date().toISOString(),locale:LOC==='zh-TW'?'zh-TW':'ko'}).eq('id',A.user.id).select().single();
+  $('#cSave').disabled=false;if(error)return msg(errT(error),1);A.prof=data;updRow();render()}}
+async function logout(){await A.sb.auth.signOut();A.uid=undefined;onAuth(null)}
+
+function vMain(b){b.innerHTML=`<div class="seg" role="group" id="aTabs">${['rec','prac','cred','me'].map(k=>`<button type="button" data-v="${k}" aria-pressed="${A.view===k}">${t('tab_'+k)}</button>`).join('')}</div><div id="aView"></div>`;
+ $('#aTabs').onclick=e=>{const x=e.target.closest('button');if(!x)return;A.view=x.dataset.v;A.sel=null;render()};
+ ({rec:vRec,prac:vPrac,cred:vCred,me:vMe})[A.view]($('#aView'))}
+
+/* ---------- 연습 기록 ---------- */
+function drawChart(cv,rows){const ok=x=>Number.isFinite(x)&&x>=12&&x<=120;const pts=rows.filter(r=>r.stats&&ok(r.stats.lo)&&ok(r.stats.hi)&&r.stats.hi>=r.stats.lo);const{w,h,d,x}=KW.fit(cv),C=KW.colors();x.fillStyle=C.paper;x.fillRect(0,0,w,h);if(!pts.length)return;
+ let lo=Math.min(...pts.map(r=>r.stats.lo))-2,hi=Math.max(...pts.map(r=>r.stats.hi))+2;if(hi-lo<12){const c=(hi+lo)/2;lo=Math.floor(c-6);hi=lo+12}
+ const Lm=36*d,Y=m=>h-8*d-(m-lo)/(hi-lo)*(h-16*d),n=pts.length,cw=(w-Lm-8*d)/n;
+ x.font=`${12*d}px Gowun Dodum,LXGW WenKai TC,sans-serif`;x.textBaseline='middle';
+ for(let m=Math.ceil(lo);m<=hi;m++){const pc=(m%12+12)%12;if(pc===0||(hi-lo<20&&pc===7)){x.strokeStyle=pc===0?C.line:C.grid;x.lineWidth=d;x.beginPath();x.moveTo(Lm,Y(m));x.lineTo(w,Y(m));x.stroke();x.fillStyle=C.mut;x.fillText(KW.nName(m),4*d,Y(m))}}
+ pts.forEach((r,i)=>{const cx=Lm+cw*(i+.5),bw=Math.max(4*d,Math.min(16*d,cw*.55)),y1=Y(r.stats.hi+.4),y2=Y(r.stats.lo-.4);x.fillStyle=C.lav;x.globalAlpha=.85;x.beginPath();x.roundRect?x.roundRect(cx-bw/2,y1,bw,y2-y1,bw/2):x.rect(cx-bw/2,y1,bw,y2-y1);x.fill();x.globalAlpha=1;
+  if(ok(r.stats.med)){x.fillStyle=C.ink;x.beginPath();x.arc(cx,Y(r.stats.med),3*d,0,7);x.fill()}})}
+function practiceView(v,rows,o={}){if(!rows.length){v.innerHTML=`<div class="ac"><p>${t('noPrac')}</p><p class="acMeta">${t('pracHow')}</p></div>`;return}
+ v.innerHTML=`<div class="ac"><h3>${t('pracChart')}</h3><div class="chart"><canvas></canvas></div><p class="acMeta">${t('pracChartNote')}</p></div><ul class="acList">${rows.map(r=>{const s=r.stats||{};
+  return`<li><div class="lrow"><b>${fmtD(r.started_at)}</b><span class="pill">${s.src==='live'?t('srcLive'):t('srcFile')}</span>${o.del?`<button type="button" class="sm" data-del="${esc(r.id)}">${t('del')}</button>`:''}</div>
+  <div class="acMeta">${t('pTime')} ${fmtDur(r.duration_s)}${SEP}${t('pRange')} ${s.lo!=null?KW.nName(s.lo)+' ~ '+KW.nName(s.hi):'–'}${SEP}${t('pMed')} ${s.med!=null?KW.nName(s.med):'–'}${SEP}${t('pAcc')} ${s.in25!=null?Math.round(s.in25*100)+'%':'–'}${s.pressFrom!=null?`${SEP}${t('pPress',{n:KW.nName(s.pressFrom)})}`:''}</div></li>`}).join('')}</ul>`;
+ const cv=v.querySelector('canvas'),draw=()=>drawChart(cv,rows.slice().reverse());draw();const ro=new ResizeObserver(draw);ro.observe(cv);A.cleanup.push(()=>ro.disconnect());
+ if(o.del)v.querySelector('.acList').onclick=async e=>{const x=e.target.closest('[data-del]');if(!x||!confirm(t('delAsk')))return;const{error}=await A.sb.from('practice_sessions').delete().eq('id',x.dataset.del);if(error)return KW.say(errT(error),true);o.reload&&o.reload()}}
+async function vPrac(v){v.innerHTML=`<p class="amsg">${t('loading')}</p>`;
+ const{data,error}=await A.sb.from('practice_sessions').select('id,started_at,duration_s,stats').eq('user_id',A.user.id).order('started_at',{ascending:false}).limit(200);
+ if(error){v.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}practiceView(v,data,{del:true,reload:()=>vPrac(v)})}
+
+function updRow(){const fr=KW.frames(),lb=KW.lastBlob(),m=KW.mode(),own=!lb||lb.kind!=='teacher',demo=m==='file'&&!lb;
+ $('#accRow').hidden=!(ready()&&fr.length&&own&&!demo&&m!=='live');$('#sendRec').hidden=!(lb&&lb.kind==='own')}
+async function saveNow(auto){if(!ready())return;const live=!KW.lastBlob(),from=live?A.liveFrom:0,{S,Q,n,t0}=KW.summary(from);if(!S.v.length)return;
+ const key=(live?'L':'F')+':'+from+':'+n+':'+t0;if(key===A.savedKey){if(!auto)KW.say(t('already'));return}A.savedKey=key;
+ const r2=x=>x==null?null:Math.round(x*1000)/1000;
+ const stats={v:1,src:live?'live':'file',lo:S.lo,hi:S.hi,med:S.med!=null?Math.round(S.med*10)/10:null,ratio:r2(S.ratio),segs:S.segs,in10:r2(Q.in10),in25:r2(Q.in25),medDev:Q.medDev,pressFrom:Q.pressFrom};
+ const{error}=await A.sb.from('practice_sessions').insert({duration_s:Math.round(S.time),stats});
+ if(error){A.savedKey='';return KW.say(errT(error),true)}KW.say(t(auto?'autoSaved':'saved'))}
+$('#saveRec').addEventListener('click',()=>saveNow(false));
+$('#sendRec').addEventListener('click',()=>{A.preset=KW.lastBlob();A.sel=null;openAcc('rec')});
+addEventListener('kw:change',updRow);
+addEventListener('kw:livestop',e=>{A.liveFrom=e.detail.from;updRow();if(ready()&&e.detail.session>=30&&KW.summary(e.detail.from).S.v.length>=100)saveNow(true)});
+
+/* ---------- 녹음기 (선생님 음성 답장에서도 씀) ---------- */
+const MIMES=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+function recorder(box,onDone,maxMin=10){let mr=null,chunks=[],stream=null,acc=0,t0=0,tm=0,state='idle';
+ const el=()=>box.querySelector('.tm');const tick=()=>{const s=(acc+(state==='rec'?performance.now()-t0:0))/1000;if(el())el().textContent=KW.mmss(s).slice(0,5);if(s>=maxMin*60&&state!=='done')stop()};
+ const ui=()=>{const B=(a,k,c)=>`<button type="button" data-a="${a}"${c?` class="${c}"`:''}>${t(k)}</button>`;
+  box.innerHTML=`<div class="rec">${state==='idle'?B('start','rStart','pri'):state==='rec'?B('pause','rPause')+B('stop','rStop','pri'):state==='pause'?B('resume','rResume')+B('stop','rStop','pri'):B('again','rAgain')}<span class="tm"></span></div><p class="acMeta">${t('rMax',{m:maxMin})}</p>`;tick()};
+ const off=()=>{clearInterval(tm);try{stream&&stream.getTracks().forEach(x=>x.stop())}catch(e){}stream=null};
+ async function start(){try{KW.stopLive();KW.stopPlay();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const mt=MIMES.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));mr=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);chunks=[];acc=0;
+  mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mr.onstop=()=>{off();const blob=new Blob(chunks,{type:(mr.mimeType||mt||'audio/webm')});state='done';ui();onDone(blob)};
+  mr.start(1000);t0=performance.now();state='rec';tm=setInterval(tick,250);ui()}catch(e){off();state='idle';ui();msg(t('rMic'),1)}}
+ function stop(){if(state==='rec')acc+=performance.now()-t0;state='done';try{mr&&mr.state!=='inactive'&&mr.stop()}catch(e){off()}}
+ box.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='start'||a==='again'){if(a==='again'){state='idle';onDone(null)}start()}
+  if(a==='pause'&&mr){mr.pause();acc+=performance.now()-t0;state='pause';ui()}
+  if(a==='resume'&&mr){mr.resume();t0=performance.now();state='rec';ui()}
+  if(a==='stop')stop()};
+ ui();const cancel=()=>{if(state==='rec'||state==='pause'){mr.onstop=null;try{mr.stop()}catch(e){}}off()};A.cleanup.push(cancel);return{cancel}}
+function extOf(b){const ty=(b.type||'').split(';')[0],n=(b.name||'').toLowerCase();
+ if(/webm/.test(ty))return'webm';if(/ogg/.test(ty))return'ogg';if(/mpeg|mp3/.test(ty))return'mp3';if(/wav/.test(ty))return'wav';if(/aac/.test(ty))return'aac';if(/mp4|m4a/.test(ty))return'm4a';
+ const m=n.match(/\.(m4a|mp3|wav|aac|webm|ogg|mp4)$/);return m?m[1]:'m4a'}
+const ctOf=b=>{const ty=(b.type||'').split(';')[0];return ty||({mp3:'audio/mpeg',wav:'audio/wav',aac:'audio/aac',webm:'audio/webm',ogg:'audio/ogg'}[extOf(b)]||'audio/mp4')};
+
+/* ---------- 녹음 보내기·답장 보기 ---------- */
+async function vRec(v){if(A.sel)return vRecDetail(v,A.sel);
+ v.innerHTML=`<div class="ac" id="sendBox"></div><h3 class="h3">${t('myRecs')}</h3><div id="recList"><p class="amsg">${t('loading')}</p></div>`;sendBox($('#sendBox'),v);
+ const[{data:recs,error},{data:cms}]=await Promise.all([A.sb.from('recordings').select('*').eq('user_id',A.user.id).order('created_at',{ascending:false}).limit(100),A.sb.from('comments').select('recording_id,created_at').limit(1000)]);
+ const box=$('#recList');if(!box)return;if(error){box.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}
+ if(!recs.length){box.innerHTML=`<p class="acMeta">${t('noRecs')}</p>`;return}
+ const isNew=rid=>(cms||[]).some(c=>c.recording_id===rid&&Date.parse(c.created_at)>Date.parse(ls.get('kw-seen-'+rid)||0));
+ box.innerHTML=`<ul class="acList">${recs.map(r=>`<li class="go" tabindex="0" role="button" data-id="${esc(r.id)}"><div class="lrow"><b>${fmtD(r.created_at)}</b>${isNew(r.id)?`<span class="pill new">${t('newMark')}</span>`:''}<span class="pill${r.status==='done'?' ok':''}">${r.status==='done'?t('stDone'):t('stPending')}</span></div><div class="acMeta">${fmtDur(r.duration_s)}${SEP}${t('credUsed',{n:r.credits_used})}${r.note?SEP+esc(r.note.slice(0,40)):''}</div></li>`).join('')}</ul>`;
+ const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();A.sel=li.dataset.id;render()};box.onclick=go;box.onkeydown=go}
+function metaDur(b){return new Promise(res=>{const a=document.createElement('audio'),u=URL.createObjectURL(b);let done=false;const fin=x=>{if(done)return;done=true;URL.revokeObjectURL(u);res(isFinite(x)&&x>0?x:0)};a.preload='metadata';a.onloadedmetadata=()=>fin(a.duration);a.onerror=()=>fin(0);setTimeout(()=>fin(0),5000);a.src=u})}
+function sendBox(box,v){let cur=null;
+ box.innerHTML=`<h3>${t('sendH')}</h3><p class="acMeta">${t('sendHow',{p:price(),u:unitMin()})}</p>
+ <div class="earBtns lft"><label class="btn">${t('pickFile')}<input type="file" id="sFile" accept="audio/*,.m4a,.mp3,.wav,.aac"></label><button type="button" id="sRecBtn">${t('recordNow')}</button>${A.preset?`<button type="button" id="sCur" class="pri">${t('useCurrent')}</button>`:''}</div>
+ <div id="sRec"></div><div id="sReady" hidden><audio controls id="sAud" preload="metadata"></audio><p id="sInfo"></p>
+ <label class="fld">${t('noteL')}<textarea id="sNote" rows="3" maxlength="1000" placeholder="${t('notePh')}"></textarea></label><div class="earBtns lft"><button type="button" class="pri" id="sGo">${t('sendGo')}</button><button type="button" id="sToCred" hidden>${t('goCred')}</button></div></div><p class="amsg" id="aMsg"></p>`;
+ let url=null;A.cleanup.push(()=>{if(url)URL.revokeObjectURL(url)});
+ async function take(blob,label){$('#sReady').hidden=true;cur=null;if(url){URL.revokeObjectURL(url);url=null}if(!blob)return;
+  if(blob.size>MAXB)return msg(t('tooBig'),1);msg(t('analyzing'));
+  let dur=await metaDur(blob);if(!dur||blob.size<=20*1024*1024){const d2=await KW.loadBlob(blob,label||blob.name||t('recordNow'));dur=dur||d2}if(!dur)return msg(t('badAudio'),1);
+  const need=Math.max(1,Math.ceil(dur/unitS())),{data:bal}=await A.sb.rpc('credit_balance');cur={blob,dur,need};
+  url=URL.createObjectURL(blob);$('#sAud').src=url;$('#sReady').hidden=false;$('#sInfo').textContent=t('sendInfo',{d:fmtDur(dur),n:need,b:bal??0});
+  const short=(bal??0)<need;$('#sGo').disabled=short;$('#sToCred').hidden=!short;msg(short?t('needMore',{n:need-(bal??0)}):'',short?1:0)}
+ $('#sFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)take(f,f.name)};
+ $('#sRecBtn').onclick=()=>{$('#sRecBtn').hidden=true;recorder($('#sRec'),b=>take(b,b?t('recordNow'):''))};
+ if($('#sCur'))$('#sCur').onclick=()=>{const p=A.preset;A.preset=null;$('#sCur').remove();take(p.blob,p.label)};
+ $('#sToCred').onclick=()=>{A.view='cred';render()};
+ $('#sGo').onclick=async()=>{if(!cur)return;$('#sGo').disabled=true;msg(t('uploading'));const b=cur.blob,path=`${A.user.id}/${Date.now()}.${extOf(b)}`;
+  const up=await A.sb.storage.from('recordings').upload(path,b,{contentType:ctOf(b),upsert:false});
+  if(up.error){$('#sGo').disabled=false;return msg(errT(up.error),1)}
+  const{error}=await A.sb.rpc('submit_recording',{p_storage_path:path,p_duration_s:Math.round(cur.dur*100)/100,p_note:$('#sNote').value.trim()||null});
+  if(error){await A.sb.storage.from('recordings').remove([path]);$('#sGo').disabled=false;return msg(errT(error),1)}
+  KW.say(t('sent'));render();setTimeout(()=>msg(t('sent'),2),50)}}
+async function signed(bucket,paths){paths=paths.filter(Boolean);if(!paths.length)return{};const{data}=await A.sb.storage.from(bucket).createSignedUrls(paths,3600);return Object.fromEntries((data||[]).filter(x=>x.signedUrl).map(x=>[x.path,x.signedUrl]))}
+function commentsHTML(cms,urls){const tag=c=>c.t_sec!=null?`<button type="button" class="ts" data-t="${+c.t_sec}">${KW.mmss(+c.t_sec).slice(0,5)}</button>`:`<span class="pill">${t('whole')}</span>`;
+ return cms.map(c=>`<div class="cm"><div class="lrow">${tag(c)}<span class="acMeta">${fmtD(c.created_at)}</span></div>${c.body?`<p class="pre">${esc(c.body)}</p>`:''}${c.audio_path?`<p class="acMeta">${t('voiceReply')}</p><audio controls preload="none" src="${esc(urls[c.audio_path]||'')}"></audio>`:''}</div>`).join('')}
+const sortCm=cms=>cms.slice().sort((a,b)=>(a.t_sec==null?-1:+a.t_sec)-(b.t_sec==null?-1:+b.t_sec)||Date.parse(a.created_at)-Date.parse(b.created_at));
+async function vRecDetail(v,id){v.innerHTML=`<p class="amsg">${t('loading')}</p>`;
+ const[{data:r,error},{data:cms}]=await Promise.all([A.sb.from('recordings').select('*').eq('id',id).maybeSingle(),A.sb.from('comments').select('*').eq('recording_id',id)]);
+ if(error||!r){A.sel=null;return vRec(v)}
+ const urls=await signed('recordings',[r.storage_path]),rurls=await signed('replies',(cms||[]).map(c=>c.audio_path)),list=sortCm(cms||[]);
+ v.innerHTML=`<div class="earBtns lft"><button type="button" id="rBack">${t('back')}</button></div><div class="ac"><div class="lrow"><b>${fmtD(r.created_at)}</b><span class="pill${r.status==='done'?' ok':''}">${r.status==='done'?t('stDone'):t('stPending')}</span></div>
+ <p class="acMeta">${fmtDur(r.duration_s)}${SEP}${t('credUsed',{n:r.credits_used})}</p><audio controls preload="metadata" id="rAud" src="${esc(urls[r.storage_path]||'')}"></audio>
+ <div class="earBtns lft" style="margin-top:8px"><button type="button" id="rAna">${t('openAna')}</button></div>${r.note?`<p class="acMeta">${t('myNote')}</p><p class="pre">${esc(r.note)}</p>`:''}</div>
+ <div class="ac"><h3>${t('replies')}</h3>${list.length?commentsHTML(list,rurls):`<p class="acMeta">${t('noReplies')}</p>`}</div>
+ <div class="earBtns lft"><button type="button" id="rDel" class="sm">${t('delRec')}</button></div><p class="amsg" id="aMsg"></p>`;
+ ls.set('kw-seen-'+id,new Date().toISOString());checkNew();
+ $('#rBack').onclick=()=>{A.sel=null;render()};
+ v.querySelectorAll('.ts').forEach(b=>b.onclick=()=>{const a=$('#rAud');a.currentTime=+b.dataset.t;a.play().catch(()=>{})});
+ $('#rAna').onclick=async()=>{const u=urls[r.storage_path];if(!u)return;msg(t('loading'));try{const blob=await (await fetch(u)).blob();$('#accPanel').hidden=true;await KW.loadBlob(blob,fmtD(r.created_at),'sent')}catch(e){msg(errT(e),1)}};
+ $('#rDel').onclick=async()=>{if(!confirm(t('delRecAsk')))return;$('#rDel').disabled=true;try{await wipeRecs([r])}catch(e){$('#rDel').disabled=false;return msg(t('delFail')+' ('+errT(e)+')',1)}A.sel=null;render();KW.say(t('deleted'))}}
+async function wipeRecs(recs){const chk=x=>{if(x&&x.error)throw x.error;return x};
+ for(const r of recs){const pre=`${A.user.id}/${r.id}`;const{data:fs}=chk(await A.sb.storage.from('replies').list(pre,{limit:100}));
+  if(fs&&fs.length)chk(await A.sb.storage.from('replies').remove(fs.map(f=>`${pre}/${f.name}`)));
+  chk(await A.sb.storage.from('recordings').remove([r.storage_path]));
+  const{count}=chk(await A.sb.from('recordings').delete({count:'exact'}).eq('id',r.id));if(count===0)throw new Error('not deleted')}}
+async function checkNew(){if(!A.user||A.prof?.role==='teacher')return;const{data}=await A.sb.from('comments').select('recording_id,created_at').limit(1000);if(!data)return;
+ A.newRecs=new Set(data.filter(c=>Date.parse(c.created_at)>Date.parse(ls.get('kw-seen-'+c.recording_id)||0)).map(c=>c.recording_id));
+ $('#accDot').hidden=!A.newRecs.size;if(A.newRecs.size&&!A.toldNew){A.toldNew=true;KW.say(t('newReply'))}}
+
+/* ---------- 이용권 ---------- */
+async function vCred(v){v.innerHTML=`<p class="amsg">${t('loading')}</p>`;
+ const[{data:bal},{data:st},{data:reqs}]=await Promise.all([A.sb.rpc('credit_balance'),A.sb.from('settings').select('key,value'),A.sb.from('payment_requests').select('*').eq('user_id',A.user.id).order('created_at',{ascending:false}).limit(50)]);
+ A.settings=Object.fromEntries((st||[]).map(r=>[r.key,r.value]));const p=price(),ins=String(A.settings.payment_instructions||'').trim();
+ const stp=s=>s==='confirmed'?`<span class="pill ok">${t('rqOk')}</span>`:s==='rejected'?`<span class="pill no">${t('rqNo')}</span>`:`<span class="pill">${t('rqPending')}</span>`;
+ v.innerHTML=`<div class="ac"><p class="acMeta">${t('balance')}</p><p class="big2">${t('nTimes',{n:bal??0})}</p><p class="acMeta">${t('priceInfo',{p,u:unitMin()})}</p></div>
+ <div class="ac"><h3>${t('howPay')}</h3>${ins?`<p class="pre">${esc(ins)}</p>`:`<p class="acMeta">${t('noInstr')}</p>`}</div>
+ <div class="ac"><h3>${t('paidH')}</h3><p class="acMeta">${t('paidHow')}</p><label class="fld">${t('howMany')}<select id="pN">${[1,2,3,4,5,6,8,10].map(n=>`<option value="${n}">${t('nTimesP',{n,p:(n*p).toLocaleString()})}</option>`).join('')}</select></label>
+ <div class="seg" id="pM" role="group"><button type="button" data-m="linepay" aria-pressed="true">LINE Pay</button><button type="button" data-m="bank" aria-pressed="false">${t('bank')}</button></div>
+ <label class="fld">${t('payerL')}<input type="text" id="pName" maxlength="40"></label><label class="fld">${t('memoL')}<input type="text" id="pMemo" maxlength="200" placeholder="${t('memoPh')}"></label>
+ <div class="earBtns lft"><button type="button" class="pri" id="pGo">${t('paidGo')}</button></div><p class="amsg" id="aMsg"></p></div>
+ <h3 class="h3">${t('myReqs')}</h3>${(reqs||[]).length?`<ul class="acList">${reqs.map(q=>`<li><div class="lrow"><b>${fmtD(q.created_at)}</b>${stp(q.status)}</div><div class="acMeta">${t('nTimesP',{n:q.credits,p:(+q.amount_twd).toLocaleString()})}${SEP}${q.method==='bank'?t('bank'):'LINE Pay'}${SEP}${esc(q.payer_name)}</div></li>`).join('')}</ul>`:`<p class="acMeta">${t('noReqs')}</p>`}`;
+ let method='linepay';$('#pM').onclick=e=>{const x=e.target.closest('button');if(!x)return;method=x.dataset.m;v.querySelectorAll('#pM button').forEach(y=>y.setAttribute('aria-pressed',y===x))};
+ $('#pGo').onclick=async()=>{const n=+$('#pN').value,payer=$('#pName').value.trim();if(!payer)return msg(t('needPayer'),1);$('#pGo').disabled=true;
+  const{error}=await A.sb.from('payment_requests').insert({credits:n,amount_twd:n*p,payer_name:payer,method,memo:$('#pMemo').value.trim()||null});
+  $('#pGo').disabled=false;if(error)return msg(errT(error),1);await vCred(v);msg(t('paidSent'),2)}}
+
+/* ---------- 내 정보 ---------- */
+function vMe(v){const P=A.prof;v.innerHTML=`<div class="ac"><h3>${t('meH')}</h3><p class="acMeta">${esc(A.user.email||'')}${P.guardian_consent?SEP+t('minorOk'):''}</p>
+ <label class="fld">${t('nameL')}<input type="text" id="mName" maxlength="40" value="${esc(P.name||'')}"></label><label class="fld">${t('lineL')}<input type="text" id="mLine" maxlength="40" value="${esc(P.line_id||'')}"></label>
+ <div class="earBtns lft"><button type="button" class="pri" id="mSave">${t('saveMe')}</button><button type="button" id="mOut">${t('logout')}</button></div><p class="amsg" id="aMsg"></p></div>
+ <div class="ac danger"><h3>${t('dangerH')}</h3><div class="earBtns lft"><button type="button" id="mWipe">${t('wipe')}</button><button type="button" id="mDel"${P.deletion_requested_at?' disabled':''}>${P.deletion_requested_at?t('delAccPending',{d:fmtD(P.deletion_requested_at)}):t('delAcc')}</button></div><p class="amsg" id="aMsg2"></p></div>`;
+ $('#mOut').onclick=logout;
+ $('#mSave').onclick=async()=>{const name=$('#mName').value.trim();if(!name)return msg(t('needName'),1);const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#mLine').value.trim()||null}).eq('id',A.user.id).select().single();if(error)return msg(errT(error),1);A.prof=data;msg(t('savedMe'),2)};
+ $('#mWipe').onclick=async()=>{if(!confirm(t('wipeAsk')))return;msg(t('loading'),0,'aMsg2');
+  try{const{data:recs,error:e1}=await A.sb.from('recordings').select('id,storage_path').eq('user_id',A.user.id);if(e1)throw e1;await wipeRecs(recs||[]);
+   const{error}=await A.sb.from('practice_sessions').delete().eq('user_id',A.user.id);if(error)throw error;msg(t('wiped'),2,'aMsg2')}catch(e){msg(t('delFail')+' ('+errT(e)+')',1,'aMsg2')}};
+ $('#mDel').onclick=async()=>{if(!confirm(t('delAccAsk')))return;const{data,error}=await A.sb.from('profiles').update({deletion_requested_at:new Date().toISOString()}).eq('id',A.user.id).select().single();if(error)return msg(errT(error),1,'aMsg2');A.prof=data;vMe(v);msg(t('delAccDone'),2,'aMsg2')}}
+
+/* ---------- 선생님 화면은 선생님 계정일 때만 따로 불러옴 ---------- */
+$('#tchBtn').addEventListener('click',()=>{const go=()=>window.KWT&&window.KWT.open();if(window.KWT)return go();const s=document.createElement('script');s.src=new URL(TEACHER_JS,location.href).href;s.onload=go;s.onerror=()=>KW.say(t('loadFail'),true);document.head.appendChild(s)});
+
+window.KWA={sb:()=>A.sb,user:()=>A.user,prof:()=>A.prof,t,esc,fmtD,fmtDur,errT,msg,recorder,practiceView,drawChart,signed,commentsHTML,sortCm,extOf,ctOf,cleanup:f=>A.cleanup.push(f),MAXB};
+
+/* 첫 화면: 로그인 흔적이나 로그인 링크로 돌아온 경우에만 서버 연결 */
+const H=location.hash;let had=false;try{had=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){}
+if(/error_description/.test(H)){A.flash=t('linkExpired');history.replaceState(null,'',location.pathname+location.search);openAcc()}
+else if(/access_token/.test(H)){openAcc()}
+else if(had)loadSB().catch(()=>{});
 }
 </script>
 </body>
