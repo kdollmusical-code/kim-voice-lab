@@ -50,7 +50,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
   <div class="top">
    <div class="brand"><h1>金仁馨工作坊</h1><p>오늘도 천천히, 편하게 불러 봐요</p></div>
    <p class="chip" id="chip">오늘 0분</p>
-   <div class="hb"><button type="button" id="accBtn"> <i class="dot" id="accDot" hidden></i></button><button type="button" id="tchBtn" hidden></button><button type="button" id="helpBtn">사용법</button><button type="button" id="setBtn">설정</button></div>
+   <div class="hb"><button type="button" id="ntcBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b class="cnt" id="ntcCnt" hidden></b></button><button type="button" id="accBtn"> <i class="dot" id="accDot" hidden></i></button><button type="button" id="tchBtn" hidden></button><button type="button" id="helpBtn">사용법</button><button type="button" id="setBtn">설정</button></div>
    <div class="ctl">
     <button id="micBtn" type="button">● 실시간 시작</button>
     <label class="btn" id="fileLbl">녹음 파일 분석<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac"></label>
@@ -1075,6 +1075,9 @@ window.KW={stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames
 <div class="panel sheet" id="accPanel" hidden><div class="pcard" role="dialog" aria-modal="true" aria-labelledby="accH">
  <div class="shd"><h2 id="accH"></h2><button type="button" class="pclose" id="accClose"></button></div>
  <div id="accBody"></div></div></div>
+<div class="panel sheet" id="ntcPanel" hidden><div class="pcard" role="dialog" aria-modal="true" aria-labelledby="ntcH">
+ <div class="shd"><h2 id="ntcH"></h2><button type="button" class="pclose" id="ntcClose"></button></div>
+ <div id="ntcBody"></div></div></div>
 <style id="acc-css">
 /* 계정 시트 (W3 토큰만 사용) */
 .hb .dot{width:9px;height:9px;border-radius:5px;background:var(--red);display:inline-block}
@@ -1120,6 +1123,16 @@ window.KW={stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames
 .privacy{font-size:14px;max-height:42vh;overflow:auto;background:var(--soft);border-radius:14px;padding:10px 14px;margin:0 0 12px}
 .privacy h4{margin:10px 0 2px;font-size:15px}.privacy p{margin:0 0 4px}
 .danger{border:2px solid var(--red)}
+#ntcBtn{display:inline-flex;align-items:center;gap:4px;padding:0 12px}
+#ntcBtn[hidden],.fld[hidden],.earBtns[hidden]{display:none}
+#ntcBtn svg{width:20px;height:20px;flex:none}
+#ntcBtn .cnt{min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0 5px}
+#ntcBtn .cnt[hidden]{display:none}
+.hb{flex-wrap:wrap}
+.ntc .nt{display:block;margin-top:6px;font-weight:400;overflow-wrap:anywhere}.ntc li.un .nt{font-weight:700}
+.udot{width:10px;height:10px;border-radius:5px;background:var(--acc);display:inline-block;margin-left:auto}
+.ntc .nb{margin:8px 0 4px}
+.pill.k-important{background:var(--red);color:#fff}.pill.k-practice{color:var(--teal)}
 </style>
 <script>
 {
@@ -1132,7 +1145,7 @@ window.KW={stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames
 "checkMail":"메일을 보냈어요. 메일의 로그인 링크를 누르거나, 메일에 있는 6자리 코드를 아래에 넣어 주세요. 안 보이면 스팸함도 확인해 주세요.",
 "otpCode":"메일로 받은 6자리 코드","verify":"코드로 로그인","badEmail":"이메일 주소를 확인해 주세요.","linkExpired":"로그인 링크가 만료됐거나 이미 사용됐어요. 메일을 다시 받아 주세요.",
 "consentH":"시작하기 전에 꼭 읽어 주세요",
-"privacy":"<h4>누가 모으나요</h4><p>金仁馨工作坊(보컬 코치 Kim)</p><h4>무엇을 모으나요</h4><p>이메일(로그인용), 이름, LINE ID(선택), 연습 요약 숫자(시간·음역·음정 정확도 등 — 소리는 저장하지 않아요), ‘선생님께 보내기’로 직접 올린 녹음과 메모, 이용권 입금 신청 정보(송금자 이름·금액·방법).</p><h4>왜 모으나요</h4><p>내 연습 기록 보기, 선생님의 녹음 코멘트(유료), 이용권 관리. 광고나 다른 목적에 쓰지 않고, 다른 사람이나 회사에 주지 않아요.</p><h4>누가 볼 수 있나요</h4><p>나와 金仁馨工作坊 선생님만 볼 수 있어요.</p><h4>어디에 저장되나요</h4><p>Supabase 클라우드(싱가포르 서버)에 암호화된 연결로 저장돼요.</p><h4>언제까지 보관하나요</h4><p>계정을 쓰는 동안 보관해요. ‘내 정보’에서 기록과 녹음을 언제든 직접 지울 수 있고, 계정 삭제를 요청하면 30일 안에 모두 지워요. 단, 입금 기록은 세금 신고에 필요한 기간 동안 보관해요.</p><h4>나의 권리</h4><p>대만 개인정보보호법(個人資料保護法) 제3조에 따라 열람·복사·정정·이용 중지·삭제를 요청할 수 있어요. 기록·녹음 삭제와 계정 삭제 요청은 ‘내 정보’에서 바로 할 수 있고, 그 밖의 요청은 LINE이나 Instagram 메시지로 선생님께 보내 주세요. 동의하지 않아도 발성 분석 기능은 로그인 없이 그대로 쓸 수 있어요.</p><h4>소리는 언제 올라가나요</h4><p>분석은 모두 이 기기 안에서 해요. 녹음은 내가 ‘보내기’를 누를 때만 선생님께 올라가요.</p>",
+"privacy":"<h4>누가 모으나요</h4><p>金仁馨工作坊(보컬 코치 Kim)</p><h4>무엇을 모으나요</h4><p>이메일(로그인용), 이름, LINE ID(선택), 연습 요약 숫자(시간·음역·음정 정확도 등 — 소리는 저장하지 않아요), ‘선생님께 보내기’로 직접 올린 녹음과 메모, 이용권 입금 신청 정보(송금자 이름·금액·방법), 선생님이 쓴 레슨 기록·레슨 평가 점수·레벨, 내가 남긴 레슨 메모, 선생님 공지를 읽었는지 여부.</p><h4>왜 모으나요</h4><p>내 연습 기록 보기, 선생님의 녹음 코멘트(유료), 이용권 관리, 레슨 기록·레벨 공유, 공지 전달. 광고나 다른 목적에 쓰지 않고, 다른 사람이나 회사에 주지 않아요.</p><h4>누가 볼 수 있나요</h4><p>나와 金仁馨工作坊 선생님만 볼 수 있어요.</p><h4>어디에 저장되나요</h4><p>Supabase 클라우드(싱가포르 서버)에 암호화된 연결로 저장돼요.</p><h4>언제까지 보관하나요</h4><p>계정을 쓰는 동안 보관해요. ‘내 정보’에서 기록과 녹음을 언제든 직접 지울 수 있고, 계정 삭제를 요청하면 30일 안에 모두 지워요. 단, 입금 기록은 세금 신고에 필요한 기간 동안 보관해요.</p><h4>나의 권리</h4><p>대만 개인정보보호법(個人資料保護法) 제3조에 따라 열람·복사·정정·이용 중지·삭제를 요청할 수 있어요. 기록·녹음 삭제와 계정 삭제 요청은 ‘내 정보’에서 바로 할 수 있고, 그 밖의 요청은 LINE이나 Instagram 메시지로 선생님께 보내 주세요. 동의하지 않아도 발성 분석 기능은 로그인 없이 그대로 쓸 수 있어요.</p><h4>소리는 언제 올라가나요</h4><p>분석은 모두 이 기기 안에서 해요. 녹음은 내가 ‘보내기’를 누를 때만 선생님께 올라가요.</p>",
 "nameL":"이름(선생님이 알아볼 수 있게)","lineL":"LINE ID (선택)","agree":"위 내용을 읽었고, 개인정보 수집·이용에 동의해요.","minor":"만 18세 미만이에요.","guardian":"보호자(부모님 등)가 위 내용을 읽고 동의했어요.",
 "start":"동의하고 시작하기","needAgree":"동의 항목에 체크해 주세요.","needGuard":"만 18세 미만이면 보호자 동의가 필요해요.","needName":"이름을 적어 주세요.",
 "tab_rec":"녹음·코멘트","tab_prac":"연습 기록","tab_cred":"이용권","tab_me":"내 정보",
@@ -1156,11 +1169,12 @@ window.KW={stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames
 "dangerH":"기록 지우기·계정 삭제","wipe":"내 연습 기록·녹음 모두 지우기","wipeAsk":"연습 기록과 보낸 녹음, 받은 답장을 모두 지울까요? 되돌릴 수 없어요. (입금 기록은 남아요)","wiped":"모두 지웠어요.",
 "delAcc":"계정 삭제 요청","delAccAsk":"계정 삭제를 요청할까요? 선생님이 30일 안에 계정과 모든 기록을 지워요.","delAccDone":"삭제 요청을 보냈어요. 30일 안에 처리돼요.","delAccPending":"계정 삭제 요청됨 ({d})",
 "saved":"연습 기록을 저장했어요.","autoSaved":"연습 기록을 내 계정에 저장했어요.","already":"이미 저장한 기록이에요.","newReply":"선생님 답장이 도착했어요. ‘내 계정’에서 확인해 보세요.",
-"eRate":"너무 자주 요청했어요. 1분쯤 기다렸다가 다시 해 주세요.","eCredit":"이용권이 부족해요. ‘이용권’ 탭에서 충전해 주세요.","eConsent":"개인정보 동의가 필요해요.","eNet":"인터넷 연결을 확인해 주세요.","eGoogle":"Google 로그인이 아직 준비되지 않았어요. 이메일로 로그인해 주세요.","eCode":"코드가 맞지 않거나 만료됐어요. 메일을 다시 받아 주세요.","eGen":"문제가 생겼어요. 잠시 뒤 다시 해 주세요.","sep":" · ","delFail":"지우지 못한 것이 있어요. 잠시 뒤 다시 해 주세요.","noAgree":"동의하지 않음 (계정 삭제 요청)","noAgreeAsk":"동의하지 않으면 계정 기능을 쓸 수 없어요. 계정 삭제를 요청하고 로그아웃할까요? (발성 분석은 그대로 쓸 수 있어요)"
+"eRate":"너무 자주 요청했어요. 1분쯤 기다렸다가 다시 해 주세요.","eCredit":"이용권이 부족해요. ‘이용권’ 탭에서 충전해 주세요.","eConsent":"개인정보 동의가 필요해요.","eNet":"인터넷 연결을 확인해 주세요.","eGoogle":"Google 로그인이 아직 준비되지 않았어요. 이메일로 로그인해 주세요.","eCode":"코드가 맞지 않거나 만료됐어요. 메일을 다시 받아 주세요.","eGen":"문제가 생겼어요. 잠시 뒤 다시 해 주세요.","sep":" · ","delFail":"지우지 못한 것이 있어요. 잠시 뒤 다시 해 주세요.","ntc":"선생님 공지","ntcUnread":"안 읽음 {n}개","allRead":"모두 읽음","noNtc":"아직 선생님 공지가 없어요.","k_important":"중요","k_practice":"연습","k_info":"안내","unread":"안 읽음","ntcUntil":"{d}까지 보여요","newNtc":"선생님 공지가 새로 왔어요. 위의 종 아이콘을 눌러 보세요.","noAgree":"동의하지 않음 (계정 삭제 요청)","noAgreeAsk":"동의하지 않으면 계정 기능을 쓸 수 없어요. 계정 삭제를 요청하고 로그아웃할까요? (발성 분석은 그대로 쓸 수 있어요)"
 };/*}L*/
 const SB_URL='https://ikcmituewpvtefpxkeps.supabase.co',SB_KEY='sb_publishable_1vmxW0gx-_5Yt2mLRjVD-g_2NF1rbrL';
 const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js',SB_SRI='sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ';
-const TEACHER_JS='teacher.js?v=1';
+const GOOGLE_LOGIN=false; /* Google 로그인 버튼: Google Cloud OAuth 설정 뒤 true로 (Kim 요청 2026-12-05 당분간 숨김) */
+const TEACHER_JS='teacher.js?v=2';
 const $=s=>document.querySelector(s),KW=window.KW;
 const SEP=L.sep;
 const t=(k,o)=>{let v=L[k]??k;if(o)for(const n in o)v=v.split('{'+n+'}').join(o[n]);return v};
@@ -1175,7 +1189,7 @@ const MAXB=50*1024*1024;
 
 $('#accH').textContent=t('acc');$('#accClose').textContent=t('close');
 $('#accBtn').firstChild.textContent=t('acc')+' ';$('#tchBtn').textContent=t('teacher');
-$('#saveRec').textContent=t('saveRec');$('#sendRec').textContent=t('sendRec');
+$('#saveRec').textContent=t('saveRec');$('#ntcH').textContent=t('ntc');$('#ntcClose').textContent=t('close');$('#ntcBtn').setAttribute('aria-label',t('ntc'));$('#sendRec').textContent=t('sendRec');
 
 function errT(e){const m=String(e?.message||e||'');
  if(/rate|429|seconds/i.test(m))return t('eRate');if(/insufficient credits/.test(m))return t('eCredit');if(/consent/.test(m))return t('eConsent');
@@ -1193,7 +1207,7 @@ async function onAuth(ses){const u=ses?.user||null,id=u?.id||null;if(id===A.uid)
  if(u){const{data}=await A.sb.from('profiles').select('*').eq('id',u.id).maybeSingle();A.prof=data||null;
   const{data:st}=await A.sb.from('settings').select('key,value');A.settings=Object.fromEntries((st||[]).map(r=>[r.key,r.value]));
   if(/access_token/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);checkNew()}
- $('#tchBtn').hidden=A.prof?.role!=='teacher';if(!u)$('#accDot').hidden=true;updRow();if(!$('#accPanel').hidden)render()}
+ $('#tchBtn').hidden=A.prof?.role!=='teacher';loadNotices();if(!u)$('#accDot').hidden=true;updRow();if(!$('#accPanel').hidden)render()}
 const ready=()=>!!(A.user&&A.prof&&A.prof.privacy_consent_at);
 
 /* ---------- 시트 열고 닫기 ---------- */
@@ -1211,14 +1225,14 @@ const redirect=()=>location.origin+location.pathname;
 
 function vLogin(b){b.innerHTML=`${A.flash?`<p class="amsg err">${esc(A.flash)}</p>`:''}<div class="ac"><h3>${t('loginH')}</h3><p class="acMeta">${t('loginWhy')}</p>
  <label class="fld">${t('email')}<input type="email" id="aEmail" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
- <div class="earBtns lft"><button type="button" class="pri" id="aSend">${t('sendLink')}</button><button type="button" id="aGoogle">${t('google')}</button></div>
+ <div class="earBtns lft"><button type="button" class="pri" id="aSend">${t('sendLink')}</button>${GOOGLE_LOGIN?`<button type="button" id="aGoogle">${t('google')}</button>`:''}</div>
  <div id="aOtp" hidden><label class="fld">${t('otpCode')}<input type="text" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><div class="earBtns lft"><button type="button" class="pri" id="aVerify">${t('verify')}</button></div></div>
  <p class="amsg" id="aMsg"></p></div>`;A.flash='';
  $('#aSend').onclick=async()=>{const e=$('#aEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return msg(t('badEmail'),1);msg(t('sending'));$('#aSend').disabled=true;
   const{error}=await A.sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:redirect(),shouldCreateUser:true}});$('#aSend').disabled=false;
   if(error)return msg(errT(error),1);$('#aOtp').hidden=false;msg(t('checkMail'),2)};
  $('#aVerify').onclick=async()=>{const c=$('#aCode').value.replace(/\D/g,'');if(c.length<6)return msg(t('eCode'),1);const{error}=await A.sb.auth.verifyOtp({email:$('#aEmail').value.trim(),token:c,type:'email'});if(error)msg(errT(error),1)};
- $('#aGoogle').onclick=async()=>{const{error}=await A.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect()}});if(error)msg(errT(error),1)}}
+ if(GOOGLE_LOGIN)$('#aGoogle').onclick=async()=>{const{error}=await A.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect()}});if(error)msg(errT(error),1)}}
 
 function vConsent(b){const nm=A.prof.name&&!A.prof.name.includes('@')?A.prof.name:'';
  b.innerHTML=`<div class="ac"><h3>${t('consentH')}</h3><div class="privacy">${t('privacy')}</div>
@@ -1233,7 +1247,7 @@ function vConsent(b){const nm=A.prof.name&&!A.prof.name.includes('@')?A.prof.nam
  $('#cSave').onclick=async()=>{if(!$('#cAgree').checked)return msg(t('needAgree'),1);const minor=$('#cMinor').checked;if(minor&&!$('#cGuard').checked)return msg(t('needGuard'),1);
   const name=$('#cName').value.trim();if(!name)return msg(t('needName'),1);$('#cSave').disabled=true;
   const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#cLine').value.trim()||null,guardian_consent:minor,privacy_consent_at:new Date().toISOString(),locale:LOC==='zh-TW'?'zh-TW':'ko'}).eq('id',A.user.id).select().single();
-  $('#cSave').disabled=false;if(error)return msg(errT(error),1);A.prof=data;updRow();render()}}
+  $('#cSave').disabled=false;if(error)return msg(errT(error),1);A.prof=data;updRow();render();loadNotices()}}
 async function logout(){await A.sb.auth.signOut();A.uid=undefined;onAuth(null)}
 
 function vMain(b){b.innerHTML=`<div class="seg" role="group" id="aTabs">${['rec','prac','cred','me'].map(k=>`<button type="button" data-v="${k}" aria-pressed="${A.view===k}">${t('tab_'+k)}</button>`).join('')}</div><div id="aView"></div>`;
@@ -1353,6 +1367,29 @@ async function wipeRecs(recs){const chk=x=>{if(x&&x.error)throw x.error;return x
 async function checkNew(){if(!A.user||A.prof?.role==='teacher')return;const{data}=await A.sb.from('comments').select('recording_id,created_at').limit(1000);if(!data)return;
  A.newRecs=new Set(data.filter(c=>Date.parse(c.created_at)>Date.parse(ls.get('kw-seen-'+c.recording_id)||0)).map(c=>c.recording_id));
  $('#accDot').hidden=!A.newRecs.size;if(A.newRecs.size&&!A.toldNew){A.toldNew=true;KW.say(t('newReply'))}}
+
+/* ---------- 선생님 공지 (알림함) ---------- */
+const N={list:[],reads:new Set(),open:null,told:false};
+const fmtDay=d=>new Date(d).toLocaleDateString(LOC,{month:'long',day:'numeric'});
+const ntcOn=()=>ready()&&A.prof.role!=='teacher';
+async function loadNotices(){if(!ntcOn()){N.list=[];N.reads=new Set();N.told=false;updBell();return}
+ const[{data,error},{data:rd}]=await Promise.all([A.sb.from('notices').select('id,title,body,kind,lang,visible_until,published_at').eq('status','published').order('published_at',{ascending:false}).limit(100),A.sb.from('notice_reads').select('notice_id').eq('user_id',A.user.id)]);
+ if(error)return;N.list=(data||[]).filter(n=>n.lang==='all'||(n.lang==='zh')===(LOC==='zh-TW'));N.reads=new Set((rd||[]).map(r=>r.notice_id));updBell();if(!$('#ntcPanel').hidden)vNotices()}
+function updBell(){const n=N.list.filter(x=>!N.reads.has(x.id)).length,b=$('#ntcBtn');b.hidden=!ntcOn();$('#ntcCnt').textContent=n>9?'9+':n;$('#ntcCnt').hidden=!n;
+ b.setAttribute('aria-label',t('ntc')+(n?SEP+t('ntcUnread',{n}):''));if(n&&!N.told&&ntcOn()){N.told=true;KW.say(t('newNtc'))}}
+async function markRead(ids){ids=ids.filter(id=>!N.reads.has(id));if(!ids.length)return;
+ const{error}=await A.sb.from('notice_reads').upsert(ids.map(id=>({notice_id:id,user_id:A.user.id})),{onConflict:'notice_id,user_id',ignoreDuplicates:true});
+ if(!error){ids.forEach(id=>N.reads.add(id));updBell()}}
+function vNotices(){const b=$('#ntcBody');if(!N.list.length){b.innerHTML=`<div class="ac"><p class="acMeta">${t('noNtc')}</p></div>`;return}
+ const un=N.list.some(x=>!N.reads.has(x.id));
+ b.innerHTML=`${un?`<div class="earBtns lft"><button type="button" class="sm" id="ntcAll">${t('allRead')}</button></div>`:''}<ul class="acList ntc">${N.list.map(n=>{const u=!N.reads.has(n.id),op=N.open===n.id;
+  return`<li class="go${u?' un':''}" tabindex="0" role="button" aria-expanded="${op}" data-id="${esc(n.id)}"><div class="lrow"><span class="pill k-${esc(n.kind)}">${esc(t('k_'+n.kind))}</span><span class="acMeta">${fmtDay(n.published_at)}</span>${u?`<i class="udot" title="${t('unread')}"></i>`:''}</div><span class="nt">${esc(n.title)}</span>${op?`<p class="pre nb">${esc(n.body)}</p><p class="acMeta">— 金仁馨${n.visible_until?SEP+t('ntcUntil',{d:fmtDay(n.visible_until)}):''}</p>`:''}</li>`}).join('')}</ul>`;
+ if($('#ntcAll'))$('#ntcAll').onclick=async()=>{await markRead(N.list.map(x=>x.id));vNotices()};
+ const go=async e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const id=li.dataset.id;N.open=N.open===id?null:id;vNotices();const el=$(`#ntcBody li[data-id="${CSS.escape(id)}"]`);el&&el.focus();if(N.open)await markRead([id]);if(N.open===id){vNotices();const e2=$(`#ntcBody li[data-id="${CSS.escape(id)}"]`);e2&&e2.focus()}};
+ const ul=b.querySelector('.acList');ul.onclick=go;ul.onkeydown=go}
+$('#ntcBtn').addEventListener('click',()=>{$('#ntcPanel').hidden=false;N.open=null;vNotices();$('#ntcClose').focus();loadNotices()});
+$('#ntcPanel').addEventListener('click',e=>{if(e.target===$('#ntcPanel')||e.target.closest('#ntcClose'))$('#ntcPanel').hidden=true});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&A.sb&&ntcOn())loadNotices()});
 
 /* ---------- 이용권 ---------- */
 async function vCred(v){v.innerHTML=`<p class="amsg">${t('loading')}</p>`;

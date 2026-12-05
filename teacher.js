@@ -7,7 +7,7 @@ if(window.KWT)return;
 const KW=window.KW,KA=window.KWA,sb=()=>KA.sb(),esc=KA.esc,fmtD=KA.fmtD,fmtDur=KA.fmtDur;
 const $=s=>document.querySelector(s);
 const won=n=>'NT$'+(+n||0).toLocaleString();
-const T={view:'queue',filter:'pending',sel:null,stu:null,names:{},settings:{},raf:0,stopRec:null};
+const T={ntc:null,stuList:null,view:'queue',filter:'pending',sel:null,stu:null,names:{},settings:{},raf:0,stopRec:null};
 
 const st=document.createElement('style');st.id='tch-css';st.textContent=`
 #tchPanel .seg{margin-bottom:14px}
@@ -19,28 +19,30 @@ const st=document.createElement('style');st.id='tch-css';st.textContent=`
 .tgrid span{display:block;font-size:12px;color:var(--mut)}.tgrid b{font-size:20px;white-space:nowrap}
 .ttab{width:100%;border-collapse:collapse;font-size:14px}.ttab th,.ttab td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}.ttab td.n{text-align:right;font-variant-numeric:tabular-nums}
 .amb{color:var(--amb);font-weight:700}
+.stuPick{max-height:240px;overflow:auto;background:var(--soft);border-radius:14px;padding:4px 12px;margin:-6px 0 14px}
+.nprev{border-left:4px solid var(--acc);padding:4px 0 4px 12px}
 `;document.head.appendChild(st);
 
 const P=document.createElement('div');P.className='panel sheet';P.id='tchPanel';P.hidden=true;
 P.innerHTML=`<div class="pcard" role="dialog" aria-modal="true" aria-labelledby="tchH"><div class="shd"><h2 id="tchH">선생님 대시보드</h2><button type="button" class="pclose" id="tClose">닫기</button></div>
-<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue">녹음 대기열</button><button type="button" data-v="pay">입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="money">매출·설정</button></div><div id="tView"></div></div>`;
+<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue">녹음 대기열</button><button type="button" data-v="pay">입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="ntc">공지</button><button type="button" data-v="money">매출·설정</button></div><div id="tView"></div></div>`;
 document.body.appendChild(P);
 P.addEventListener('click',e=>{if(e.target===P||e.target.closest('#tClose'))P.hidden=true});
 new MutationObserver(()=>{if(P.hidden)cleanup()}).observe(P,{attributes:true,attributeFilter:['hidden']});
 function cleanup(){if(T.burl){URL.revokeObjectURL(T.burl);T.burl=null}cancelAnimationFrame(T.raf);T.raf=0;if(T.stopRec){T.stopRec();T.stopRec=null}P.querySelectorAll('audio').forEach(a=>a.pause())}
-$('#tTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.view=b.dataset.v;T.sel=null;T.stu=null;render()};
+$('#tTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.view=b.dataset.v;T.sel=null;T.stu=null;T.ntc=null;render()};
 const msg=(x,err)=>KA.msg(x,err,'tMsg');
 const errT=KA.errT;
 const loading=v=>{v.innerHTML='<p class="amsg">불러오는 중…</p>'};
 
-async function loadNames(){const{data}=await sb().from('profiles').select('id,name,line_id,role,deletion_requested_at');T.names=Object.fromEntries((data||[]).map(p=>[p.id,p]));
+async function loadNames(){const{data}=await sb().from('profiles').select('id,name,line_id,role,locale,deletion_requested_at');T.names=Object.fromEntries((data||[]).map(p=>[p.id,p]));
  const{data:s}=await sb().from('settings').select('key,value');T.settings=Object.fromEntries((s||[]).map(r=>[r.key,r.value]))}
 const nm=id=>esc(T.names[id]?.name||'(이름 없음)');
 
 function render(){cleanup();$('#tView').onclick=null;P.querySelectorAll('#tTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.view));const v=$('#tView');
  if(KA.prof()?.role!=='teacher'){v.innerHTML='<p class="amsg err">선생님 계정으로 로그인해야 볼 수 있어요.</p>';return}
  if(T.sel)return vDetail(v,T.sel);if(T.stu)return vStudent(v,T.stu);
- ({queue:vQueue,pay:vPay,stu:vStudents,money:vMoney})[T.view](v);
+ ({queue:vQueue,pay:vPay,stu:vStudents,ntc:vNtc,money:vMoney})[T.view](v);
  const del=Object.values(T.names).filter(p=>p.deletion_requested_at);if(del.length){const b=document.createElement('p');b.className='warnT';b.textContent=`계정 삭제 요청 ${del.length}건 (${del.map(p=>p.name||'').join(', ')}) — 요청일로부터 30일 안에 처리해 주세요. ‘학생’ 탭에서 방법을 볼 수 있어요.`;v.before(b);T.banner&&T.banner.remove();T.banner=b}else if(T.banner){T.banner.remove();T.banner=null}}
 
 /* ---------- 녹음 대기열 ---------- */
@@ -156,6 +158,64 @@ async function vStudent(v,id){loading(v);
  $('#tAdjGo').onclick=async()=>{const d=Math.trunc(+$('#tAdj').value);if(!d)return msg('0이 아닌 숫자를 넣어 주세요.',1);if(!confirm(`이용권을 ${d>0?'+':''}${d}회 조정할까요?`))return;
   const{error}=await sb().from('credit_tx').insert({user_id:id,delta:d,reason:'adjust',memo:$('#tAdjMemo').value.trim()||null});if(error)return msg(errT(error),1);render()};
  const ul=$('#tRecs');if(ul){const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.sel=li.dataset.id;render()};ul.onclick=go;ul.onkeydown=go}}
+
+/* ---------- 공지 ---------- */
+const KIND={important:'중요',practice:'연습',info:'안내'};
+const tpeDate=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
+function audienceIds(n,tg){let s=(T.stuList||[]).filter(x=>x.privacy_consent_at);
+ if(n.audience==='some'){const ids=new Set(tg.filter(x=>x.notice_id===n.id).map(x=>x.user_id));s=s.filter(x=>ids.has(x.id))}
+ if(n.lang!=='all')s=s.filter(x=>(T.names[x.id]?.locale==='zh-TW')===(n.lang==='zh'));return new Set(s.map(x=>x.id))}
+function ntcState(n){if(n.status==='draft')return['임시 저장',''];if(n.visible_until&&Date.parse(n.visible_until)<Date.now())return['기간 끝남',' no'];return['게시 중',' ok']}
+async function vNtc(v){if(T.ntc)return vNtcEdit(v,T.ntc);loading(v);
+ const[{data:ns,error},{data:rd},{data:tg},{data:ov}]=await Promise.all([sb().from('notices').select('*').order('created_at',{ascending:false}).limit(200),sb().from('notice_reads').select('notice_id,user_id'),sb().from('notice_targets').select('notice_id,user_id'),sb().rpc('student_overview')]);
+ if(error){v.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}T.stuList=ov||[];
+ const pub=ns.filter(n=>n.status==='published').length;
+ v.innerHTML=`<div class="earBtns lft"><button type="button" class="pri" id="nNew">새 공지 쓰기</button></div><p class="acMeta">게시한 공지 ${pub}개 · 읽은 학생 수 / 받는 학생 수(동의를 마친 학생 기준)가 옆에 보여요.</p>
+ ${ns.length?`<ul class="acList">${ns.map(n=>{const[st,c]=ntcState(n),aud=audienceIds(n,tg||[]),r=(rd||[]).filter(x=>x.notice_id===n.id&&aud.has(x.user_id)).length;
+  return`<li class="go" tabindex="0" role="button" data-id="${esc(n.id)}"><div class="lrow"><span class="pill${n.kind==='important'?' no':n.kind==='practice'?' ok':''}">${KIND[n.kind]||n.kind}</span><b>${esc(n.title)}</b><span class="pill${c}">${st}</span></div>
+  <div class="acMeta">${n.status==='published'?`게시 ${fmtD(n.published_at)} · 읽음 ${r}/${aud.size}명`:`저장 ${fmtD(n.updated_at)}`}${n.audience==='some'?' · 고른 학생':' · 전체'}${n.lang==='zh'?' · 번체판만':n.lang==='ko'?' · 한국어판만':''}${n.visible_until?` · ${tpeDate(n.visible_until)}까지`:''}</div></li>`}).join('')}</ul>`:'<p class="acMeta">아직 공지가 없어요.</p>'}`;
+ $('#nNew').onclick=()=>{T.ntc='new';render()};
+ const ul=v.querySelector('.acList');if(ul){const go=e=>{const li=e.target.closest('li[data-id]');if(!li||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();T.ntc=li.dataset.id;render()};ul.onclick=go;ul.onkeydown=go}}
+async function vNtcEdit(v,id){loading(v);
+ let n={title:'',body:'',kind:'info',audience:'all',lang:'all',visible_until:null,status:'draft'},tg=[];
+ if(id!=='new'){const[{data,error},{data:t2}]=await Promise.all([sb().from('notices').select('*').eq('id',id).maybeSingle(),sb().from('notice_targets').select('user_id').eq('notice_id',id)]);
+  if(error||!data){v.innerHTML=`<p class="amsg err">${esc(error?errT(error):'공지를 찾지 못했어요.')}</p>`;return}n=data;tg=(t2||[]).map(x=>x.user_id)}
+ if(!T.stuList)T.stuList=(await sb().rpc('student_overview')).data||[];
+ const stus=T.stuList.filter(x=>x.privacy_consent_at||tg.includes(x.id));let K=n.kind;
+ v.innerHTML=`<div class="earBtns lft"><button type="button" id="nBack">← 공지 목록</button></div>
+ <div class="ac"><h3>${id==='new'?'새 공지 쓰기':'공지 고치기'}${id!=='new'?` <span class="pill${ntcState(n)[1]}">${ntcState(n)[0]}</span>`:''}</h3>
+ <label class="fld">제목<input type="text" id="nT" maxlength="120" value="${esc(n.title)}"></label>
+ <label class="fld">내용<textarea id="nB" rows="6" maxlength="4000">${esc(n.body)}</textarea></label>
+ <p class="acMeta">종류</p><div class="seg" role="group" id="nK" style="margin-bottom:14px">${Object.entries(KIND).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${K===k}">${l}</button>`).join('')}</div>
+ <label class="fld">받는 학생<select id="nA"><option value="all">전체 학생</option><option value="some"${n.audience==='some'?' selected':''}>학생 고르기…</option></select></label>
+ <div class="stuPick" id="nS"${n.audience==='some'?'':' hidden'}>${stus.length?stus.map(x=>`<label class="chk"><input type="checkbox" value="${esc(x.id)}"${tg.includes(x.id)?' checked':''}><span>${esc(x.name||'(이름 없음)')}</span></label>`).join(''):'<p class="acMeta">동의를 마친 학생이 아직 없어요.</p>'}</div>
+ <label class="fld">보이는 기간<select id="nP"><option value="none">지울 때까지</option><option value="7">오늘부터 7일</option><option value="date"${n.visible_until?' selected':''}>날짜 정하기…</option></select></label>
+ <label class="fld" id="nDW"${n.visible_until?'':' hidden'}>이 날까지 보여요(대만 시간)<input type="date" id="nD" value="${n.visible_until?tpeDate(n.visible_until):''}"></label>
+ <label class="fld">보이는 화면<select id="nL"><option value="all">모든 학생 (한국어판·번체판)</option><option value="zh"${n.lang==='zh'?' selected':''}>번체판 학생만</option><option value="ko"${n.lang==='ko'?' selected':''}>한국어판 학생만</option></select></label>
+ <p class="acMeta">자동 번역은 안 돼요. 번체판 학생에게 보낼 공지는 번체로 써 주세요.${n.status==='published'?' 고쳐서 다시 게시해도 이미 읽은 학생에게는 ‘안 읽음’으로 다시 뜨지 않아요. 꼭 알려야 하는 변경이면 새 공지로 올려 주세요.':''}</p>
+ <div class="earBtns lft"><button type="button" class="pri" id="nPub">${n.status==='published'?'고쳐서 게시':'게시하기'}</button><button type="button" id="nDraft">${n.status==='published'?'게시 내리고 임시 저장':'임시 저장'}</button>${id!=='new'?'<button type="button" class="sm" id="nDel">지우기</button>':''}</div><p class="amsg" id="tMsg"></p></div>
+ <div class="ac"><h3>학생 화면 미리보기</h3><div class="nprev" id="nPrev"></div><p class="acMeta">제목·내용을 바꾸면 바로 바뀌어요.</p></div>`;
+ const prev=()=>{$('#nPrev').innerHTML=`<div class="lrow"><span class="pill${K==='important'?' new':K==='practice'?' ok':''}">${KIND[K]}</span><span class="acMeta">오늘</span></div><p><b>${esc($('#nT').value||'(제목)')}</b></p><p class="pre">${esc($('#nB').value)}</p><p class="acMeta">— 金仁馨</p>`};prev();
+ $('#nT').oninput=prev;$('#nB').oninput=prev;
+ $('#nK').onclick=e=>{const b=e.target.closest('button');if(!b)return;K=b.dataset.k;$('#nK').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));prev()};
+ $('#nA').onchange=()=>{$('#nS').hidden=$('#nA').value!=='some'};
+ $('#nP').onchange=()=>{$('#nDW').hidden=$('#nP').value!=='date'};
+ $('#nBack').onclick=()=>{T.ntc=null;render()};
+ const save=async status=>{const title=$('#nT').value.trim();if(!title)return msg('제목을 써 주세요.',1);
+  const aud=$('#nA').value,ids=[...v.querySelectorAll('#nS input:checked')].map(x=>x.value);if(aud==='some'&&!ids.length)return msg('받을 학생을 한 명 이상 골라 주세요.',1);
+  let until=null;const p=$('#nP').value;if(p==='7')until=new Date(Date.now()+7*864e5).toISOString();
+  else if(p==='date'){const d=$('#nD').value;if(!d)return msg('날짜를 골라 주세요.',1);until=new Date(d+'T23:59:59+08:00').toISOString();if(Date.parse(until)<Date.now())return msg('오늘이나 그 뒤 날짜를 골라 주세요.',1)}
+  if(status==='published'&&!confirm(aud==='some'?`고른 학생 ${ids.length}명에게 게시할까요?`:'전체 학생에게 게시할까요?'))return;
+  v.querySelectorAll('button').forEach(b=>b.disabled=true);
+  const row={title,body:$('#nB').value.trim(),kind:K,audience:aud,lang:$('#nL').value,visible_until:until};
+  try{let nid=id;
+   if(id==='new'){const{data,error}=await sb().from('notices').insert({...row,status:'draft'}).select('id').single();if(error)throw error;nid=data.id;id=nid;T.ntc=nid}
+   const{error:e1}=await sb().from('notice_targets').delete().eq('notice_id',nid);if(e1)throw e1;
+   if(aud==='some'){const{error:e2}=await sb().from('notice_targets').insert(ids.map(u=>({notice_id:nid,user_id:u})));if(e2)throw e2}
+   const{error:e3}=await sb().from('notices').update({...row,status}).eq('id',nid);if(e3)throw e3;
+   T.ntc=null;render()}catch(e){v.querySelectorAll('button').forEach(b=>b.disabled=false);msg(errT(e),1)}};
+ $('#nPub').onclick=()=>save('published');$('#nDraft').onclick=()=>save('draft');
+ if($('#nDel'))$('#nDel').onclick=async()=>{if(!confirm('이 공지를 지울까요? 학생 화면에서도 사라지고 되돌릴 수 없어요.'))return;const{error}=await sb().from('notices').delete().eq('id',id);if(error)return msg(errT(error),1);T.ntc=null;render()}}
 
 /* ---------- 매출·설정 ---------- */
 async function vMoney(v){loading(v);const[{data:rev,error}]=await Promise.all([sb().rpc('monthly_revenue'),loadNames()]);
