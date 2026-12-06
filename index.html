@@ -4,10 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>金仁馨工作坊 발성 분석</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 글꼴은 화면을 막지 않게(media=print → 받은 뒤 all). 글꼴 서버가 막히거나 멈춰도 기본 글꼴로 바로 그림 (Kim iPhone 하얀 화면, 2026-12-06) -->
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- 점검 주소(2026-12-06 Kim iPhone: 개인정보 보호 탭에서만 열리고 일반 탭은 안 열림 — 원인 찾기용)
+   ?diag=1 아무것도 안 바꾸고 띠만(대조군) · ?nofont=1 글꼴 서버에 안 감 · ?nologin=1 로그인 자동 연결 안 함 · ?reset=1 연습 설정(kw-*) 지움(로그인 유지)
+   하나라도 있으면 화면 맨 위에 DIAG 띠(1초마다 상태·오류, 누르면 숨김). 띠가 안 뜨면 DOMContentLoaded 전에 멈춘 것. 학생 화면에는 영향 없음
+   글꼴은 화면을 막지 않게(media=print → 받은 뒤 all). 글꼴 서버가 막히거나 멈춰도 기본 글꼴로 바로 그림 (Kim iPhone 하얀 화면, 2026-12-06) -->
+<script>var KW_DIAG=(function(){var q=new URLSearchParams(location.search),d={diag:q.get('diag')==='1',nofont:q.get('nofont')==='1',nologin:q.get('nologin')==='1',reset:q.get('reset')==='1',err:[]};d.on=d.diag||d.nofont||d.nologin||d.reset;
+if(d.reset){try{Object.keys(localStorage).forEach(function(k){if(/^kw-/.test(k))localStorage.removeItem(k)})}catch(e){d.err.push('reset: '+e)}}
+if(d.on){var box=null,t0=Date.now(),show=function(){if(!document.body)return;if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#3d3354;color:#fff;font:12px/1.4 system-ui,sans-serif;padding:6px 10px;white-space:pre-wrap;word-break:break-all';box.onclick=function(){box.style.display='none'};document.body.appendChild(box)}
+var n=0,len=0,sb=0;try{Object.keys(localStorage).forEach(function(k){var v=localStorage.getItem(k)||'';if(/^kw-/.test(k)){n++;len+=v.length}if(/^sb-/.test(k))sb=1})}catch(e){}
+var f=document.fonts;box.textContent='DIAG OK '+['diag','nofont','nologin','reset'].filter(function(k){return d[k]}).join(' ')+' | '+Math.round((Date.now()-t0)/1000)+'s '+document.readyState+' | font '+(f?f.status+' '+f.size:'-')+' | kw '+n+'/'+len+' sb '+sb+' | cat '+(document.body.dataset.cat||'-')+' h '+document.body.scrollHeight+'\n'+navigator.userAgent+(d.err.length?'\n'+d.err.slice(-5).join('\n'):'')};
+window.addEventListener('error',function(e){var t=e.target;d.err.push(String(e.message||(t&&(t.src||t.href))||e.type)+(e.lineno?' @'+e.lineno:''));show()},true);
+window.addEventListener('unhandledrejection',function(e){d.err.push('promise: '+String(e.reason&&e.reason.message||e.reason));show()});
+document.addEventListener('DOMContentLoaded',function(){show();setInterval(show,1000)})}
+if(!d.nofont){[['preconnect','https://fonts.googleapis.com'],['preconnect','https://fonts.gstatic.com',1],['stylesheet','https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+TC:wght@500;700&display=swap']].forEach(function(a){var l=document.createElement('link');l.rel=a[0];l.href=a[1];if(a[2])l.crossOrigin='anonymous';if(a[0]==='stylesheet'){l.media='print';l.onload=function(){l.media='all'}}document.head.appendChild(l)})}
+return d})();</script>
 <style>
 /* 디자인 W3 · 말랑 파스텔 (Kim 선택, 2026-12-05) — 아래 B 기본 규칙 위에 문서 끝 <style id="skin-w3">가 덮어씀
    (이전) 디자인 B · 악보 종이
@@ -2194,9 +2204,10 @@ window.KWA={sb:()=>A.sb,user:()=>A.user,prof:()=>A.prof,t,esc,fmtD,fmtDur,errT,m
 
 /* 첫 화면: 로그인 흔적이나 로그인 링크로 돌아온 경우에만 서버 연결 */
 const H=location.hash;let had=false;try{had=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){}
-if(/error_description/.test(H)){A.flash=t('linkExpired');history.replaceState(null,'',location.pathname+location.search);openAcc()}
+if(window.KW_DIAG&&KW_DIAG.nologin){}
+else if(/error_description/.test(H)){A.flash=t('linkExpired');history.replaceState(null,'',location.pathname+location.search);openAcc()}
 else if(/access_token/.test(H)){openAcc()}
-else if(had)loadSB().catch(()=>{});
+else if(had&&!(window.KW_DIAG&&KW_DIAG.nologin))loadSB().catch(()=>{});
 }
 </script>
 </body>
