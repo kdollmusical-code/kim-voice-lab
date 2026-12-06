@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>金仁馨工作坊 發聲分析</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 
 :root{color-scheme:light dark;--bg:light-dark(#f1ece3,#1e1a28);--paper:light-dark(#ffffff,#2a2438);--ink:light-dark(#3d3354,#f1ecfa);--mut:light-dark(#6f6488,#b3a9c9);--line:light-dark(#efdfd6,#3d3550);--grid:light-dark(#f6ece6,#332c44);--card:light-dark(#ffffff,#2a2438);--soft:light-dark(#efe9ff,#352d4a);--acc:light-dark(#7c63d4,#b3a2f0);--red:light-dark(#b8432c,#f29a87);--teal:light-dark(#1b7459,#5fd1b0);--amb:light-dark(#b97a12,#f0b44c);--onc:light-dark(#fff,#1e1a28);--shadow:0 6px 20px light-dark(rgba(70,60,45,.10),rgba(0,0,0,.35))}
@@ -1187,9 +1189,10 @@ async function loadBlob(file,label,kind){if(mode==='live')stopLive();label=label
 $('#file').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(file)loadBlob(file)});
 
 const reTheme=()=>{theme();if(mode!=='live')renderTab()};try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTheme)}catch(e){}
+try{document.fonts.ready.then(reTheme);document.fonts.addEventListener('loadingdone',reTheme)}catch(e){}
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
 let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(mode!=='live')renderTab()},120)}).observe(document.body);
-let saved='pitch';try{saved=localStorage.getItem('kw-tab-zh')||'pitch'}catch(e){}
+let saved='pitch';try{saved=localStorage.getItem('kw-tab-zh')||'pitch'}catch(e){}if(!/^[a-z]+$/.test(saved))saved='pitch';
 anaTab=document.querySelector(`#tabs [data-t="${saved}"]`)?saved:'pitch';
 
 
