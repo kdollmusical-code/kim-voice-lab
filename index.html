@@ -33,6 +33,7 @@ body[data-cat=ear] #fileLbl,body[data-cat=ear] #resetBtn,body[data-cat=ear] #sum
 body[data-cat=read] .ctl,body[data-cat=read] #status,body[data-cat=read] #sumBar,body[data-cat=read] #accRow,body[data-cat=read] nav,body[data-cat=read] #quote,body[data-cat=read] #player,
 body[data-cat=rhy] .ctl,body[data-cat=rhy] #status,body[data-cat=rhy] #sumBar,body[data-cat=rhy] #accRow,body[data-cat=rhy] nav,body[data-cat=rhy] #quote,body[data-cat=rhy] #player,
 body[data-cat=sty] .ctl,body[data-cat=sty] #status,body[data-cat=sty] #sumBar,body[data-cat=sty] #accRow,body[data-cat=sty] nav,body[data-cat=sty] #quote,body[data-cat=sty] #player,
+body[data-cat=scat] .ctl,body[data-cat=scat] #status,body[data-cat=scat] #sumBar,body[data-cat=scat] #accRow,body[data-cat=scat] nav,body[data-cat=scat] #quote,body[data-cat=scat] #player,
 body[data-cat=ana] #quote,body[data-cat=home] #status.def{display:none!important}
 .crumb{display:flex;align-items:center;gap:12px;margin:12px 0 2px}.crumb[hidden]{display:none}
 .crumb b{font:700 22px/1.2 'LXGW WenKai TC','Noto Sans TC',serif}
@@ -114,6 +115,21 @@ body[data-cat=ana] #quote,body[data-cat=home] #status.def{display:none!important
 .stVol{display:flex;align-items:center;gap:8px;min-height:44px}.stVol input{min-height:44px}.stVol input{width:120px;accent-color:var(--acc)}
 .stNote{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:10px 0 4px}.stNote b{font-size:clamp(48px,14vw,76px);line-height:1;color:var(--acc);font-variant-numeric:tabular-nums}.stNote span{font-size:16px;color:var(--mut);font-variant-numeric:tabular-nums}
 .stCr{font-size:12px!important;opacity:.85}
+/* v1.6 스캣·블루스 훈련 */
+.rhSvg .syl{fill:var(--ink);font-size:14px;font-weight:700;text-anchor:middle}.rhSvg .syl.now{fill:var(--acc)}
+.scSyl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:0 0 12px;padding:0;list-style:none;text-align:left}
+.scSyl li{background:var(--soft);border-radius:14px;padding:8px 10px;font-size:14px;line-height:1.5}.scSyl b{display:block;color:var(--acc)}
+.acSvg .ac{fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.acSvg .tri{fill:var(--mut);font-size:12px;font-style:italic;text-anchor:middle}
+.rdCard .scDeg{text-align:center!important;color:var(--mut);font-size:14px;letter-spacing:.02em;margin-top:-4px!important}
+.rdStaff .nt.dn .hd{fill:var(--teal);stroke:var(--teal)}.rdStaff .nt.dn .nlab,.rdStaff .nt.dn .acc{fill:var(--teal);font-weight:700}
+#scBody button[hidden]{display:none!important}#scBody .earHide{justify-content:center}#scBody .mlab[hidden]{display:none}#scBody .meter{max-width:340px;margin:14px auto 0}#scBody .mlab{max-width:340px;margin:4px auto 0}
+.scForm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 4px}
+.scForm div{background:var(--soft);border-radius:14px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--ink);line-height:1.2}
+.scForm small{font-size:11px;color:var(--mut);font-weight:400}
+.scForm .call{box-shadow:inset 0 0 0 2px var(--acc)}
+.scForm .now{background:var(--acc);color:var(--onc)}.scForm .now small{color:var(--onc)}
+.scLick{max-width:560px;margin:0 auto}.scLick .rhSvg{margin:2px 0}
+#scNote.in,.scIn.in{color:var(--teal)}#scNote.out,.scIn.out{color:var(--red)}.scIn{font-weight:700}
 </style>
 <script>/* 간단 버전(Kim 요청 2026-12-05): 포먼트·스펙트로그램·성역·목조임·심층 분석 탭과 소리 실험실 숨김.
    주소 끝 ?simple=1 이면 간단 버전, ?simple=0 이면 전체. 기본을 간단 버전으로 하려면 SIMPLE_DEFAULT를 true로 */
@@ -192,6 +208,7 @@ main section[hidden]{display:none}
 <section id="s-read" hidden><div id="rdWrap"></div></section>
 <section id="s-rhy" hidden><div id="rhWrap"></div></section>
 <section id="s-sty" hidden><div id="stWrap"></div></section>
+<section id="s-scat" hidden><div id="scWrap"></div></section>
 <section id="s-pitch">
  <div class="read">
   <div><div class="lbl">음높이</div><div class="big" id="noteBig">–</div></div>
@@ -1135,7 +1152,7 @@ labApply();
 /* ---------- tabs ---------- */
 let tab='pitch',anaTab='pitch';
 const SIMPLE=document.documentElement.classList.contains('simple');if(SIMPLE)document.querySelectorAll('#tabs [data-t=form],#tabs [data-t=spec],#tabs [data-t=range],#tabs [data-t=press],#tabs [data-t=report]').forEach(b=>b.remove());
-function show(t){const cat=/^(home|ear|read|rhy|sty)$/.test(t);let keep=cat;if(!cat&&SIMPLE&&!document.querySelector(`#tabs [data-t="${t}"]`)){t='pitch';keep=1}if(!keep)anaTab=t;if(t!=='organ'&&typeof labStop==='function'&&LAB.on)labStop();tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='s-'+t);if(!keep)try{localStorage.setItem('kw-tab',t)}catch(e){}renderTab()}
+function show(t){const cat=/^(home|ear|read|rhy|sty|scat)$/.test(t);let keep=cat;if(!cat&&SIMPLE&&!document.querySelector(`#tabs [data-t="${t}"]`)){t='pitch';keep=1}if(!keep)anaTab=t;if(t!=='organ'&&typeof labStop==='function'&&LAB.on)labStop();tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='s-'+t);if(!keep)try{localStorage.setItem('kw-tab',t)}catch(e){}renderTab()}
 function renderTab(){if(tab==='pitch'&&mode!=='live'&&frames.length)drawTrace($('#cvPitch'),frames,frames[0].t,frames[frames.length-1].t,{cursor});
  if(tab==='pitch'&&!frames.length)drawTrace($('#cvPitch'),[],0,8);
  if(tab==='reg')renderReg();if(tab==='range')renderRange();if(tab==='press')renderPress();if(tab==='form')renderForm();
@@ -1157,7 +1174,7 @@ function loop(){if(mode!=='live')return;an.getFloatTimeDomainData(tbuf);const t=
  if(tab==='pitch')drawTrace($('#cvPitch'),frames.slice(-600),t-8,t);
  if(tab==='spec')liveSpec(f.f,ctx.sampleRate);
  if(tab==='organ')updLive(f);
- earLive(f);
+ earLive(f);scLive(f);
  if(performance.now()-lastSlow>500){lastSlow=performance.now();renderSum();if(tab==='reg'||tab==='range'||tab==='press'||tab==='form')renderTab()}
  raf=requestAnimationFrame(loop)}
 async function startLive(){specTop=-200;specFixed=false;specT=0;try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
@@ -1186,7 +1203,7 @@ let saved='pitch';try{saved=localStorage.getItem('kw-tab')||'pitch'}catch(e){}
 anaTab=document.querySelector(`#tabs [data-t="${saved}"]`)?saved:'pitch';
 
 /* ---------- 악보 보는 법 · 리듬 훈련 (v1.4, Kim 요청 2026-12-05: 말보다 그림과 듣기로) ---------- */
-/*LR{*/const LR={"homeHi": "오늘 무엇을 연습할까요?", "homeBack": "← 처음으로", "cat_ana": "내 목소리 분석", "cat_ana_d": "음높이 · 성구전환 · 발성기관", "cat_ear": "음정 연습", "cat_ear_d": "따라 부르기 · 음정 · 선율 · 듣고 맞히기", "cat_read": "악보 보는 법", "cat_read_d": "오선 · 음자리표 · 음 이름 · 음표 길이", "cat_rhy": "리듬 훈련", "cat_rhy_d": "박 느끼기 · 보고 듣기 · 따라 치기", "prev": "이전", "next": "다음 단원", "listen": "▶ 들어 보기", "stop": "■ 멈추기", "again": "다시", "nextQ": "다음 문제", "right": "맞아요!", "wrongIs": "아쉬워요. 정답은 {a}", "score": "맞힌 문제 {r} / {n}", "tapNote": "음표를 눌러 소리를 들어 보세요", "showNames": "음 이름 보기", "r1t": "오선", "r1a": "악보는 다섯 줄 위에 적어요. 이 다섯 줄을 오선이라고 해요.", "r1b": "줄은 아래에서부터 첫째 줄 ~ 다섯째 줄, 줄 사이 공간은 칸(첫째 칸 ~ 넷째 칸)이에요. 위에 있을수록 높은 소리예요.", "r1up": "▶ 아래에서 위로 들어 보기", "r1q": "‘{p}’을 눌러 보세요", "line1": "첫째 줄", "line2": "둘째 줄", "line3": "셋째 줄", "line4": "넷째 줄", "line5": "다섯째 줄", "space1": "첫째 칸", "space2": "둘째 칸", "space3": "셋째 칸", "space4": "넷째 칸", "r2t": "높은음자리표", "r2a": "높은음자리표는 둘째 줄을 감으며 그려요. 그래서 둘째 줄이 G4예요.", "r2b": "줄에 있는 음은 아래부터 E · G · B · D · F, 칸에 있는 음은 F · A · C · E예요. 여성·아이 목소리, 피아노 오른손 음을 적어요.", "r3t": "덧줄과 가운데 C", "r3a": "오선보다 높거나 낮은 음은 짧은 덧줄을 더 그려서 적어요.", "r3b": "높은음자리표 아래 첫 덧줄에 있는 음이 가운데 C(C4)예요. 피아노 한가운데 있는 C예요.", "midC": "가운데 C", "r4t": "낮은음자리표", "r4a": "낮은음자리표는 넷째 줄에서 시작하고, 두 점이 넷째 줄을 사이에 둬요. 그래서 넷째 줄이 F3이에요.", "r4b": "줄에 있는 음은 아래부터 G · B · D · F · A, 칸에 있는 음은 A · C · E · G예요. 남성 목소리, 피아노 왼손 음을 적어요.", "r5t": "올림표 · 내림표 · 제자리표", "r5a": "♯(올림표)는 반음 올리고, ♭(내림표)는 반음 내려요. ♮(제자리표)는 원래 음으로 돌려요.", "r5b": "음표를 눌러 들어 보고, 아래 건반에서 어느 건반인지 확인해 보세요.", "r6t": "음표의 길이", "r6a": "음표 모양으로 소리를 얼마나 길게 낼지 알려 줘요. 4분음표 하나가 1박이에요.", "r6b": "아래 막대 길이가 소리 길이예요. ▶를 눌러 박 소리와 함께 들어 보세요.", "nw": "온음표 · 4박", "nh": "2분음표 · 2박", "nq": "4분음표 · 1박", "ne": "8분음표 · ½박", "r7t": "쉼표", "r7a": "쉼표는 소리를 내지 않고 쉬는 길이예요. 음표처럼 길이마다 모양이 달라요.", "r7b": "점선 상자가 쉬는 곳이에요. 들어 보면 그 자리에서 소리가 멈춰요.", "sw": "온쉼표 · 4박", "sh": "2분쉼표 · 2박", "sq": "4분쉼표 · 1박", "se": "8분쉼표 · ½박", "r8t": "박자표와 마디", "r8a": "세로줄(마디줄)로 나눈 한 구간을 마디라고 해요. 박자표의 위 숫자는 한 마디의 박 수, 아래 숫자 4는 4분음표가 1박이라는 뜻이에요.", "r8b": "박자를 바꿔 들어 보세요. 마디의 첫 박이 조금 더 세게 들려요.", "r9t": "음 이름 맞히기", "r9a": "악보의 음 이름을 골라 보세요. 답하면 소리가 나요.", "clefG": "높은음자리표", "clefF": "낮은음자리표", "clefB": "섞어서", "rhyHow": "리듬은 말보다 그림과 소리로 익혀요. 막대 길이가 소리 길이, 점선 상자는 쉬는 곳이에요.", "rm_beat": "박 느끼기", "rm_see": "보고 듣기", "rm_tap": "따라 치기", "rm_pick": "듣고 고르기", "tempo": "빠르기", "level": "단계", "lv1": "쉬움", "lv2": "보통", "lv3": "어려움", "metro": "박 소리", "newRhy": "다른 리듬", "beatHow": "박 소리에 맞춰 아래 큰 버튼(또는 스페이스 키)을 두드려 보세요.", "beatStart": "▶ 박 시작", "beatStop": "■ 멈추기", "pad": "여기를 두드려요", "early": "빨라요", "late": "늦어요", "ok": "딱 맞아요", "beatRes": "최근 {n}번 평균 {ms}ms · {w}", "tapHow": "▶를 누르면 박 소리로 한 마디를 센 뒤 리듬이 시작돼요. 리듬에 맞춰 두드리세요.", "tapGo": "▶ 듣고 따라 치기", "tapOnly": "▶ 소리 없이 치기", "tapRes": "{n}개 중 {k}개 딱 맞았어요", "tapMiss": "놓친 음 {n}개", "tapExtra": "쉬는 곳에서 친 것 {n}번", "tapAvg": "평균 {ms}ms {w}", "tapAll": "완벽해요! 다음 리듬도 해 볼까요?", "countIn": "한 마디 세고 시작", "pickHow": "리듬을 듣고, 들은 리듬을 골라 보세요.", "pickQ": "▶ 리듬 듣기", "seeHow": "▶를 눌러 막대를 따라가며 들어 보세요. 박 소리를 끄면 리듬만 들려요.", "latNote": "블루투스 이어폰은 소리가 늦게 들려 결과가 ‘늦어요’로 나올 수 있어요. 폰 스피커로 해 보세요.", "cat_sty": "스타일 훈련", "cat_sty_d": "스윙 · 보사노바 · 록 · 장르별 그루브", "meter": "박자", "mt24": "2/4는 한 마디에 2박, 행진곡처럼 ‘하나-둘’로 세요.", "mt34": "3/4는 한 마디에 3박, 왈츠처럼 ‘쿵-짝-짝’으로 세요.", "mt54": "5/4는 한 마디에 4분음표 5개예요. 3+2나 2+3으로 묶어 느껴 보세요.", "mt68": "6/8은 8분음표 셋을 한 묶음(♩.)으로 세요. 한 마디에 큰 박이 2개예요. 빠르기도 ♩. 기준이에요.", "mt78": "7/8은 8분음표 7개를 2+2+3으로 묶어 세요. 마지막 묶음이 조금 길어요.", "mt128": "12/8은 8분음표 셋씩 네 묶음이에요(♩. 4개). 느린 발라드·블루스에 많아요.", "styHow": "장르마다 드럼이 박을 나누는 방법이 달라요. 스타일을 고르고 들어 보세요.", "sm_feel": "그루브 느끼기", "sm_tap": "핵심 리듬 치기", "sm_sing": "노래 반주", "sub2": "8분음표", "sub3": "셋잇단 느낌", "sub4": "16분음표", "feelHow": "아래 단추로 악기를 하나씩 끄고 켤 수 있어요. 라벤더 줄이 이 스타일의 핵심 리듬이에요.", "tapHowS": "{k}. 한 마디 세고 시작해요. 큰 버튼(또는 스페이스)을 두드리세요.", "singHow": "반주를 틀어 놓고 노래해 보세요. ‘내 음정 보기’를 켜면 지금 내는 음이 보여요.", "singNote": "이어폰을 끼면 드럼 소리가 마이크에 덜 들어가 음정이 더 정확해요.", "guide": "핵심 리듬 소리 듣기", "metroS": "박 소리 함께", "stCount": "시작 전 한 마디 세기", "vol": "반주 크기", "muteL": "악기 끄고 켜기", "play": "▶ 시작", "stopS": "■ 멈추기", "micOn": "🎤 내 음정 보기", "micOff": "🎤 음정 보기 끄기", "cent": "센트", "micFail": "마이크를 켜지 못했어요. 브라우저 마이크 권한을 확인해 주세요.", "styLoad": "■ 드럼 소리 불러오는 중…", "styFail": "드럼 소리를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.", "tapStat": "최근 {n}번 중 맞음 {k}", "tapEarly": "빠름 {n}", "tapLate": "늦음 {n}", "tapMissS": "놓침 {n}", "tapGood": "잘 맞아요! 핵심 리듬을 혼자서도 정확히 쳤어요.", "tapGoodG": "잘 맞아요! 이제 ‘핵심 리듬 소리 듣기’를 끄고 혼자 쳐 보세요.", "credit": "드럼 소리: Virtuosity Drums (Versilian Studios · Karoryfer Samples, CC0)", "i_kick": "킥", "i_snare": "스네어", "i_xstick": "림 클릭", "i_hhc": "하이햇", "i_hho": "햇 열림", "i_hhp": "햇 페달", "i_ride": "라이드", "i_shaker": "셰이커", "i_clave": "클라베", "i_cowbell": "카우벨", "i_conga": "콩가", "i_congam": "콩가 슬랩", "i_cabasa": "카바사", "st_swing": "스윙", "st_bossa": "보사노바", "st_samba": "삼바", "st_ballad": "발라드", "st_pop": "팝", "st_rock": "록", "st_shuffle": "셔플", "st_funk": "펑크", "st_rnb": "R&B", "st_hiphop": "힙합", "st_waltz": "왈츠", "st_jazzwaltz": "재즈 왈츠", "st_reggae": "레게", "st_salsa": "살사", "sd_swing": "8분음표를 셋잇단으로 길게-짧게 치고, 하이햇 페달이 2·4박에 들어가요. 재즈 스탠더드·뮤지컬 넘버에 많아요. 2·4박에 손가락을 튕기며 불러 보세요.", "sd_bossa": "브라질에서 나온 부드러운 리듬이에요. 림 클릭이 두 마디에 걸쳐 엇갈려 들어가요. 힘을 빼고 말하듯 부르는 곡이 많아요.", "sd_samba": "브라질 카니발 리듬이에요. 둘째 박에 무게가 실리고 셰이커의 16분음표가 쉬지 않고 흘러요.", "sd_ballad": "느린 4/4박자예요. 2·4박의 림 클릭에 맞춰 숨을 길게 쓰는 연습에 좋아요.", "sd_pop": "대중가요에서 가장 흔한 리듬이에요. 2·4박 스네어(백비트) 위에 킥이 1박, 2박 반, 3박에 들어가요.", "sd_rock": "8분음표 하이햇과 강한 2·4박 스네어가 특징이에요. 박을 앞으로 밀지 말고 꽉 차게 느껴 보세요.", "sd_shuffle": "8분음표를 셋잇단으로 길게-짧게(따-다 따-다) 쳐요. 블루스·로큰롤에 많아요.", "sd_funk": "16분음표가 촘촘한 리듬이에요. 킥이 엇박에 들어가 몸이 들썩이는 느낌을 만들어요.", "sd_rnb": "느린 16분 그루브예요. 16분음표를 살짝 끌어서(스윙) 여유 있게 들려요.", "sd_hiphop": "묵직한 킥과 2·4박 스네어, 16분음표를 더 끄는 스윙이 특징이에요. 박에 살짝 기대듯 느껴 보세요.", "sd_waltz": "3/4박자, ‘쿵-짝-짝’이에요. 첫 박에 무게를 두고 2·3박은 가볍게.", "sd_jazzwaltz": "3/4박자에 스윙을 얹은 재즈 왈츠예요. 라이드 심벌이 1박, 2박, 2박 끝(셋잇단 셋째), 3박에 들어가요.", "sd_reggae": "자메이카 리듬이에요. 킥과 림이 3박에만 들어가는 ‘원 드롭’이고, 기타가 2·4박을 짧게 끊어 쳐요(여기서는 카바사 소리).", "sd_salsa": "쿠바 음악에 뿌리를 둔 라틴 리듬이에요. 두 마디짜리 클라베(3-2)가 중심이고 모든 악기가 클라베에 맞춰요.", "sk_swing": "2·4박(하이햇 페달 자리)을 쳐요", "sk_bossa": "림 클릭 리듬(두 마디에 5번)을 쳐요", "sk_samba": "림 클릭 리듬(두 마디에 5번)을 쳐요", "sk_ballad": "2·4박 림 클릭을 쳐요", "sk_pop": "킥 리듬(1박 · 2박 반 · 3박)을 쳐요", "sk_rock": "2·4박 스네어(백비트)를 쳐요", "sk_shuffle": "셔플 8분음표(길게-짧게)를 쳐요", "sk_funk": "엇박이 섞인 킥 리듬을 쳐요", "sk_rnb": "킥 리듬을 쳐요", "sk_hiphop": "2·4박 스네어를 쳐요", "sk_waltz": "2·3박(짝-짝)을 쳐요", "sk_jazzwaltz": "라이드 리듬(1 · 2 · 2박 끝 · 3)을 쳐요", "sk_reggae": "2·4박 끊어 치기를 쳐요", "sk_salsa": "3-2 클라베를 쳐요", "tapExtraS": "리듬에 없는 곳에서 {n}번"};/*}LR*/
+/*LR{*/const LR={"homeHi": "오늘 무엇을 연습할까요?", "homeBack": "← 처음으로", "cat_ana": "내 목소리 분석", "cat_ana_d": "음높이 · 성구전환 · 발성기관", "cat_ear": "음정 연습", "cat_ear_d": "따라 부르기 · 음정 · 선율 · 듣고 맞히기", "cat_read": "악보 보는 법", "cat_read_d": "오선 · 음자리표 · 음 이름 · 음표 길이", "cat_rhy": "리듬 훈련", "cat_rhy_d": "박 느끼기 · 보고 듣기 · 따라 치기", "prev": "이전", "next": "다음 단원", "listen": "▶ 들어 보기", "stop": "■ 멈추기", "again": "다시", "nextQ": "다음 문제", "right": "맞아요!", "wrongIs": "아쉬워요. 정답은 {a}", "score": "맞힌 문제 {r} / {n}", "tapNote": "음표를 눌러 소리를 들어 보세요", "showNames": "음 이름 보기", "r1t": "오선", "r1a": "악보는 다섯 줄 위에 적어요. 이 다섯 줄을 오선이라고 해요.", "r1b": "줄은 아래에서부터 첫째 줄 ~ 다섯째 줄, 줄 사이 공간은 칸(첫째 칸 ~ 넷째 칸)이에요. 위에 있을수록 높은 소리예요.", "r1up": "▶ 아래에서 위로 들어 보기", "r1q": "‘{p}’을 눌러 보세요", "line1": "첫째 줄", "line2": "둘째 줄", "line3": "셋째 줄", "line4": "넷째 줄", "line5": "다섯째 줄", "space1": "첫째 칸", "space2": "둘째 칸", "space3": "셋째 칸", "space4": "넷째 칸", "r2t": "높은음자리표", "r2a": "높은음자리표는 둘째 줄을 감으며 그려요. 그래서 둘째 줄이 G4예요.", "r2b": "줄에 있는 음은 아래부터 E · G · B · D · F, 칸에 있는 음은 F · A · C · E예요. 여성·아이 목소리, 피아노 오른손 음을 적어요.", "r3t": "덧줄과 가운데 C", "r3a": "오선보다 높거나 낮은 음은 짧은 덧줄을 더 그려서 적어요.", "r3b": "높은음자리표 아래 첫 덧줄에 있는 음이 가운데 C(C4)예요. 피아노 한가운데 있는 C예요.", "midC": "가운데 C", "r4t": "낮은음자리표", "r4a": "낮은음자리표는 넷째 줄에서 시작하고, 두 점이 넷째 줄을 사이에 둬요. 그래서 넷째 줄이 F3이에요.", "r4b": "줄에 있는 음은 아래부터 G · B · D · F · A, 칸에 있는 음은 A · C · E · G예요. 남성 목소리, 피아노 왼손 음을 적어요.", "r5t": "올림표 · 내림표 · 제자리표", "r5a": "♯(올림표)는 반음 올리고, ♭(내림표)는 반음 내려요. ♮(제자리표)는 원래 음으로 돌려요.", "r5b": "음표를 눌러 들어 보고, 아래 건반에서 어느 건반인지 확인해 보세요.", "r6t": "음표의 길이", "r6a": "음표 모양으로 소리를 얼마나 길게 낼지 알려 줘요. 4분음표 하나가 1박이에요.", "r6b": "아래 막대 길이가 소리 길이예요. ▶를 눌러 박 소리와 함께 들어 보세요.", "nw": "온음표 · 4박", "nh": "2분음표 · 2박", "nq": "4분음표 · 1박", "ne": "8분음표 · ½박", "r7t": "쉼표", "r7a": "쉼표는 소리를 내지 않고 쉬는 길이예요. 음표처럼 길이마다 모양이 달라요.", "r7b": "점선 상자가 쉬는 곳이에요. 들어 보면 그 자리에서 소리가 멈춰요.", "sw": "온쉼표 · 4박", "sh": "2분쉼표 · 2박", "sq": "4분쉼표 · 1박", "se": "8분쉼표 · ½박", "r8t": "박자표와 마디", "r8a": "세로줄(마디줄)로 나눈 한 구간을 마디라고 해요. 박자표의 위 숫자는 한 마디의 박 수, 아래 숫자 4는 4분음표가 1박이라는 뜻이에요.", "r8b": "박자를 바꿔 들어 보세요. 마디의 첫 박이 조금 더 세게 들려요.", "r9t": "음 이름 맞히기", "r9a": "악보의 음 이름을 골라 보세요. 답하면 소리가 나요.", "clefG": "높은음자리표", "clefF": "낮은음자리표", "clefB": "섞어서", "rhyHow": "리듬은 말보다 그림과 소리로 익혀요. 막대 길이가 소리 길이, 점선 상자는 쉬는 곳이에요.", "rm_beat": "박 느끼기", "rm_see": "보고 듣기", "rm_tap": "따라 치기", "rm_pick": "듣고 고르기", "tempo": "빠르기", "level": "단계", "lv1": "쉬움", "lv2": "보통", "lv3": "어려움", "metro": "박 소리", "newRhy": "다른 리듬", "beatHow": "박 소리에 맞춰 아래 큰 버튼(또는 스페이스 키)을 두드려 보세요.", "beatStart": "▶ 박 시작", "beatStop": "■ 멈추기", "pad": "여기를 두드려요", "early": "빨라요", "late": "늦어요", "ok": "딱 맞아요", "beatRes": "최근 {n}번 평균 {ms}ms · {w}", "tapHow": "▶를 누르면 박 소리로 한 마디를 센 뒤 리듬이 시작돼요. 리듬에 맞춰 두드리세요.", "tapGo": "▶ 듣고 따라 치기", "tapOnly": "▶ 소리 없이 치기", "tapRes": "{n}개 중 {k}개 딱 맞았어요", "tapMiss": "놓친 음 {n}개", "tapExtra": "쉬는 곳에서 친 것 {n}번", "tapAvg": "평균 {ms}ms {w}", "tapAll": "완벽해요! 다음 리듬도 해 볼까요?", "countIn": "한 마디 세고 시작", "pickHow": "리듬을 듣고, 들은 리듬을 골라 보세요.", "pickQ": "▶ 리듬 듣기", "seeHow": "▶를 눌러 막대를 따라가며 들어 보세요. 박 소리를 끄면 리듬만 들려요.", "latNote": "블루투스 이어폰은 소리가 늦게 들려 결과가 ‘늦어요’로 나올 수 있어요. 폰 스피커로 해 보세요.", "cat_sty": "스타일 훈련", "cat_sty_d": "스윙 · 보사노바 · 록 · 장르별 그루브", "meter": "박자", "mt24": "2/4는 한 마디에 2박, 행진곡처럼 ‘하나-둘’로 세요.", "mt34": "3/4는 한 마디에 3박, 왈츠처럼 ‘쿵-짝-짝’으로 세요.", "mt54": "5/4는 한 마디에 4분음표 5개예요. 3+2나 2+3으로 묶어 느껴 보세요.", "mt68": "6/8은 8분음표 셋을 한 묶음(♩.)으로 세요. 한 마디에 큰 박이 2개예요. 빠르기도 ♩. 기준이에요.", "mt78": "7/8은 8분음표 7개를 2+2+3으로 묶어 세요. 마지막 묶음이 조금 길어요.", "mt128": "12/8은 8분음표 셋씩 네 묶음이에요(♩. 4개). 느린 발라드·블루스에 많아요.", "styHow": "장르마다 드럼이 박을 나누는 방법이 달라요. 스타일을 고르고 들어 보세요.", "sm_feel": "그루브 느끼기", "sm_tap": "핵심 리듬 치기", "sm_sing": "노래 반주", "sub2": "8분음표", "sub3": "셋잇단 느낌", "sub4": "16분음표", "feelHow": "아래 단추로 악기를 하나씩 끄고 켤 수 있어요. 라벤더 줄이 이 스타일의 핵심 리듬이에요.", "tapHowS": "{k}. 한 마디 세고 시작해요. 큰 버튼(또는 스페이스)을 두드리세요.", "singHow": "반주를 틀어 놓고 노래해 보세요. ‘내 음정 보기’를 켜면 지금 내는 음이 보여요.", "singNote": "이어폰을 끼면 드럼 소리가 마이크에 덜 들어가 음정이 더 정확해요.", "guide": "핵심 리듬 소리 듣기", "metroS": "박 소리 함께", "stCount": "시작 전 한 마디 세기", "vol": "반주 크기", "muteL": "악기 끄고 켜기", "play": "▶ 시작", "stopS": "■ 멈추기", "micOn": "🎤 내 음정 보기", "micOff": "🎤 음정 보기 끄기", "cent": "센트", "micFail": "마이크를 켜지 못했어요. 브라우저 마이크 권한을 확인해 주세요.", "styLoad": "■ 드럼 소리 불러오는 중…", "styFail": "드럼 소리를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.", "tapStat": "최근 {n}번 중 맞음 {k}", "tapEarly": "빠름 {n}", "tapLate": "늦음 {n}", "tapMissS": "놓침 {n}", "tapGood": "잘 맞아요! 핵심 리듬을 혼자서도 정확히 쳤어요.", "tapGoodG": "잘 맞아요! 이제 ‘핵심 리듬 소리 듣기’를 끄고 혼자 쳐 보세요.", "credit": "드럼 소리: Virtuosity Drums (Versilian Studios · Karoryfer Samples, CC0)", "i_kick": "킥", "i_snare": "스네어", "i_xstick": "림 클릭", "i_hhc": "하이햇", "i_hho": "햇 열림", "i_hhp": "햇 페달", "i_ride": "라이드", "i_shaker": "셰이커", "i_clave": "클라베", "i_cowbell": "카우벨", "i_conga": "콩가", "i_congam": "콩가 슬랩", "i_cabasa": "카바사", "st_swing": "스윙", "st_bossa": "보사노바", "st_samba": "삼바", "st_ballad": "발라드", "st_pop": "팝", "st_rock": "록", "st_shuffle": "셔플", "st_funk": "펑크", "st_rnb": "R&B", "st_hiphop": "힙합", "st_waltz": "왈츠", "st_jazzwaltz": "재즈 왈츠", "st_reggae": "레게", "st_salsa": "살사", "sd_swing": "8분음표를 셋잇단으로 길게-짧게 치고, 하이햇 페달이 2·4박에 들어가요. 재즈 스탠더드·뮤지컬 넘버에 많아요. 2·4박에 손가락을 튕기며 불러 보세요.", "sd_bossa": "브라질에서 나온 부드러운 리듬이에요. 림 클릭이 두 마디에 걸쳐 엇갈려 들어가요. 힘을 빼고 말하듯 부르는 곡이 많아요.", "sd_samba": "브라질 카니발 리듬이에요. 둘째 박에 무게가 실리고 셰이커의 16분음표가 쉬지 않고 흘러요.", "sd_ballad": "느린 4/4박자예요. 2·4박의 림 클릭에 맞춰 숨을 길게 쓰는 연습에 좋아요.", "sd_pop": "대중가요에서 가장 흔한 리듬이에요. 2·4박 스네어(백비트) 위에 킥이 1박, 2박 반, 3박에 들어가요.", "sd_rock": "8분음표 하이햇과 강한 2·4박 스네어가 특징이에요. 박을 앞으로 밀지 말고 꽉 차게 느껴 보세요.", "sd_shuffle": "8분음표를 셋잇단으로 길게-짧게(따-다 따-다) 쳐요. 블루스·로큰롤에 많아요.", "sd_funk": "16분음표가 촘촘한 리듬이에요. 킥이 엇박에 들어가 몸이 들썩이는 느낌을 만들어요.", "sd_rnb": "느린 16분 그루브예요. 16분음표를 살짝 끌어서(스윙) 여유 있게 들려요.", "sd_hiphop": "묵직한 킥과 2·4박 스네어, 16분음표를 더 끄는 스윙이 특징이에요. 박에 살짝 기대듯 느껴 보세요.", "sd_waltz": "3/4박자, ‘쿵-짝-짝’이에요. 첫 박에 무게를 두고 2·3박은 가볍게.", "sd_jazzwaltz": "3/4박자에 스윙을 얹은 재즈 왈츠예요. 라이드 심벌이 1박, 2박, 2박 끝(셋잇단 셋째), 3박에 들어가요.", "sd_reggae": "자메이카 리듬이에요. 킥과 림이 3박에만 들어가는 ‘원 드롭’이고, 기타가 2·4박을 짧게 끊어 쳐요(여기서는 카바사 소리).", "sd_salsa": "쿠바 음악에 뿌리를 둔 라틴 리듬이에요. 두 마디짜리 클라베(3-2)가 중심이고 모든 악기가 클라베에 맞춰요.", "sk_swing": "2·4박(하이햇 페달 자리)을 쳐요", "sk_bossa": "림 클릭 리듬(두 마디에 5번)을 쳐요", "sk_samba": "림 클릭 리듬(두 마디에 5번)을 쳐요", "sk_ballad": "2·4박 림 클릭을 쳐요", "sk_pop": "킥 리듬(1박 · 2박 반 · 3박)을 쳐요", "sk_rock": "2·4박 스네어(백비트)를 쳐요", "sk_shuffle": "셔플 8분음표(길게-짧게)를 쳐요", "sk_funk": "엇박이 섞인 킥 리듬을 쳐요", "sk_rnb": "킥 리듬을 쳐요", "sk_hiphop": "2·4박 스네어를 쳐요", "sk_waltz": "2·3박(짝-짝)을 쳐요", "sk_jazzwaltz": "라이드 리듬(1 · 2 · 2박 끝 · 3)을 쳐요", "sk_reggae": "2·4박 끊어 치기를 쳐요", "sk_salsa": "3-2 클라베를 쳐요", "tapExtraS": "리듬에 없는 곳에서 {n}번", "cat_scat": "스캣·블루스", "cat_scat_d": "스캣 음절 · 강세 · 블루스 스케일 · 12마디 블루스", "scHow": "스캣은 가사 대신 뜻 없는 음절로 악기처럼 부르는 즉흥 노래예요. 1단원부터 차례로 해 보세요.", "sc1t": "스캣 음절", "sc2t": "강세", "sc3t": "블루스 스케일", "sc4t": "12마디 블루스", "sc1a": "음절은 음의 높이와 길이에 맞춰 골라요. 정답은 없지만 이 규칙을 따르면 입이 편하고 리듬이 또렷해져요.", "scR1": "<b>낮은 음</b>입을 크게 여는 ‘아’, 둥글게 모으는 ‘우’ 계열 — dah, doo, bah", "scR2": "<b>높은 음</b>입을 옆으로 여는 ‘이’ 계열 — dee, bee", "scR3": "<b>첫 자음</b>b·d는 또렷하게, w는 부드럽게(긴 음에)", "scR4": "<b>짧게 끊는 음</b>t·p로 닫아요 — dat, dit, bop", "scR5": "<b>강세 없는 뒷박</b>입을 거의 안 열고 n·dl로 가볍게 흘려요", "sc1b": "스윙에서는 8분음표 두 개를 셋잇단처럼 ‘길게-짧게’ 불러요. 앱이 한 마디 부르면 다음 한 마디에 똑같이 따라 불러요. 채점은 없어요.", "scListen": "듣기", "scYou1": "따라 불러요", "scYou4": "내 차례 — 대답해요", "sc2a": "강세(>)가 붙은 음만 세게 불러요. 스캣에서는 뒷박(박과 박 사이)에 강세를 주면 스윙 느낌이 살아나요.", "sc2b": "▶를 누르면 한 마디를 센 뒤 같은 마디가 계속 돌아요. 강세 음에서만 큰 버튼(또는 스페이스)을 두드리세요.", "scS8": "8분(스윙)", "scS3": "셋잇단", "scS16": "16분", "scGuide": "강세 소리 크게 듣기", "scNewA": "다른 강세", "sc2Tip": "익숙해지면 ‘강세 소리 크게 듣기’를 끄고 악보만 보고 쳐 보세요. 두드리면서 음절로 소리 내어 불러도 좋아요.", "scAccGood": "잘 맞아요! 악보만 보고 강세 자리를 정확히 쳤어요.", "scAccGoodG": "잘 맞아요! 이제 ‘강세 소리 크게 듣기’를 끄고 해 보세요.", "sc3a": "블루스 스케일은 여섯 음이에요: 1 · ♭3 · 4 · ♯4 · 5 · ♭7. 마이너 펜타토닉(1 · ♭3 · 4 · 5 · ♭7)에 4와 5 사이 반음(♯4)을 더한 모양이에요.", "sc3b": "♯4는 머무르지 말고 4와 5 사이를 지나가는 음으로 써요. 조를 고르고 음표를 눌러 들어 보세요.", "keyL": "조", "scUpDn": "▶ 올라갔다 내려오기", "scSing": "🎤 한 음씩 부르기", "scSingOff": "■ 부르기 멈추기", "scHear": "▶ 이 음 듣기", "scAuto": "다음 음 먼저 들려주기", "scSingHow": "라벤더 음을 부르세요. ±30센트 안에서 0.4초 버티면 다음 음으로 넘어가요. 어느 옥타브로 불러도 돼요.", "scNow": "지금 {n} · 목표 {t} · {c}센트", "scVoice": "소리를 내 주세요", "scWait": "잘 듣고, 끝나면 불러요", "scDone": "끝까지 불렀어요! 다른 조로도 해 보세요.", "scLow": "낮음", "scHigh": "높음", "sc4a": "블루스는 12마디가 한 바퀴예요. I7 · IV7 · V7 세 화음이 아래 순서로 돌아요.", "scCallLeg": "테두리가 있는 마디는 앱이 부르는 곳이에요.", "sc4b": "‘주고받기’는 앱이 2마디 부르면 내가 2마디 대답해요. 똑같이 따라 해도 되고, 블루스 스케일 음으로 다르게 대답해도 좋아요.", "m4call": "주고받기", "m4free": "반주만", "scIn": "블루스 스케일 안", "scOut": "스케일 밖", "scEar": "이어폰을 끼면 반주가 마이크에 덜 들어가 음정 표시가 더 정확해요.", "scSynth": "베이스·화음: 합성 소리"};/*}LR*/
 const lr=(k,o)=>{let s=LR[k]??k;if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s};
 const actx=async()=>{soundOn();tctx=tctx||new (window.AudioContext||window.webkitAudioContext)();await tctx.resume();return tctx};
 const SND=[];/* 예약한 소리(멈추기용) */
@@ -1250,9 +1267,10 @@ function rhySvg(pat,o={}){const M=o.M||mtr((o.bpb||4)+'/4'),tot=pat.reduce((a,p)
    const eighth=p.d===.5&&!p.dot;if(eighth){const nx=pat[i+1],pv=pat[i-1],bm=nx&&!nx.r&&nx.d===.5&&mGrp(M,st[i])===mGrp(M,st[i+1]),bp=pv&&!pv.r&&pv.d===.5&&mGrp(M,st[i-1])===mGrp(M,st[i]);
     if(bm)g+=`<rect class="beam" x="${x+6}" y="${LY-34}" width="${(st[i+1]-st[i])*RU+1.5}" height="5"/>`;else if(!bp)g+=`<path class="stem" d="M${x+6.8} ${LY-32} q4 8 10 12"/>`}
    g+='</g>'}
+  if(o.syl&&!p.r&&o.syl[i])g+=`<text class="syl ri" data-i="${i}" x="${x}" y="${BY+36}">${o.syl[i]}</text>`;
   const bw=p.d*RU-5;g+=p.r?`<rect class="blk rst" data-b="${i}" x="${L+st[i]*RU}" y="${BY}" width="${bw}" height="18" rx="7"/>`:`<rect class="blk" data-b="${i}" x="${L+st[i]*RU}" y="${BY}" width="${bw}" height="18" rx="7"/>`});
  g+=`<line class="ph" x1="${L}" x2="${L}" y1="${LY-22}" y2="${BY+22}" visibility="hidden"/><g class="mk"></g>`;
- return`<svg class="rhSvg" viewBox="0 -12 ${W} ${BY+(o.mk?42:24)+12}" role="img" data-l="${L}">${g}</svg>`}
+ return`<svg class="rhSvg" viewBox="0 -12 ${W} ${BY+(o.mk||o.syl?42:24)+12}" role="img" data-l="${L}">${g}</svg>`}
 
 /* 리듬 재생: 박 소리 4번(countIn) → 리듬. 막대·악보 강조와 재생선. 반환 {t0,sp,on:[시작 시각…]} */
 let RHP=0;
@@ -1322,7 +1340,7 @@ function beatStop(){soundIdle();if(RH.beat){clearInterval(RH.beat.iv);RH.beat=nu
 /* 두드리기 입력: 큰 버튼(pointerdown)과 스페이스 키 */
 let padFn=null,padEl=null;function padBind(fn,id='rhPad'){padFn=fn;padEl=fn&&document.getElementById(id);if(!padEl)return;padEl.onpointerdown=e=>{e.preventDefault();padHit()}}
 async function padHit(){if(!padFn)return;let c=tctx;if(!c||c.state!=='running')c=await actx();/* 두드린 순간 시각을 먼저 읽음 */const t=c.currentTime-latency(c);const p=padEl;if(p){p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),90)}padFn(t)}
-document.addEventListener('keydown',e=>{if(!padFn||(tab!=='rhy'&&tab!=='sty')||(e.key!==' '&&e.key!=='Enter')||e.repeat)return;const el=document.activeElement;if(el&&/^(SELECT|INPUT|TEXTAREA)$/.test(el.tagName))return;if(el&&el.tagName==='BUTTON'&&el!==padEl&&!(el.id==='stGo'&&ST.on||/^t(Go|Only)$/.test(el.id)&&RH.run))return;/* 연주 중 시작 버튼에 포커스가 남아도 스페이스는 두드리기 */e.preventDefault();padHit()});
+document.addEventListener('keydown',e=>{if(!padFn||(tab!=='rhy'&&tab!=='sty'&&tab!=='scat')||(e.key!==' '&&e.key!=='Enter')||e.repeat)return;const el=document.activeElement;if(el&&/^(SELECT|INPUT|TEXTAREA)$/.test(el.tagName))return;if(el&&el.tagName==='BUTTON'&&el!==padEl&&!(el.id==='stGo'&&ST.on||el.id==='scGo'&&SCB.on||/^t(Go|Only)$/.test(el.id)&&RH.run))return;/* 연주 중 시작 버튼에 포커스가 남아도 스페이스는 두드리기 */e.preventDefault();padHit()});
 
 /* 보고 듣기 */
 function rhSee(){const M=rM();if(!RH.pat)RH.pat=genRhy(RH.lv,M);$('#rhCard').innerHTML=`<p class="earQ">${lr('seeHow')}</p><p class="ciN" id="ciN"></p>${rhySvg(RH.pat,{M})}
@@ -1508,24 +1526,204 @@ function stRender(){styStop();padBind(null);const S=sOf(),{L}=sInfo(S),bpm=sBpm(
  $('#stGo').onclick=()=>ST.on||ST.starting?styStop():styStart();if($('#stMic'))$('#stMic').onclick=stMic;
  if(md==='tap')padBind(t=>{const O=ST.on;if(!O)return;let b=null,bd=9;O.keys.forEach(k=>{if(k.d===undefined&&Math.abs(t-k.t)<=O.kw&&Math.abs(t-k.t)<Math.abs(bd)){b=k;bd=t-k.t}});if(b){b.d=bd;stRes(b)}else if(t>O.t0-O.kw){ST.extra++;stShow()}},'stPad');
  if(ST.mic)stLoop();const cur=$('#stWrap .stList [aria-selected=true]');cur&&cur.scrollIntoView({block:'nearest',inline:'center'})}
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){styStop();beatStop()}});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){styStop();beatStop();scStop()}});
 
-/* ── 첫 화면(카테고리 카드)과 이동: 주소 #ana #ear #read #rhy #sty (폰 뒤로 가기 지원) ── */
+/* ── 스캣·블루스 훈련(v1.6, Kim 요청 2026-12-06) ──
+   저작권 원칙: 시판 교재의 악보·연습곡·문장은 옮기지 않는다. 학습 순서와 일반 개념(음절 고르기, 강세, 블루스 스케일, 12마디 형식)만 참고하고
+   리듬·강세·릭은 아래 규칙으로 앱이 그때그때 새로 만든다. */
+const SCK={C:{r:60,s:28,lb:'C',ch:['C7','F7','G7']},F:{r:65,s:31,lb:'F',ch:['F7','B♭7','C7']},G:{r:67,s:32,lb:'G',ch:['G7','C7','D7']},Bb:{r:58,s:27,lb:'B♭',ch:['B♭7','E♭7','F7']}};
+const BLU=[[0,0,'1'],[3,2,'♭3'],[5,3,'4'],[6,3,'♯4'],[7,4,'5'],[10,6,'♭7'],[12,7,'1']];/* [반음, 글자 단계, 도수] */
+const SC={u:0,key:'C',bpm:{},sub:'8',guide:true,auto:true,m4:'call',vol:.8,done:[],mic:false,go:null,upTok:0};
+try{const o=JSON.parse(localStorage.getItem('kw-scat')||'{}');['u','key','bpm','sub','guide','auto','m4','vol','done'].forEach(k=>{if(o[k]!=null)SC[k]=o[k]})}catch(e){}
+if(!(Number.isInteger(SC.u)&&SC.u>=0&&SC.u<=3))SC.u=0;SC.guide=SC.guide!==false;SC.auto=SC.auto!==false;SC.done=Array.isArray(SC.done)?SC.done.filter(x=>Number.isInteger(x)&&x>=0&&x<=3):[];if(!SCK[SC.key])SC.key='C';if(!['8','3','16'].includes(SC.sub))SC.sub='8';if(!(SC.vol>=.1&&SC.vol<=1))SC.vol=.8;if(SC.m4!=='free')SC.m4='call';if(!SC.bpm||typeof SC.bpm!=='object')SC.bpm={};
+const scSave=()=>{try{localStorage.setItem('kw-scat',JSON.stringify({u:SC.u,key:SC.key,bpm:SC.bpm,sub:SC.sub,guide:SC.guide,auto:SC.auto,m4:SC.m4,vol:SC.vol,done:SC.done}))}catch(e){}};
+const scK=()=>SCK[SC.key]||SCK.C;
+/* 블루스 스케일 음(오선 위치·임시표). 같은 줄·칸이 앞에서 ♭이었다가 원음이 되면 ♮ */
+function bluNotes(K){const seen={};return BLU.map(([d,l,g])=>{const s=K.s+l,m=K.r+d,df=m-midiOf(s);let acc=df<0?'♭':df>0?'♯':'';if(!acc&&seen[s])acc='♮';seen[s]=acc==='♮'?'':acc;return{s,m,acc,g,nm:nmOf(s,acc==='♮'?'':acc)}})}
+const scPcs=()=>{const K=scK();return new Set(BLU.map(d=>(K.r+d[0])%12))};
+/* 부른 음 이름: 스케일 음이면 그 조의 철자(E♭ 등), 아니면 기본 이름 */
+const scName=m=>{const r=Math.round(m),K=scK(),n=bluNotes(K).find(x=>((x.m-r)%12+12)%12===0);return n?n.nm.replace(/-?\d+$/,'')+(Math.floor(r/12)-1):nName(m)};
+
+/* ── 스캣 리듬·릭 만들기(규칙) ── 4/4 한 마디, 스윙 8분 */
+const SCR=[[[.5,.5],5],[[1],2],[[{d:.5,r:1},.5],2],[[.5,{d:.5,r:1}],2],[[{d:1,r:1}],1],[[{d:1.5,dot:1},.5],1],[[2],1]];/* [칸, 무게] */
+const scCb=c=>c.reduce((a,x)=>a+(x.d??x),0),scObj=c=>c.map(x=>typeof x==='number'?{d:x}:{...x});
+function scBar(){for(let tr=0;tr<99;tr++){const out=[];let left=4;while(left>0){const cs=SCR.filter(([c])=>scCb(c)<=left);let r=Math.random()*cs.reduce((a,x)=>a+x[1],0),k=0;while(k<cs.length-1&&r>cs[k][1]){r-=cs[k][1];k++}out.push(...scObj(cs[k][0]));left-=scCb(cs[k][0])}
+ const n=out.filter(p=>!p.r).length;if(n>=4&&n<=7&&!(out[0].r&&out[0].d>=1)&&out.some(p=>p.d===.5&&!p.r))return out}return scObj([.5,.5,.5,.5,1,{d:1,r:1}])}
+/* 릭의 둘째 마디: 길게 끝내고 쉼 */
+const SCE=[[.5,.5,2,{d:1,r:1}],[1,2,{d:1,r:1}],[{d:.5,r:1},.5,1,{d:2,r:1}],[{d:3,dot:1},{d:1,r:1}],[.5,.5,.5,{d:.5,r:1},{d:2,r:1}]];
+const scEnd=()=>scObj(SCE[Math.floor(Math.random()*SCE.length)]);
+/* 음높이: 블루스 스케일 위를 주로 한 칸씩 걷기. ♯4는 4↔5 사이를 지나가는 음으로만, 마지막 음은 으뜸음·5도·♭3 중 가까운 음 */
+function scPitch(n,K){const r=K.r,P=[r-5,r-2,r,r+3,r+5,r+6,r+7,r+10,r+12];let i=Math.random()<.5?2:6,dir=Math.random()<.5?1:-1;const out=[];
+ for(let j=0;j<n;j++){out.push(P[i]);if(P[i]===r+6){i+=dir;continue}if(Math.random()<.3)dir=-dir;const st=Math.random()<.8?1:2;let ni=i+dir*st;if(ni<0||ni>=P.length){dir=-dir;ni=i+dir*st}if(P[ni]===r+6&&st===2)ni=i+dir;i=Math.max(0,Math.min(P.length-1,ni))}
+ if(n>1){const pv=out[n-2],T=[r,r+3,r+7,r+12].sort((a,b)=>Math.abs(a-pv)-Math.abs(b-pv));out[n-1]=T[0]===pv&&n>2?T[1]:T[0]}else out[0]=r;return out}
+/* 음절: 높은 음(5도 이상)='이' 계열, 낮은 음='아·우' 계열, 긴 음=w·d, 끊는 음=t·p, 약한 뒷박=n·dl */
+function scSyl(pat,ms,K){const R=a=>a[Math.floor(Math.random()*a.length)];let pos=0;return pat.map((p,i)=>{const at=pos;pos+=p.d;if(p.r)return'';const m=ms[i],nx=pat[i+1],pv=pat[i-1],cut=!nx||nx.r,off=Math.abs(at%1-.5)<.01&&pv&&!pv.r,H=m>=K.r+7;/* 쉼 뒤 첫 음은 약하게 흘리지 않고 자음으로 시작 */
+ if(p.d>=1)return H?R(['dee','wee']):R(['dah','doo','wah']);if(cut)return H?'dit':R(['dat','bop']);if(off)return H?'dl':'n';return H?R(['dee','bee']):R(['doo','bah','dah'])})}
+function scPhrase(pats){const K=scK(),flat=pats.flat(),ms=scPitch(flat.filter(p=>!p.r).length,K);let j=0;const mf=flat.map(p=>p.r?null:ms[j++]),sf=scSyl(flat,mf,K),o={pats,ms:[],syl:[]};let a=0;pats.forEach(p=>{o.ms.push(mf.slice(a,a+p.length));o.syl.push(sf.slice(a,a+p.length));a+=p.length});return o}
+const swp=p=>Math.floor(p+1e-9)+(Math.abs(p%1-.5)<.01?2/3:p%1);/* 스윙: 뒷 8분은 셋잇단 셋째 자리 */
+function scEv(pat,ms,B){const o=[];let p=0;pat.forEach((x,i)=>{if(!x.r)o.push({b:B+swp(p),k:'v',m:ms[i],d:swp(p+x.d)-swp(p)});p+=x.d});return o}
+function scHi(svg,pat,pos){if(!svg)return;let p=0,cur=-1;pat.forEach((x,i)=>{if(!x.r&&pos>=swp(p)&&pos<swp(p+x.d))cur=i;p+=x.d});svg.querySelectorAll('[data-i],[data-b]').forEach(e=>e.classList.toggle('now',+(e.dataset.i??e.dataset.b)===cur))}
+
+/* ── 반주 재생기: 드럼(STY 칸 그대로) + 마디 주기마다 이벤트(앱 목소리·베이스·화음·강세 칸) ── */
+const SCB={on:null,starting:0,tok:0,raf:0};
+const scSty=id=>STY.find(s=>s.id===id);
+const SCDR={'8':'swing','3':{id:'t3',m:'4/4',sub:3,bars:1,L:{ride:'x0 x3 x6 x9',hhp:'x3 x9',kick:'o0 o6'}},'16':{id:'t16',m:'4/4',sub:4,bars:1,L:{hhc:'x0 o4 x8 o12',xstick:'x4 x12',kick:'o0 o8'}}};
+async function scGo(o){if(SCB.on||SCB.starting)return;SCB.starting=1;const tok=++SCB.tok,btn=$('#scGo');let c;
+ try{c=await actx();if(!DR.buf&&btn)btn.textContent=lr('styLoad');await drumsLoad(c)}catch(e){if(tok===SCB.tok){SCB.starting=0;soundIdle();scBtn();scMsg(lr('styFail'))}return}
+ if(tok!==SCB.tok)return;/* 불러오는 동안 멈춤·단원 바꿈·화면 이동 → 시작 안 함 */SCB.starting=0;if(document.body.dataset.cat!=='scat'){soundIdle();return scBtn()}scMsg('');
+ const S=o.S,{N,L}=sInfo(S),bd=60/o.bpm,sd=bd/S.sub,ci=4,mg=c.createGain();mg.gain.value=o.vol??.8;mg.connect(c.destination);
+ const t0=c.currentTime+.15+ci*bd;for(let k=0;k<ci;k++)tick(c,t0-(ci-k)*bd,k===0?2:1);
+ SCB.on={o,c,S,N,L,bd,sd,t0,ci,n:0,qk:0,q:[],mg,oh:null,keys:[],kw:o.kw||0,okw:o.okw||.07,lk:{}};scSched();SCB.on.iv=setInterval(scSched,25);scBtn();scLoop()}
+function scSched(){const O=SCB.on;if(!O)return;const c=O.c,now=c.currentTime,cyc=O.o.cyc*4;
+ while(O.t0+O.n*O.sd<now-.02)O.n++;/* 화면이 멈췄다 돌아오면 지나간 칸은 건너뜀 */
+ while(O.t0+O.n*O.sd<now+.2){const i=O.n%O.N,t=O.t0+O.n*O.sd;O.L.forEach(l=>{const v=l.h[i];if(v!=null)stHit(O,l.k,t,v)});O.n++}
+ while(O.t0+O.qk*cyc*O.bd<now+.6){const k=O.qk;O.q.push(...O.o.ev(k,O).map(e=>({...e,t:O.t0+(k*cyc+e.b)*O.bd})));O.qk++}
+ O.q=O.q.filter(e=>{if(e.t>=now+.2)return true;if(e.t>=now-.02)scFire(O,e);return false});
+ if(O.kw){const nl=now-latency(c);O.keys.forEach(k=>{if(k.d===undefined&&nl>k.t+O.kw){k.d=null;O.o.onKey&&O.o.onKey(k)}});O.keys=O.keys.filter(k=>k.t>nl-3)}}
+function scFire(O,e){const c=O.c;
+ if(e.k==='v')tone(c,m2f(e.m),e.t,Math.max(.08,e.d*O.bd*.92),.2);
+ else if(e.k==='b')scBass(O,e.m,e.t,e.d*O.bd);
+ else if(e.k==='c')e.ms.forEach(m=>scPad(O,m,e.t,Math.min(.3,O.bd*.45)));
+ else if(e.k==='a'||e.k==='g'){scClk(O,e.t,e.k==='a'&&SC.guide);if(e.k==='a')O.keys.push({t:e.t,i:e.i})}}
+function scBass(O,m,t,d){const c=O.c,g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.34,t+.012);g.gain.exponentialRampToValueAtTime(.14,t+.2);g.gain.setValueAtTime(.14,t+Math.max(.06,d*.8));g.gain.exponentialRampToValueAtTime(.0001,t+d*.95);lp.connect(g);g.connect(O.mg);
+ [['triangle',.9],['sawtooth',.22]].forEach(([ty,a])=>{const o=c.createOscillator(),og=c.createGain();o.type=ty;o.frequency.value=m2f(m);og.gain.value=a;o.connect(og);og.connect(lp);o.start(t);o.stop(t+d);sndAdd(o)})}
+function scPad(O,m,t,d){const c=O.c,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=m2f(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(O.mg);o.start(t);o.stop(t+d+.02);sndAdd(o)}
+function scClk(O,t,loud){const c=O.c,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=loud?988:740;g.gain.setValueAtTime(loud?.55:.13,t);g.gain.exponentialRampToValueAtTime(.0001,t+(loud?.13:.07));o.connect(g);g.connect(O.mg);o.start(t);o.stop(t+.15);sndAdd(o)}
+function scStop(){SC.upTok++;const O=SCB.on;if(SCB.starting){SCB.starting=0;SCB.tok++;soundIdle()}if(O){clearInterval(O.iv);SCB.on=null;sndStop();try{O.mg.gain.setTargetAtTime(0,O.c.currentTime,.02);setTimeout(()=>{try{O.mg.disconnect()}catch(e){}},200)}catch(e){}soundIdle();O.o.end&&O.o.end()}
+ const e=$('#scCi');if(e)e.textContent='';scBtn()}
+const scBtn=()=>{const b=$('#scGo');if(b){b.textContent=lr(SCB.on||SCB.starting?'stopS':'play');b.classList.toggle('pri',!SCB.on)}};
+const scMsg=m=>{const e=$('#scMsg');if(e){e.textContent=m;e.hidden=!m}};
+const scLoop=()=>{if(!SCB.raf)SCB.raf=requestAnimationFrame(scDraw)};
+function scDraw(){SCB.raf=0;if(document.body.dataset.cat!=='scat')return;const O=SCB.on;
+ if(O){const now=O.c.currentTime-latency(O.c),u=(now-O.t0)/O.bd,e=$('#scCi');if(e&&u<0)e.textContent=String(Math.min(O.ci,Math.max(1,Math.floor(u+O.ci)+1)));O.o.frame&&O.o.frame(u,O)}
+ if(SC.mic&&SC.u===3)sc4Mic();if(O||SC.mic&&SC.u===3)scLoop()}
+const scMicOff=()=>{SC.mic=false;if(mode==='live')stopLive()};
+async function scMicOn(){const u=SC.u;SC.mic=true;if(mode!=='live')await startLive();if(SC.u!==u||document.body.dataset.cat!=='scat'||!SC.mic){SC.mic=false;if(mode==='live')stopLive();return false}/* 권한 창이 떠 있는 동안 단원·화면을 바꿨으면 끔 */if(mode!=='live'){SC.mic=false;scMsg(lr('micFail'))}return SC.mic}
+const scBpm=()=>{const U=SCU[SC.u],v=+SC.bpm[SC.u];return v>=U.bpm[1]&&v<=U.bpm[2]?v:U.bpm[0]};
+function scBpmSel(U){const v=scBpm(),o=[];for(let x=U.bpm[1];x<=U.bpm[2];x+=10)o.push(x);if(!o.includes(v))o.push(v),o.sort((a,b)=>a-b);return`<label>${lr('tempo')} <select id="scBpm">${o.map(x=>`<option value="${x}"${x===v?' selected':''}>♩=${x}</option>`).join('')}</select></label>`}
+const scKeySeg=()=>`<span class="lk">${lr('keyL')}</span>`+segH('scKey',Object.keys(SCK).map(k=>[k,SCK[k].lb]),SC.key);
+function scBind(){const g=$('#scGo');if(g)g.onclick=()=>SCB.on||SCB.starting?scStop():SC.go();const b=$('#scBpm');if(b)b.onchange=e=>{SC.bpm[SC.u]=+e.target.value;scSave();if(SCB.on||SCB.starting){scStop();SC.go()}};
+ const k=$('#scKey');if(k)k.onclick=e=>{const x=e.target.closest('button');if(!x)return;SC.key=x.dataset.v;scSave();Object.assign(S3,{idx:0,hold:0,done:false});scUnit()};scBtn()}
+
+/* ① 스캣 음절: 앱 한 마디(목소리) → 학생 한 마디, 스윙 드럼 위에서 계속 */
+const S1={P:null};
+/* ② 강세: 8분(스윙)·셋잇단·16분이 한 마디 계속, 강세 음만 두드리기 */
+const S2={P:null,res:[],extra:0,mk:{}};
+const SUBN={'8':8,'3':12,'16':16};
+function scAcc(sub){const n=SUBN[sub],k=n/4,want=sub==='16'?4+Math.floor(Math.random()*2):3+Math.floor(Math.random()*2);
+ for(let tr=0;tr<200;tr++){const a=new Set();let g=0;while(a.size<want&&g++<99){const j=Math.floor(Math.random()*n);if(![...a].some(x=>Math.min((x-j+n)%n,(j-x+n)%n)<2))a.add(j)}/* 바로 이웃한 강세는 없음(마디를 돌아 이어질 때도) */
+  const arr=[...a].sort((x,y)=>x-y);if(arr.length===want&&arr.some(j=>j%k))return{sub,n,k,acc:arr}}return{sub,n,k,acc:[1,n/2+1]}}
+const acT=(P,j)=>P.sub==='8'?Math.floor(j/2)+(j%2?2/3:0):j/P.k;
+const AW=360,AL=40,ABW=(AW-AL-12)/4,ALY=62,acX=(P,j)=>AL+Math.floor(j/P.k)*ABW+((j%P.k)+.5)*ABW/P.k;
+function acSvg(P){const x=j=>acX(P,j),ay=P.k===3?ALY-49:ALY-38;/* 강세 > 는 셋잇단 숫자 3 위로 */let g=`<line class="sl" x1="6" x2="${AW-6}" y1="${ALY}" y2="${ALY}"/><text class="tsig" x="20" y="${ALY-4}">4</text><text class="tsig" x="20" y="${ALY+20}">4</text><line class="bar" x1="${AW-8}" x2="${AW-8}" y1="${ALY-14}" y2="${ALY+14}"/>`;
+ for(let b=0;b<4;b++){const a=x(b*P.k)+5.8,z=x(b*P.k+P.k-1)+5.8;g+=`<rect class="beam" x="${a-1}" y="${ALY-32}" width="${z-a+2}" height="4.5"/>`;if(P.k===4)g+=`<rect class="beam" x="${a-1}" y="${ALY-25}" width="${z-a+2}" height="4.5"/>`;if(P.k===3)g+=`<text class="tri" x="${(a+z)/2}" y="${ALY-37}">3</text>`;g+=`<text class="cnt${b?'':' one'}" x="${x(b*P.k)}" y="${ALY+30}">${b+1}</text>`}
+ for(let j=0;j<P.n;j++){const X=x(j),A=P.acc.includes(j);g+=`<g class="ri" data-i="${j}"><ellipse class="hd fl" cx="${X}" cy="${ALY}" rx="6.5" ry="4.6" transform="rotate(-18 ${X} ${ALY})"/><line class="stem" x1="${X+5.8}" x2="${X+5.8}" y1="${ALY-2}" y2="${ALY-30}"/>${A?`<path class="ac" d="M${X-5} ${ay-9} L${X+6} ${ay-4.5} L${X-5} ${ay}"/>`:''}</g>`}
+ return`<svg class="rhSvg acSvg" viewBox="0 0 ${AW} ${ALY+56}" role="img"><g class="mk"></g>${g}</svg>`}
+function sc2Res(k){S2.res.push(k.d);if(S2.res.length>16)S2.res.shift();S2.mk[k.i]=k.d;sc2Show()}
+function sc2Show(){const r=$('#scRes'),P=S2.P;if(!r||!P)return;const okw=SCB.on?SCB.on.okw:.07,R=S2.res,ok=R.filter(d=>d!=null&&Math.abs(d)<=okw).length,miss=R.filter(d=>d==null).length,ea=R.filter(d=>d!=null&&d<-okw).length,la=R.filter(d=>d!=null&&d>okw).length,hit=R.filter(d=>d!=null);
+ if(!R.length&&!S2.extra)r.textContent='';else{const av=hit.length?hit.reduce((a,x)=>a+x,0)/hit.length:0,all=R.length>=8&&ok===R.length&&!S2.extra;
+  const p=[lr('tapStat',{n:R.length,k:ok})];if(ea)p.push(lr('tapEarly',{n:ea}));if(la)p.push(lr('tapLate',{n:la}));if(miss)p.push(lr('tapMissS',{n:miss}));if(S2.extra)p.push(lr('tapExtraS',{n:S2.extra}));if(hit.length&&ok<R.length&&Math.abs(av)>okw*.6)p.push(lr('tapAvg',{ms:(av>0?'+':'')+Math.round(av*1000),w:av<0?lr('early'):lr('late')}));
+  r.textContent=all?lr(SC.guide?'scAccGoodG':'scAccGood'):p.join(' · ');r.className='earRes'+(all?'':' no')}
+ const mk=$('#scFig .mk');if(mk){let m='';P.acc.forEach(j=>{const d=S2.mk[j];if(d===undefined)return;const X=acX(P,j);m+=d===null?`<text class="mx" x="${X}" y="${ALY+51}">✕</text>`:`<circle class="${Math.abs(d)<=okw?'okd':'offd'}" cx="${X+Math.max(-12,Math.min(12,d*120))}" cy="${ALY+46}" r="5"/>`});mk.innerHTML=m}}
+/* ③ 블루스 스케일: 한 음씩 부르기(옥타브 무시, ±30센트 0.4초) */
+const S3={on:false,idx:0,hold:0,done:false};
+function scLive(f){if(document.body.dataset.cat!=='scat'||SC.u!==2||!S3.on||S3.done)return;const lv=$('#scLv');if(!lv)return;
+ if(performance.now()<earMute){S3.hold=0;lv.textContent=lr('scWait');return}
+ if(!f||f.m==null){lv.textContent=lr('scVoice');return}
+ const N=bluNotes(scK()),T=N[S3.idx],c=Math.round((((f.m-T.m)*100%1200)+1800)%1200-600);/* 옥타브 무시: 목표와 가장 가까운 옥타브 기준 */
+ lv.textContent=lr('scNow',{n:scName(f.m),t:T.nm.replace(/-?\d+$/,''),c:(c>0?'+':'')+c});
+ const nd=$('#scNeedle');if(nd){nd.style.left=clamp(50+c/2,0,100)+'%';nd.style.background=Math.abs(c)<=30?'var(--teal)':'var(--red)'}
+ if(Math.abs(c)<=30){S3.hold+=f.dt||0;if(S3.hold>=.4){S3.hold=0;S3.idx++;if(S3.idx>=N.length){S3.done=true;lv.textContent=''}else if(SC.auto)playM(N[S3.idx].m);sc3Ui()}}else S3.hold=Math.max(0,S3.hold-(f.dt||0)*.5)}
+function sc3Ui(){const b=$('#scSing');if(!b)return;b.textContent=lr(S3.on?'scSingOff':'scSing');b.classList.toggle('pri',!S3.on);$('#scUp').classList.toggle('pri',!S3.on);
+ $('#scHear').hidden=!S3.on||S3.done;$('#scAgain').hidden=!S3.done;$('#scMeter').hidden=$('#scMlab').hidden=!S3.on||S3.done;$('#scHow3').hidden=!S3.on;
+ document.querySelectorAll('#scFig .nt').forEach((g,i)=>{g.classList.toggle('dn',S3.on&&i<S3.idx);g.classList.toggle('sel',S3.on&&!S3.done&&i===S3.idx)});
+ const r=$('#scRes');r.textContent=S3.on&&S3.done?lr('scDone'):'';r.className='earRes';if(!S3.on)$('#scLv').textContent=''}
+/* ④ 12마디 블루스: I7 IV7 I7 I7 / IV7 IV7 I7 I7 / V7 IV7 I7 V7 */
+const FORM=[0,1,0,0,1,1,0,0,2,1,0,2],FOFF=[0,5,7];
+function sc4Ev(k,O){const K=scK(),ev=[];FORM.forEach((c,bar)=>{const pc=(K.r+FOFF[c])%12,rt=43+(pc-7+12)%12,B=bar*4;/* 베이스: 근음 G2~F♯3, 1·3·5·6으로 오르고 같은 코드가 이어지는 마디만 ♭7·6·5·3으로 내려옴(코드가 바뀌는 첫 박은 늘 근음) */
+  (bar&&FORM[bar-1]===c&&bar%2?[10,9,7,4]:[0,4,7,9]).forEach((x,q)=>ev.push({b:B+q,k:'b',m:rt+x,d:1}));
+  const g3=58+(pc+4-10+24)%12,g7=58+(pc+10-10+24)%12;[1,3].forEach(q=>ev.push({b:B+q,k:'c',ms:[g3,g7]}))});/* 화음: 3도·♭7(가이드 톤)만 2·4박에 짧게 */
+ if(SC.m4==='call'){const L=[0,1,2].map(()=>scPhrase([scBar(),scEnd()]));O.lk[k]=L;delete O.lk[k-2];L.forEach((P,j)=>P.pats.forEach((pat,bi)=>ev.push(...scEv(pat,P.ms[bi],j*16+bi*4))))}
+ return ev}
+function sc4Lick(P){const e=$('#scLick');if(!e)return;e.innerHTML=P?P.pats.map((p,b)=>b?rhySvg(p,{syl:P.syl[b],ts:false}).replace('<svg ','<svg style="width:90.8%;margin-left:9.2%" '):rhySvg(p,{syl:P.syl[b]})).join(''):''}
+function sc4Mic(){const e=$('#scNote'),w=$('#scIn');if(!e||!w)return;const f=mode==='live'&&frames[frames.length-1];
+ if(f&&f.m!=null){const r=Math.round(f.m),i=scPcs().has((r%12+12)%12);e.textContent=scName(f.m);e.className=i?'in':'out';w.textContent=lr(i?'scIn':'scOut');w.className='scIn '+(i?'in':'out')}else{e.textContent='–';e.className='';w.textContent='';w.className='scIn'}}
+
+const SCU=[
+ {t:'sc1t',bpm:[100,60,180],h(){return`<p>${lr('sc1a')}</p><ul class="scSyl">${[1,2,3,4,5].map(i=>`<li>${lr('scR'+i)}</li>`).join('')}</ul><p>${lr('sc1b')}</p>
+  <div class="rhOpt">${scBpmSel(this)}</div><p class="ciN" id="scCi"></p><div class="rdFig" id="scFig"></div>
+  <p class="earRes no" id="scMsg" hidden></p><div class="earBtns"><button type="button" class="pri" id="scGo">${lr('play')}</button><button type="button" id="scNew">${lr('newRhy')}</button></div><p class="note stCr">${lr('credit')}</p>`},
+  init(){const draw=()=>{$('#scFig').innerHTML=rhySvg(S1.P.pats[0],{syl:S1.P.syl[0]})};if(!S1.P)S1.P=scPhrase([scBar()]);draw();
+   SC.go=()=>scGo({S:scSty('swing'),bpm:scBpm(),vol:.75,cyc:2,ev:()=>scEv(S1.P.pats[0],S1.P.ms[0],0),
+    frame:u=>{if(u<0)return;const cp=u%8;$('#scCi').textContent=lr(cp<4?'scListen':'scYou1');scHi($('#scFig .rhSvg'),S1.P.pats[0],cp%4)},end:()=>scHi($('#scFig .rhSvg'),S1.P.pats[0],-1)});
+   $('#scNew').onclick=()=>{const was=SCB.on||SCB.starting;scStop();S1.P=scPhrase([scBar()]);draw();if(was)SC.go()}}},
+ {t:'sc2t',bpm:[80,50,160],h(){return`<p>${lr('sc2a')}</p><p>${lr('sc2b')}</p><div class="rhOpt">${segH('scSub',[['8',lr('scS8')],['3',lr('scS3')],['16',lr('scS16')]],SC.sub)}${scBpmSel(this)}<label class="earHide"><input type="checkbox" id="scGd"${SC.guide?' checked':''}> ${lr('scGuide')}</label></div>
+  <p class="ciN" id="scCi"></p><div class="rdFig" id="scFig"></div><p class="earRes no" id="scMsg" hidden></p>
+  <div class="earBtns"><button type="button" class="pri" id="scGo">${lr('play')}</button><button type="button" id="scNew">${lr('scNewA')}</button></div>
+  <button type="button" class="pad" id="scPad">${lr('pad')}</button><p class="earRes" id="scRes"></p><p class="note">${lr('sc2Tip')}</p><p class="note">${lr('latNote')}</p><p class="note stCr">${lr('credit')}</p>`},
+  init(){const draw=()=>{$('#scFig').innerHTML=acSvg(S2.P);S2.res=[];S2.extra=0;S2.mk={};sc2Show()};if(!S2.P||S2.P.sub!==SC.sub)S2.P=scAcc(SC.sub);draw();
+   SC.go=()=>{const P=S2.P,bd=60/scBpm(),T=P.acc.map(j=>acT(P,j)),mg=Math.min(...T.map((t,i)=>(i<T.length-1?T[i+1]:T[0]+4)-t))*bd;S2.res=[];S2.extra=0;S2.mk={};sc2Show();
+    scGo({S:typeof SCDR[P.sub]==='string'?scSty(SCDR[P.sub]):SCDR[P.sub],bpm:scBpm(),vol:.55,cyc:1,kw:Math.min(.22,Math.max(.07,mg*.5)),okw:Math.min(.09,Math.max(.05,mg*.3)),
+     ev:()=>Array.from({length:P.n},(_,j)=>({b:acT(P,j),k:P.acc.includes(j)?'a':'g',i:j})),onKey:sc2Res,
+     frame:u=>{if(u<0)return;$('#scCi').textContent='';const cp=u%4;let cur=-1;for(let j=0;j<P.n;j++)if(acT(P,j)<=cp+1e-9)cur=j;document.querySelectorAll('#scFig .ri').forEach(e=>e.classList.toggle('now',+e.dataset.i===cur))},
+     end:()=>document.querySelectorAll('#scFig .ri').forEach(e=>e.classList.remove('now'))});sc2Show()};
+   $('#scNew').onclick=()=>{const was=SCB.on||SCB.starting;scStop();S2.P=scAcc(SC.sub);draw();if(was)SC.go()};
+   $('#scSub').onclick=e=>{const b=e.target.closest('button');if(!b)return;SC.sub=b.dataset.v;scSave();S2.P=scAcc(SC.sub);scUnit()};
+   $('#scGd').onchange=e=>{SC.guide=e.target.checked;scSave();S2.res=[];S2.extra=0;S2.mk={};sc2Show()};
+   padBind(t=>{const O=SCB.on;if(!O)return;let b=null,bd=9;O.keys.forEach(k=>{if(k.d===undefined&&Math.abs(t-k.t)<=O.kw&&Math.abs(t-k.t)<Math.abs(bd)){b=k;bd=t-k.t}});if(b){b.d=bd;sc2Res(b)}else if(t>O.t0-O.kw){S2.extra++;sc2Show()}},'scPad')}},
+ {t:'sc3t',bpm:[80,60,120],h(){const N=bluNotes(scK());return`<p>${lr('sc3a')}</p><p>${lr('sc3b')}</p><div class="rhOpt">${scKeySeg()}</div>
+  <div class="rdFig" id="scFig">${staffSvg({clef:'g',notes:N.map(n=>({s:n.s,k:'w',acc:n.acc,lab:n.nm})),tap:1,spu:4.6})}</div><p class="scDeg">${N.map(n=>n.g).join(' · ')}</p>
+  <div class="earBtns"><button type="button" class="pri" id="scUp">${lr('scUpDn')}</button><button type="button" id="scSing">${lr('scSing')}</button><button type="button" id="scHear" hidden>${lr('scHear')}</button><button type="button" class="pri" id="scAgain" hidden>${lr('again')}</button></div>
+  <label class="earHide"><input type="checkbox" id="scAuto"${SC.auto?' checked':''}> ${lr('scAuto')}</label><p class="note" id="scHow3" hidden>${lr('scSingHow')}</p>
+  <p class="earQ" id="scLv"></p><div class="meter" id="scMeter" hidden><i id="scNeedle"></i></div><div class="mlab" id="scMlab" hidden><span>${lr('scLow')}</span><span>${lr('scHigh')}</span></div>
+  <p class="earRes" id="scRes"></p><p class="earRes no" id="scMsg" hidden></p><p class="note">${lr('scEar')}</p>`},
+  init(el){const N=bluNotes(scK());SC.go=()=>{};tapNotes(el,N.map(n=>({s:n.s,acc:n.acc==='♮'?'':n.acc})));
+   $('#scUp').onclick=async()=>{const tk=++SC.upTok,seq=N.concat(N.slice(0,-1).reverse()),fig=$('#scFig');for(let i=0;i<seq.length;i++){if(!fig.isConnected||tk!==SC.upTok||document.body.dataset.cat!=='scat')return;const j=i<N.length?i:2*N.length-2-i;fig.querySelectorAll('.nt').forEach((x,k)=>x.classList.toggle('sel',k===j));playM(seq[i].m);await new Promise(r=>setTimeout(r,430))}if(fig.isConnected)sc3Ui()};
+   $('#scSing').onclick=async()=>{if(S3.on){S3.on=false;scMicOff();return sc3Ui()}scMsg('');if(!await scMicOn())return;Object.assign(S3,{on:true,idx:0,hold:0,done:false});sc3Ui();if(SC.auto)playM(N[0].m)};
+   $('#scAgain').onclick=()=>{Object.assign(S3,{idx:0,hold:0,done:false});sc3Ui();if(SC.auto)playM(N[0].m)};
+   $('#scHear').onclick=()=>{if(!S3.done)playM(N[S3.idx].m)};
+   $('#scAuto').onchange=e=>{SC.auto=e.target.checked;scSave()};
+   if(S3.on&&mode!=='live')S3.on=false;sc3Ui()}},
+ {t:'sc4t',bpm:[90,60,140],h(){const K=scK(),call=SC.m4==='call';return`<p>${lr('sc4a')}</p><div class="rhOpt">${scKeySeg()}</div>
+  <div class="scForm" id="scForm">${FORM.map((c,i)=>`<div class="${call&&i%4<2?'call':''}"><span>${K.ch[c]}</span><small>${['I7','IV7','V7'][c]}</small></div>`).join('')}</div>${call?`<p class="note">${lr('scCallLeg')}</p>`:''}
+  <p>${lr('sc4b')}</p>${segH('scM4',[['call',lr('m4call')],['free',lr('m4free')]],SC.m4)}
+  <div class="rhOpt">${scBpmSel(this)}<label class="stVol">${lr('vol')} <input type="range" id="scVol" min="0.1" max="1" step="0.05" value="${SC.vol}"></label></div>
+  <p class="ciN" id="scCi"></p><div class="scLick" id="scLick"></div><p class="earRes no" id="scMsg" hidden></p>
+  <div class="earBtns"><button type="button" class="pri" id="scGo">${lr('play')}</button><button type="button" id="scMic">${lr(SC.mic?'micOff':'micOn')}</button></div>
+  <div class="stNote"><b id="scNote">–</b><span id="scIn" class="scIn"></span></div><p class="note">${lr('scEar')}</p><p class="note stCr">${lr('credit')} · ${lr('scSynth')}</p>`},
+  init(){const bx=[...document.querySelectorAll('#scForm div')];
+   SC.go=()=>scGo({S:scSty('shuffle'),bpm:scBpm(),vol:SC.vol,cyc:12,ev:sc4Ev,
+    frame:(u,O)=>{if(u<0)return;const k=Math.floor(u/48),cp=u-k*48,bar=Math.floor(cp/4);bx.forEach((d,i)=>d.classList.toggle('now',i===bar));
+     if(SC.m4!=='call'){$('#scCi').textContent='';return}const j=Math.floor(bar/4),p=cp-j*16,L=O.lk[k];$('#scCi').textContent=lr(p<8?'scListen':'scYou4');
+     if(L){const id=k+'-'+j;if(O.shown!==id){O.shown=id;sc4Lick(L[j])}const sv=document.querySelectorAll('#scLick .rhSvg');L[j].pats.forEach((pat,bi)=>scHi(sv[bi],pat,p<8&&Math.floor(p/4)===bi?p%4:-1))}},
+    end:()=>{bx.forEach(d=>d.classList.remove('now'));document.querySelectorAll('#scLick .rhSvg').forEach(s=>s.querySelectorAll('.now').forEach(e=>e.classList.remove('now')))}});
+   $('#scM4').onclick=e=>{const b=e.target.closest('button');if(!b)return;SC.m4=b.dataset.v;scSave();scUnit()};
+   $('#scVol').oninput=e=>{SC.vol=+e.target.value;if(SCB.on)SCB.on.mg.gain.setTargetAtTime(SC.vol,SCB.on.c.currentTime,.03)};$('#scVol').onchange=scSave;
+   $('#scMic').onclick=async()=>{const re=SCB.on||SCB.starting;scStop();if(SC.mic)scMicOff();else await scMicOn();$('#scMic').textContent=lr(SC.mic?'micOff':'micOn');sc4Mic();if(re&&SC.u===3&&document.body.dataset.cat==='scat')SC.go();scLoop()};
+   sc4Mic();scLoop()}}];
+function scRender(){scStop();padBind(null);if(!SC.done.includes(SC.u)){SC.done.push(SC.u);scSave()}
+ $('#scWrap').innerHTML=`<p class="how">${lr('scHow')}</p><div class="steps" role="tablist" aria-label="${lr('cat_scat')}">${SCU.map((x,i)=>`<button type="button" role="tab" data-i="${i}" aria-selected="${i===SC.u}" class="${SC.done.includes(i)?'dn':''}"><span>${i+1}</span>${lr(x.t)}</button>`).join('')}</div>
+ <article class="earCard rdCard" id="scCard"><h3 class="h3">${SC.u+1}. ${lr(SCU[SC.u].t)}</h3><div id="scBody"></div></article>`;
+ $('#scWrap .steps').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.i===SC.u)return;S3.on=false;if(SC.mic)scMicOff();SC.u=+b.dataset.i;scSave();scRender()};
+ scUnit();const cur=$('#scWrap .steps [aria-selected=true]');cur&&cur.scrollIntoView({block:'nearest',inline:'center'})}
+function scUnit(){scStop();padBind(null);const U=SCU[SC.u],el=$('#scBody');if(SC.u!==2&&SC.u!==3&&SC.mic)scMicOff();el.innerHTML=U.h();U.init(el);scBind()}
+/* ── 첫 화면(카테고리 카드)과 이동: 주소 #ana #ear #read #rhy #sty #scat (폰 뒤로 가기 지원) ── */
 const CAT={ana:{ic:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',c:'acc'},
  ear:{ic:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',c:'teal'},
  read:{ic:'<path d="M3 7h18M3 11h18M3 15h18M3 19h18"/><ellipse cx="9" cy="13" rx="2.6" ry="2" transform="rotate(-18 9 13)"/><path d="M11.4 12.4V4.5"/>',c:'amb'},
  rhy:{ic:'<path d="M7 21l3-17h4l3 17z"/><path d="M12 15l5-9"/><path d="M5 21h14"/>',c:'red'},
- sty:{ic:'<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M6 3l5 6M18 3l-5 6"/>',c:'acc'}};
+ sty:{ic:'<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M6 3l5 6M18 3l-5 6"/>',c:'acc'},
+ scat:{ic:'<path d="M4 5h16v10H10l-5 4v-4H4z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/>',c:'teal'}};
 $('#s-home').appendChild($('#quote'));/* 첫 화면: 메뉴 카드가 먼저, 오늘의 한마디는 그 아래 */
 $('#homeGrid').innerHTML=`<p class="homeHi">${lr('homeHi')}</p>`+Object.entries(CAT).map(([k,v])=>`<a class="homeCard" href="#${k}" data-c="${k}"><span class="hic ${v.c}"><svg viewBox="0 0 24 24" aria-hidden="true">${v.ic}</svg></span><span><b>${lr('cat_'+k)}</b><small>${lr('cat_'+k+'_d')}</small></span></a>`).join('');
 $('#homeBtn').textContent=lr('homeBack');let prevCat=null,fromHome=false;/* 첫 화면에서 카드로 들어왔을 때만 '처음으로'=뒤로 가기(기록이 쌓이지 않게), 그 밖(주소로 바로 옴·다른 화면 거침)은 첫 화면으로 이동 */
 $('#homeBtn').onclick=()=>{if(fromHome)history.back();else location.hash=''};
 function route(){const h=(location.hash||'').slice(1),cat=CAT[h]?h:'home';fromHome=prevCat==='home'&&cat!=='home';prevCat=cat;document.body.dataset.cat=cat;$('#catT').textContent=cat==='home'?'':lr('cat_'+cat);$('#crumb').hidden=cat==='home';
- if(cat!=='rhy'){beatStop();sndStop();RHP++}if(cat!=='sty'){styStop();padBind(null);if(ST.mic){ST.mic=false;if(mode==='live')stopLive()}}if(cat!=='ana'&&playing)stopPlay(true);if((cat==='home'||cat==='read'||cat==='rhy'||cat==='sty')&&mode==='live')stopLive();
+ if(cat!=='rhy'){beatStop();sndStop();RHP++}if(cat!=='sty'){styStop();padBind(null);if(ST.mic){ST.mic=false;if(mode==='live')stopLive()}}if(cat!=='scat'){scStop();S3.on=false;if(SC.mic){SC.mic=false;if(mode==='live')stopLive()}}if(cat!=='ana'&&playing)stopPlay(true);if((cat==='home'||cat==='read'||cat==='rhy'||cat==='sty'||cat==='scat')&&mode==='live')stopLive();
  if(cat==='ana')show(document.querySelector(`#tabs [data-t="${anaTab}"]`)?anaTab:'pitch');else show(cat);
- if(cat==='read')rdRender();if(cat==='rhy')rhRender();if(cat==='sty')stRender();const ls=$('#langSw a');if(ls)ls.href=ls.dataset.b+location.search+(cat==='home'?'':'#'+cat);/* 언어를 바꿔도 같은 화면으로 */window.scrollTo(0,0)}
+ if(cat==='read')rdRender();if(cat==='rhy')rhRender();if(cat==='sty')stRender();if(cat==='scat')scRender();const ls=$('#langSw a');if(ls)ls.href=ls.dataset.b+location.search+(cat==='home'?'':'#'+cat);/* 언어를 바꿔도 같은 화면으로 */window.scrollTo(0,0)}
 addEventListener('hashchange',route);
-window.KW_LEARN={sty:()=>ST.on&&{t0:ST.on.t0,keys:ST.on.keys.map(k=>k.t),sd:ST.on.sd,kw:ST.on.kw,n:ST.on.N},drums:()=>!!DR.buf,rhyRun:()=>RH.run&&{t0:RH.run.t0,on:RH.run.on,end:RH.run.end},now:()=>tctx&&tctx.currentTime,lat:()=>tctx?latency(tctx):0,pat:()=>RH.pat};
+window.KW_LEARN={sc:()=>SCB.on&&{t0:SCB.on.t0,bd:SCB.on.bd,keys:SCB.on.keys.map(k=>k.t),kw:SCB.on.kw},scS:()=>({p1:S1.P,p2:S2.P,s3:{...S3},lk:SCB.on&&SCB.on.lk}),sty:()=>ST.on&&{t0:ST.on.t0,keys:ST.on.keys.map(k=>k.t),sd:ST.on.sd,kw:ST.on.kw,n:ST.on.N},drums:()=>!!DR.buf,rhyRun:()=>RH.run&&{t0:RH.run.t0,on:RH.run.on,end:RH.run.end},now:()=>tctx&&tctx.currentTime,lat:()=>tctx?latency(tctx):0,pat:()=>RH.pat};
 route();
 /* 계정·선생님 화면(아래 스크립트, teacher.js)이 쓰는 연결 고리. 분석 값은 읽기만 한다. */
 window.KW={soundRec,stats,quality,nName,mmss,say,fit,drawTrace,loadBlob,frames:()=>frames,mode:()=>mode,fileDur:()=>fileDur,spectro:()=>spectroOff,colors:()=>C,
