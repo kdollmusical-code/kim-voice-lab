@@ -2291,11 +2291,11 @@ function scUnit(){scStop();padBind(null);const U=SCU[SC.u],el=$('#scBody');if(SC
 /* Kim이 정한 4개(2026-12-06): ① '위' 1-2-3-4-5-4-3-2-1 ② 'Mia' 같은 음계, 돌아온 마지막 도에만 'Mi' ③ '우-이' 1-2-3-4는 우, 5-4-3-2-1은 이 ④ 1-2-3-4-5-4-3-2-1 두 번 이어서. ly(i,n)=그 음에 붙는 소리 */
 const S9=[0,2,4,5,7,5,4,2,0];
 const VPAT=[{id:'wi',ly:i=>i?'':lr('vcLyWi'),ext:true,iv:S9}/* 첫 음만 '위', 나머지는 가사 연장선 '위 ———'(Kim 2026-12-07) */,{id:'mia',ly:(i,n)=>i===n-1?'Mi':'Mia',iv:S9},{id:'ui',ly:i=>lr(i<4?'vcLyU':'vcLyI'),iv:S9},{id:'x2',ly:null,iv:S9.concat(S9.slice(1)),re:[8]}];
-const VC={pat:'wi',mode:'with',voice:'f',start:60,steps:7,down:true,bpm:100,vol:.8,mic:false,on:null,starting:0,tok:0,raf:0};
+const VC={pat:'wi',mode:'with',voice:'f',start:57,steps:12,/* 기본 = 위·함께 치기·A3(남성 C3)·12번·♩=140·내려오기(Kim 2026-12-08) */down:true,bpm:140,vol:.8,mic:false,on:null,starting:0,tok:0,raf:0};
 try{const o=JSON.parse(localStorage.getItem('kw-voc')||'{}');['pat','mode','voice','start','steps','down','bpm','vol'].forEach(k=>{if(o[k]!=null)VC[k]=o[k]})}catch(e){}
 if(!VPAT.some(p=>p.id===VC.pat))VC.pat='wi';if(VC.mode!=='echo')VC.mode='with';if(VC.voice!=='m')VC.voice='f';
-if(!(Number.isInteger(VC.start)&&VC.start>=45&&VC.start<=72))VC.start=VC.voice==='m'?48:60;if(!(Number.isInteger(VC.steps)&&VC.steps>=2&&VC.steps<=12))VC.steps=7;
-VC.down=VC.down!==false;if(!(VC.bpm>=60&&VC.bpm<=160))VC.bpm=100;VC.bpm=Math.round(VC.bpm/10)*10;if(!(VC.vol>=.1&&VC.vol<=1))VC.vol=.8;
+if(!(Number.isInteger(VC.start)&&VC.start>=45&&VC.start<=72))VC.start=VC.voice==='m'?48:57;if(!(Number.isInteger(VC.steps)&&VC.steps>=2&&VC.steps<=12))VC.steps=12;
+VC.down=VC.down!==false;if(!(VC.bpm>=60&&VC.bpm<=160))VC.bpm=140;VC.bpm=Math.round(VC.bpm/10)*10;if(!(VC.vol>=.1&&VC.vol<=1))VC.vol=.8;
 const vcSave=()=>lsPut('kw-voc',{pat:VC.pat,mode:VC.mode,voice:VC.voice,start:VC.start,steps:VC.steps,down:VC.down,bpm:VC.bpm,vol:VC.vol});
 const vcPat=()=>VPAT.find(p=>p.id===VC.pat)||VPAT[0];
 const vcPatLab=p=>({wi:lr('vcLyWi'),mia:'Mia',ui:lr('vcLyU')+'-'+lr('vcLyI'),x2:lr('vcX2')})[p.id]||p.id;
@@ -2388,7 +2388,7 @@ function vcRender(){vcStop();if(!isMem()&&!FREE.voc.includes(VC.pat))VC.pat=FREE
  <p class="note">${lr(VC.mode==='with'?'vcWithNote':'vcEchoNote')}</p><p class="note">${lr('vcRest')}</p><p class="note stCr">${lr('pnCredit')}</p></article>`;
  vcFig(VC.start);$('#vcCnt').textContent='';$('#vcCard').classList.toggle('mic',VC.mic);
  const re=f=>e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);vcSave();vcRender()};
- $('#vcV').onclick=re(v=>{if(v!==VC.voice){VC.voice=v;VC.start=v==='m'?48:60}});$('#vcP').onclick=e=>{const b=e.target.closest('button');if(b&&!isMem()&&!FREE.voc.includes(b.dataset.v))return gate();re(v=>VC.pat=v)(e)};$('#vcM').onclick=re(v=>VC.mode=v);
+ $('#vcV').onclick=re(v=>{if(v!==VC.voice){VC.voice=v;VC.start=v==='m'?48:57}});$('#vcP').onclick=e=>{const b=e.target.closest('button');if(b&&!isMem()&&!FREE.voc.includes(b.dataset.v))return gate();re(v=>VC.pat=v)(e)};$('#vcM').onclick=re(v=>VC.mode=v);
  $('#vcStart').onchange=e=>{VC.start=+e.target.value;vcSave();vcRender()};$('#vcSteps').onchange=e=>{VC.steps=+e.target.value;vcSave();vcRender()};$('#vcBpm').onchange=e=>{VC.bpm=+e.target.value;vcSave();vcRender()};
  $('#vcDown').onchange=e=>{VC.down=e.target.checked;vcSave();vcRender()};
  $('#vcVol').oninput=e=>{VC.vol=+e.target.value;if(VC.on)VC.on.mg.gain.setTargetAtTime(VC.vol,VC.on.c.currentTime,.03)};$('#vcVol').onchange=vcSave;
