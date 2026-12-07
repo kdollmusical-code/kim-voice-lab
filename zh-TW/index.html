@@ -517,6 +517,7 @@ main section[hidden]{display:none}
   <div class="fig roll" id="rollFig" hidden><canvas id="cvRoll"></canvas></div>
   <div class="earBtns"><button type="button" id="earPlay">▶ 聽題目</button><button type="button" id="earNext">下一題</button></div>
   <div class="earChoices" id="earChoices"></div>
+  <div class="earMicN" id="earMicN" hidden><p>要開麥克風，才能知道唱得對不對</p><button type="button" id="earMic" class="pri"><span aria-hidden="true">●</span> 開麥克風來評分</button></div>
   <p class="earLive" id="earLive"></p>
   <div class="meter" id="earMeter"><i id="earNeedle"></i></div>
   <p class="earRes" id="earRes"></p>
@@ -661,6 +662,7 @@ button.big{min-height:52px!important;padding:0 28px!important;font-size:17px!imp
 .earChoices button{justify-content:center}
 .earChoices button.right{background:var(--teal);color:var(--onc)}.earChoices button.wrong{background:var(--red);color:var(--onc)}
 .earLive{min-height:1.4em;margin:6px 0;color:var(--mut)}
+.earMicN{margin:4px 0 8px}.earMicN p{margin:0 0 8px;color:var(--ink);font-weight:700}.earMicN[hidden]{display:none}
 #earMeter{margin:8px auto 4px;max-width:420px}
 .earRes{min-height:1.6em;margin:10px 0 0;font-weight:700;font-size:17px;color:var(--teal)}
 .earRes.no{color:var(--red)}
@@ -1102,8 +1104,11 @@ function newQ(silent){const[lo,hi]=earRange();EAR.hold=0;$('#earNext').classList
  if(!silent)playQ()}
 function playQ(){if(EAR.target==null)return newQ();if(EAR.mode==='chord')return playChord(EAR.ch.ns);if(EAR.mode==='melody')playNotes(EAR.seq,.7/earSpd);else if(EAR.mode==='match')playNotes([EAR.target],1.2);else if(EAR.mode==='interval')playNotes([EAR.ref],1.2);else playNotes([EAR.ref,EAR.target],.9)}
 function earScore(ok){EAR.tries++;if(ok)EAR.right++;$('#earScore').textContent=`答對 ${EAR.right} / ${EAR.tries}`}
+
+function earMicUI(){const el=$('#earMicN');if(!el)return;el.hidden=EAR.mode==='listen'||EAR.mode==='chord'||mode==='live';if(mode==='live')el.querySelector('p').textContent='要開麥克風，才能知道唱得對不對'}
+$('#earMic').addEventListener('click',()=>{if(mode!=='live')startLive()});earMicUI();
 $('#earPlay').addEventListener('click',playQ);$('#earNext').addEventListener('click',()=>newQ());
-$('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));EAR.target=null;$('#earQ').textContent='按「聽題目」開始';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen'||EAR.mode==='chord';$('#earOct').hidden=EAR.mode==='listen'||EAR.mode==='chord';$('#earSpdW').hidden=EAR.mode!=='melody';$('#earNext').classList.remove('pri');$('#rollFig').hidden=true;earStaff(null)});
+$('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));earMicUI();EAR.target=null;$('#earQ').textContent=EAR.mode==='listen'||EAR.mode==='chord'?'按「聽題目」後，下方會出現答案按鈕，選好就馬上知道對不對':'按「聽題目」開始';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen'||EAR.mode==='chord';$('#earOct').hidden=EAR.mode==='listen'||EAR.mode==='chord';$('#earSpdW').hidden=EAR.mode!=='melody';$('#earNext').classList.remove('pri');$('#rollFig').hidden=true;earStaff(null)});
 $('#earChoices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||EAR.done)return;EAR.done=true;
  if(EAR.mode==='chord'){const ok=+b.dataset.q===EAR.ch.q;b.classList.add(ok?'right':'wrong');if(!ok)$(`#earChoices [data-q="${EAR.ch.q}"]`).classList.add('right');$('#earRes').textContent=ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]:lr('wrongIs',{a:lr('cq_'+CQ[EAR.ch.q][0])});$('#earRes').className='earRes'+(ok?'':' no');$('#earT').textContent=lr('cq_'+CQ[EAR.ch.q][0])+' · '+lr('eRoot',{n:nName(EAR.ch.r).replace('#','♯')});$('#earT').classList.add('sm');earScore(ok);$('#earNext').classList.add('pri');playChord(EAR.ch.ns);return}
  const ok=+b.dataset.i===EAR.iv;b.classList.add(ok?'right':'wrong');if(!ok)$(`#earChoices [data-i="${EAR.iv}"]`).classList.add('right');
@@ -1230,13 +1235,16 @@ async function micRetry(){liveRetry=true;const old=stream;try{old&&old.getTracks
   stream=s2;try{liveSrc&&liveSrc.disconnect()}catch(e){}liveSrc=ctx.createMediaStreamSource(s2);liveSrc.connect(an);liveT0=performance.now();liveLoud=false}
  catch(e){if(mode==='live'&&stream===old)say('麥克風沒有收到聲音。請確認沒有其他 App 正在使用麥克風，重新整理畫面後再開啟一次。還是不行的話，請到裝置的「設定」確認這個瀏覽器已允許使用麥克風。',true)}}
 function micSilent(){liveLoud=true;if(!liveRetry){micRetry();return}say('麥克風沒有收到聲音。請確認沒有其他 App 正在使用麥克風，重新整理畫面後再開啟一次。還是不行的話，請到裝置的「設定」確認這個瀏覽器已允許使用麥克風。',true)}
-async function startLive(){liveRetry=false;specTop=-200;specFixed=false;specT=0;try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
+
+let liveP=null;
+function startLive(){if(mode==='live')return Promise.resolve();if(!liveP)liveP=startLive0().finally(()=>{liveP=null});return liveP}
+async function startLive0(){liveRetry=false;specTop=-200;specFixed=false;specT=0;try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
  soundRec();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();liveT0=performance.now();liveLoud=false;liveSrc=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=FS;an.smoothingTimeConstant=0;liveSrc.connect(an);tbuf=new Float32Array(FS);
- stopPlay(true);if(mode==='file'){frames=[];spectroOff=null;playBuf=null;cursor=null;lastBlob=null}tOff=frames.length?frames[frames.length-1].t+1-ctx.currentTime:0;$('#player').hidden=true;document.body.classList.remove('hasPlayer');fStep=3;mode='live';lastBlob=null;liveFrom=frames.length;liveSes=session;changed();$('#micBtn').textContent='■ 停止';$('#micBtn').classList.add('on');say(START[Math.floor(Math.random()*START.length)]+' · 請在安靜的地方、不要戴耳機，嘴巴和手機保持約 30 公分');
+ stopPlay(true);if(mode==='file'){frames=[];spectroOff=null;playBuf=null;cursor=null;lastBlob=null}tOff=frames.length?frames[frames.length-1].t+1-ctx.currentTime:0;$('#player').hidden=true;document.body.classList.remove('hasPlayer');fStep=3;mode='live';lastBlob=null;liveFrom=frames.length;liveSes=session;changed();$('#micBtn').textContent='■ 停止';$('#micBtn').classList.add('on');earMicUI();say(START[Math.floor(Math.random()*START.length)]+' · 請在安靜的地方、不要戴耳機，嘴巴和手機保持約 30 公分');
  const{x,w,h}=fit($('#cvSpec'));x.fillStyle=C.paper;x.fillRect(0,0,w,h);loop()}
- catch(e){say('這個畫面無法使用麥克風。請用「分析錄音檔」上傳語音備忘錄，或到以 https 網址發布的版本使用即時功能。',true)}}
-function stopLive(){for(let i=frames.length-1;i>=0&&!frames[i].g;i--)deGlitch(i);mode=frames.length?'stopped':'idle';cancelAnimationFrame(raf);try{stream&&stream.getTracks().forEach(t=>t.stop());ctx&&ctx.close()}catch(e){}try{const a=navigator.audioSession;if(a&&a.type==='play-and-record')a.type='auto'}catch(e){}$('#micBtn').textContent='● 即時分析';$('#micBtn').classList.remove('on');updLive(null);say(session>=60?`練習了 ${Math.round(session/60)} 分鐘，辛苦了！${END[Math.floor(Math.random()*END.length)]}`:'已停止・可以在各分頁查看到目前為止的紀錄');renderTab();try{dispatchEvent(new CustomEvent('kw:livestop',{detail:{session:session-liveSes,from:liveFrom}}))}catch(e){}}
+ catch(e){const en=document.body.dataset.cat==='ear'&&$('#earMicN p');if(en)en.textContent='無法使用麥克風。請到瀏覽器設定確認這個網站可以使用麥克風，再按一次';say('這個畫面無法使用麥克風。請用「分析錄音檔」上傳語音備忘錄，或到以 https 網址發布的版本使用即時功能。',true)}}
+function stopLive(){for(let i=frames.length-1;i>=0&&!frames[i].g;i--)deGlitch(i);mode=frames.length?'stopped':'idle';cancelAnimationFrame(raf);try{stream&&stream.getTracks().forEach(t=>t.stop());ctx&&ctx.close()}catch(e){}try{const a=navigator.audioSession;if(a&&a.type==='play-and-record')a.type='auto'}catch(e){}$('#micBtn').textContent='● 即時分析';$('#micBtn').classList.remove('on');earMicUI();updLive(null);say(session>=60?`練習了 ${Math.round(session/60)} 分鐘，辛苦了！${END[Math.floor(Math.random()*END.length)]}`:'已停止・可以在各分頁查看到目前為止的紀錄');renderTab();try{dispatchEvent(new CustomEvent('kw:livestop',{detail:{session:session-liveSes,from:liveFrom}}))}catch(e){}}
 $('#micBtn').addEventListener('click',()=>mode==='live'?stopLive():startLive());
 $('#resetBtn').addEventListener('click',()=>{if(mode==='live')stopLive();stopPlay(true);frames=[];spectroOff=null;playBuf=null;cursor=null;$('#player').hidden=true;document.body.classList.remove('hasPlayer');mode='idle';recent=[];readout(null);lastBlob=null;say('紀錄已清除');renderTab();renderSum();changed()});
 
