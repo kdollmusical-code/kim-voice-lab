@@ -16,7 +16,7 @@ const SEP=ZH?'・':' · ',QM=ZH?'？':'?',PO=ZH?'（':' (',PC=ZH?'）':')';/* �
 ko:{title:"노래 게시판",all:"전체",mine:"내 노래",mod:"관리",post:"＋ 내 노래 올리기",more:"더 보기",loading:"불러오는 중…",empty:"아직 올라온 노래가 없어요. 첫 노래를 올려 볼까요?",emptyG:"이 장르에는 아직 노래가 없어요.",emptyMine:"아직 올린 노래가 없어요.",
  gateH:"노래 게시판은 가입한 회원만 들을 수 있어요",gateP:"회원끼리 장르별로 부른 노래를 올리고, 표정 이모티콘과 응원 문구로 서로 응원해요. 노래는 로그인해 동의한 회원에게만 보여요(이메일로 가입하면 누구나 회원이 될 수 있어요).",gateGo:"가입 · 로그인",gateC:"동의 화면 열기",loadFail:"서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.",retry:"다시 시도",
  g_musical:"뮤지컬",g_kpop:"K-pop",g_mando:"華語",g_pop:"팝",g_ballad:"발라드",g_jazz:"재즈",g_rnb:"R&B·소울",g_classical:"클래식·가곡",g_other:"그 밖",
- r_heart:"좋아요",r_wow:"놀라워요",r_moved:"감동이에요",r_clap:"박수",r_fire:"멋져요",r_note:"음정이 좋아요",share:"인스타 공유",shH:"인스타그램에 공유하기",shP:"내 노래를 세로 영상(9:16)으로 만들어 스토리·릴스·메시지(DM)로 보낼 수 있어요. 영상은 이 기기 안에서만 만들어져요.",shLen:"길이",shSec:"{n}초",shFull:"전체 {d}",shStart:"시작 위치",shNick:"영상에 내 별명 넣기",shCopy:"시판 반주(MR)가 들어간 영상은 인스타그램에서 소리가 꺼지거나 내려갈 수 있어요.",shGo:"영상 만들기",shMaking:"영상을 만드는 중이에요… 화면을 켜 둔 채 기다려 주세요 ({s}초)",shDone:"영상이 만들어졌어요.",shShare:"공유하기 (인스타그램)",shSave:"영상 저장",shTip:"공유 창에서 Instagram을 고른 뒤 스토리·릴스·메시지를 고르세요. 목록에 없으면 영상을 저장하고 인스타그램 앱의 +에서 올려 주세요.",shWebm:"이 기기에서는 webm 영상으로 만들어져 인스타그램이 받지 않을 수 있어요. iPhone Safari나 최신 Chrome에서 해 보세요.",shNo:"이 브라우저는 영상 만들기를 지원하지 않아요. iPhone Safari나 최신 Chrome에서 해 보세요.",shFail:"공유하지 못했어요. 영상 저장으로 해 주세요.",shStall:"이 기기에서 소리가 멈춰 영상을 만들지 못했어요. 화면을 켠 채로 다시 눌러 주세요.",shFoot:"보컬 연습 앱 · 장르별 노래 게시판",shAgain:"다시 만들기",stageL:"✨ 이번 주 무대 · 선생님 추천",stageOn:"이번 주 무대로",stageOff:"무대에서 내리기",stageSet:"이번 주 무대로 정했어요. 7일 동안 맨 위에 보여요.",stageCl:"무대에서 내렸어요.",tchB:"선생님",noNick:"별명 없는 회원",e_reserved:"선생님·앱 이름과 헷갈리는 별명은 쓸 수 없어요.",e_badNick:"보이지 않는 글자는 별명에 쓸 수 없어요.",e_tap:"재생이 막혔어요. ▶를 한 번 더 눌러 주세요.",
+ r_heart:"좋아요",r_wow:"놀라워요",r_moved:"감동이에요",r_clap:"박수",r_fire:"멋져요",r_note:"음정이 좋아요",mlAria:"멜로디 악보 — 위는 오선, 아래는 음 높이 막대",mlLoad:"멜로디를 읽는 중… {p}%",mlNone:"멜로디를 찾지 못했어요(소리가 작거나 반주가 클 수 있어요).",mlErr:"멜로디를 읽지 못했어요.",mlRange:"음역 {lo}~{hi}",mlNow:"지금 {n}",mlTip:"부른 소리를 이 기기에서 읽어 반음 단위로 가장 가까운 음을 보여 줘요(음정 채점이 아니에요). 반주가 큰 노래는 악보 표시가 실제와 다를 수 있어요(무반주가 가장 정확).",shMl:"영상에 멜로디 악보 넣기",shMlWait:"멜로디를 읽는 중… {p}%",share:"인스타 공유",shH:"인스타그램에 공유하기",shP:"내 노래를 세로 영상(9:16)으로 만들어 스토리·릴스·메시지(DM)로 보낼 수 있어요. 영상은 이 기기 안에서만 만들어져요.",shLen:"길이",shSec:"{n}초",shFull:"전체 {d}",shStart:"시작 위치",shNick:"영상에 내 별명 넣기",shCopy:"시판 반주(MR)가 들어간 영상은 인스타그램에서 소리가 꺼지거나 내려갈 수 있어요.",shGo:"영상 만들기",shMaking:"영상을 만드는 중이에요… 화면을 켜 둔 채 기다려 주세요 ({s}초)",shDone:"영상이 만들어졌어요.",shShare:"공유하기 (인스타그램)",shSave:"영상 저장",shTip:"공유 창에서 Instagram을 고른 뒤 스토리·릴스·메시지를 고르세요. 목록에 없으면 영상을 저장하고 인스타그램 앱의 +에서 올려 주세요.",shWebm:"이 기기에서는 webm 영상으로 만들어져 인스타그램이 받지 않을 수 있어요. iPhone Safari나 최신 Chrome에서 해 보세요.",shNo:"이 브라우저는 영상 만들기를 지원하지 않아요. iPhone Safari나 최신 Chrome에서 해 보세요.",shFail:"공유하지 못했어요. 영상 저장으로 해 주세요.",shStall:"이 기기에서 소리가 멈춰 영상을 만들지 못했어요. 화면을 켠 채로 다시 눌러 주세요.",shFoot:"보컬 연습 앱 · 장르별 노래 게시판",shAgain:"다시 만들기",stageL:"✨ 이번 주 무대 · 선생님 추천",stageOn:"이번 주 무대로",stageOff:"무대에서 내리기",stageSet:"이번 주 무대로 정했어요. 7일 동안 맨 위에 보여요.",stageCl:"무대에서 내렸어요.",tchB:"선생님",noNick:"별명 없는 회원",e_reserved:"선생님·앱 이름과 헷갈리는 별명은 쓸 수 없어요.",e_badNick:"보이지 않는 글자는 별명에 쓸 수 없어요.",e_tap:"재생이 막혔어요. ▶를 한 번 더 눌러 주세요.",
  c1:"고음이 시원해요",c2:"감정이 전해져요",c3:"목소리가 따뜻해요",c4:"음정이 안정적이에요",c5:"리듬감이 좋아요",c6:"발음이 또렷해요",c7:"지난번보다 늘었어요",c8:"계속 듣고 싶어요",c9:"용기 내서 올려 줘서 고마워요",c10:"다음 곡도 기대돼요",
  cheer:"응원 남기기",cheerH:"응원 문구를 골라 주세요 (다시 누르면 취소)",cheerMore:"응원 {n}개 더 보기",close:"닫기",
  play:"재생",pause:"일시정지",seek:"재생 위치",who:"누가 눌렀나요",whoNone:"아직 반응이 없어요.",del:"지우기",delAsk:"이 노래를 지울까요? 되돌릴 수 없어요.",deleted:"지웠어요.",
@@ -28,7 +28,8 @@ ko:{title:"노래 게시판",all:"전체",mine:"내 노래",mod:"관리",post:"�
  proH:"노래 올리기는 프로 회원 기능이에요",proP:"회원은 누구나 노래를 듣고 반응·응원을 남길 수 있어요. 노래 올리기는 프로 회원과 선생님만 할 수 있어요.",
  postH:"내 노래 올리기",genreL:"장르",titleL:"곡 제목",titleNeed:"곡 제목을 적어 주세요.",memoL:"한마디 (선택, 200자까지)",memoPh:"예: 고음 마지막 부분 연습 중이에요!",
  srcL:"노래",recB:"● 녹음하기",recStop:"■ 녹음 끝",recAgain:"다시 녹음",fileB:"파일 고르기 (m4a·mp3)",recNote:"3분이 되면 저절로 멈춰요. 이어폰 반주를 들으며 부르면 반주 소리가 덜 섞여요.",
- srcNeed:"노래를 녹음하거나 파일을 골라 주세요.",tooLong:"3분이 넘어요(지금 {d}). 3분 이내로 잘라서 올려 주세요.",tooBig:"파일이 너무 커요(10MB까지).",badFile:"소리 파일을 읽지 못했어요. m4a·mp3·wav 파일인지 확인해 주세요.",micFail:"마이크를 쓸 수 없어요. 브라우저 설정에서 마이크 허용을 확인해 주세요.",
+ srcNeed:"노래를 녹음하거나 파일을 골라 주세요.",tooLong:"3분이 넘어요(지금 {d}). 3분 이내로 잘라서 올려 주세요.",tooBig:"파일이 너무 커요(10MB까지).",bigIn:"파일이 너무 커요(40MB까지).",tooLongIn:"파일이 너무 길어요. 4분 미만 파일만 고를 수 있어요.",
+ trimH:"올릴 부분 고르기",trimAll:"전체 {d}",trimLong:"3분이 넘는 파일이라 앞 3분을 골라 두었어요. 올릴 부분으로 옮겨 주세요.",trimP:"양쪽 손잡이를 끌거나 ◀ ▶ 버튼으로 0.5초씩 옮겨요. 파형을 누르면 그 자리부터 들려요. 고른 부분만 올라가요(3분까지).",trimS:"시작",trimE:"끝",trimLen:"길이",trimMax:"3분까지",trimPlay:"▶ 고른 부분 듣기",trimStop:"■ 멈추기",trimReset:"처음부터 끝까지",trimBk:"{w}을 0.5초 앞으로",trimFw:"{w}을 0.5초 뒤로",trimWave:"파형. 누르면 그 자리부터 들려요",trimMaking:"고른 부분을 만드는 중…",badFile:"소리 파일을 읽지 못했어요. m4a·mp3·wav 파일인지 확인해 주세요.",micFail:"마이크를 쓸 수 없어요. 브라우저 설정에서 마이크 허용을 확인해 주세요.",
  copyP:"시판 반주(MR)·노래 가사의 저작권은 원작자에게 있어요. 이 게시판은 회원끼리 듣는 <b>연습 공유</b> 공간이지만, 회원끼리라도 시판 반주를 쓴 녹음은 저작권 문제가 될 수 있어요. 되도록 반주 없이(아카펠라) 부르거나 직접 연주한 반주를 써 주세요. 다른 사람의 목소리·이름이 담긴 파일은 올리지 마세요.",copyOk:"확인했어요",copyNeed:"저작권 안내를 확인해 주세요.",
  limit:"게시 중인 노래 {n} / 5곡",limitFull:"게시 중인 노래가 5곡이에요. 지난 노래를 지우면 새로 올릴 수 있어요.",upGo:"올리기",uploading:"올리는 중…",posted:"올렸어요! 회원들의 반응을 기다려 봐요.",
  leave:"게시판 동의 거두기 (내 노래 모두 지움)",leaveAsk:"게시판 동의를 거두면 내가 올린 노래와 남긴 반응·응원이 모두 지워져요. 계속할까요?",leftOk:"게시판 동의를 거뒀어요.",
@@ -37,7 +38,7 @@ ko:{title:"노래 게시판",all:"전체",mine:"내 노래",mod:"관리",post:"�
 zh:{title:"歌曲交流版",all:"全部",mine:"我的歌",mod:"管理",post:"＋ 上傳我的歌",more:"看更多",loading:"載入中…",empty:"還沒有人上傳歌曲。要不要上傳第一首？",emptyG:"這個曲風還沒有歌曲。",emptyMine:"您還沒有上傳歌曲。",
  gateH:"歌曲交流版只開放給已加入的會員",gateP:"會員們可以依曲風上傳自己唱的歌，用表情符號和加油的話互相鼓勵。歌曲只有登入並同意的會員才看得到（用電子郵件加入，任何人都能成為會員）。",gateGo:"加入・登入",gateC:"打開同意頁面",loadFail:"無法連線到伺服器。請確認網路連線後再打開一次。",retry:"再試一次",
  g_musical:"音樂劇",g_kpop:"K-pop",g_mando:"華語",g_pop:"歐美流行",g_ballad:"抒情歌",g_jazz:"爵士",g_rnb:"R&B・靈魂樂",g_classical:"古典・藝術歌曲",g_other:"其他",
- r_heart:"喜歡",r_wow:"好驚豔",r_moved:"好感動",r_clap:"拍手",r_fire:"好讚",r_note:"音準好棒",share:"分享到 IG",shH:"分享到 Instagram",shP:"把您的歌做成直式影片（9:16），可以分享到限時動態、Reels 或私訊。影片只在這台裝置上製作。",shLen:"長度",shSec:"{n} 秒",shFull:"完整 {d}",shStart:"開始位置",shNick:"在影片中顯示我的暱稱",shCopy:"含市售伴奏（MR）的影片，在 Instagram 上可能會被靜音或下架。",shGo:"製作影片",shMaking:"影片製作中……請保持畫面開啟（{s} 秒）",shDone:"影片完成了。",shShare:"分享（Instagram）",shSave:"儲存影片",shTip:"在分享選單中選擇 Instagram，再選限時動態、Reels 或訊息。如果找不到，請先儲存影片，再從 Instagram App 的「+」上傳。",shWebm:"這台裝置做出的是 webm 影片，Instagram 可能無法接收。請改用 iPhone Safari 或最新版 Chrome。",shNo:"這個瀏覽器不支援製作影片。請改用 iPhone Safari 或最新版 Chrome。",shFail:"無法分享，請改用「儲存影片」。",shStall:"這台裝置的聲音停住了，沒能做成影片。請保持螢幕亮著，再按一次。",shFoot:"聲樂練習 App・依曲風分享歌曲",shAgain:"重新製作",stageL:"✨ 本週舞台・老師推薦",stageOn:"選為本週舞台",stageOff:"從舞台撤下",stageSet:"已選為本週舞台，接下來 7 天會顯示在最上方。",stageCl:"已從舞台撤下。",tchB:"老師",noNick:"沒有暱稱的會員",e_reserved:"不能使用容易和老師或 App 名稱混淆的暱稱。",e_badNick:"暱稱不能使用看不見的字元。",e_tap:"播放被擋下了，請再按一次 ▶。",
+ r_heart:"喜歡",r_wow:"好驚豔",r_moved:"好感動",r_clap:"拍手",r_fire:"好讚",r_note:"音準好棒",mlAria:"旋律譜——上面是五線譜，下面是音高長條",mlLoad:"正在讀取旋律… {p}%",mlNone:"找不到旋律（可能是聲音太小或伴奏太大聲）。",mlErr:"無法讀取旋律。",mlRange:"音域 {lo}～{hi}",mlNow:"現在 {n}",mlTip:"在這台裝置上讀出唱的聲音，以半音為單位顯示最接近的音（不是音準評分）。伴奏較大聲的歌，顯示的音可能和實際不同（無伴奏最準確）。",shMl:"在影片中加入旋律譜",shMlWait:"正在讀取旋律… {p}%",share:"分享到 IG",shH:"分享到 Instagram",shP:"把您的歌做成直式影片（9:16），可以分享到限時動態、Reels 或私訊。影片只在這台裝置上製作。",shLen:"長度",shSec:"{n} 秒",shFull:"完整 {d}",shStart:"開始位置",shNick:"在影片中顯示我的暱稱",shCopy:"含市售伴奏（MR）的影片，在 Instagram 上可能會被靜音或下架。",shGo:"製作影片",shMaking:"影片製作中……請保持畫面開啟（{s} 秒）",shDone:"影片完成了。",shShare:"分享（Instagram）",shSave:"儲存影片",shTip:"在分享選單中選擇 Instagram，再選限時動態、Reels 或訊息。如果找不到，請先儲存影片，再從 Instagram App 的「+」上傳。",shWebm:"這台裝置做出的是 webm 影片，Instagram 可能無法接收。請改用 iPhone Safari 或最新版 Chrome。",shNo:"這個瀏覽器不支援製作影片。請改用 iPhone Safari 或最新版 Chrome。",shFail:"無法分享，請改用「儲存影片」。",shStall:"這台裝置的聲音停住了，沒能做成影片。請保持螢幕亮著，再按一次。",shFoot:"聲樂練習 App・依曲風分享歌曲",shAgain:"重新製作",stageL:"✨ 本週舞台・老師推薦",stageOn:"選為本週舞台",stageOff:"從舞台撤下",stageSet:"已選為本週舞台，接下來 7 天會顯示在最上方。",stageCl:"已從舞台撤下。",tchB:"老師",noNick:"沒有暱稱的會員",e_reserved:"不能使用容易和老師或 App 名稱混淆的暱稱。",e_badNick:"暱稱不能使用看不見的字元。",e_tap:"播放被擋下了，請再按一次 ▶。",
  c1:"高音好舒服",c2:"感情很到位",c3:"聲音好溫暖",c4:"音準很穩",c5:"節奏感很好",c6:"咬字很清楚",c7:"比上次進步了",c8:"想一直聽下去",c9:"謝謝您勇敢分享",c10:"期待下一首",
  cheer:"留言加油",cheerH:"請選一句加油的話（再按一次可取消）",cheerMore:"再看 {n} 則加油",close:"關閉",
  play:"播放",pause:"暫停",seek:"播放位置",who:"誰按了表情",whoNone:"還沒有人按表情。",del:"刪除",delAsk:"要刪除這首歌嗎？刪除後無法復原。",deleted:"已刪除。",
@@ -49,7 +50,8 @@ zh:{title:"歌曲交流版",all:"全部",mine:"我的歌",mod:"管理",post:"＋
  proH:"上傳歌曲是專業會員功能",proP:"所有會員都能聽歌、按表情、留下加油的話。上傳歌曲只開放給專業會員和老師。",
  postH:"上傳我的歌",genreL:"曲風",titleL:"歌名",titleNeed:"請填寫歌名。",memoL:"想說的話（選填，200 字以內）",memoPh:"例如：正在練最後一段高音！",
  srcL:"歌曲",recB:"● 開始錄音",recStop:"■ 結束錄音",recAgain:"重新錄音",fileB:"選擇檔案（m4a・mp3）",recNote:"滿 3 分鐘會自動停止。戴耳機聽伴奏唱，伴奏聲比較不會混進去。",
- srcNeed:"請錄音或選擇檔案。",tooLong:"超過 3 分鐘（目前 {d}）。請剪到 3 分鐘以內再上傳。",tooBig:"檔案太大（上限 10MB）。",badFile:"無法讀取聲音檔。請確認是 m4a、mp3 或 wav 檔。",micFail:"無法使用麥克風。請到瀏覽器設定確認是否允許使用麥克風。",
+ srcNeed:"請錄音或選擇檔案。",tooLong:"超過 3 分鐘（目前 {d}）。請剪到 3 分鐘以內再上傳。",tooBig:"檔案太大（上限 10MB）。",bigIn:"檔案太大（上限 40MB）。",tooLongIn:"檔案太長。只能選擇未滿 4 分鐘的檔案。",
+ trimH:"選擇要上傳的段落",trimAll:"全長 {d}",trimLong:"檔案超過 3 分鐘，已先選好前 3 分鐘。請移到要上傳的段落。",trimP:"拖曳兩側的把手，或按 ◀ ▶ 每次移動 0.5 秒。點一下波形，就從那裡開始試聽。只會上傳選好的段落（最長 3 分鐘）。",trimS:"起點",trimE:"終點",trimLen:"長度",trimMax:"最長 3 分鐘",trimPlay:"▶ 試聽選好的段落",trimStop:"■ 停止",trimReset:"選取全部",trimBk:"{w}往前 0.5 秒",trimFw:"{w}往後 0.5 秒",trimWave:"波形。點一下就從那裡開始試聽",trimMaking:"正在處理選好的段落…",badFile:"無法讀取聲音檔。請確認是 m4a、mp3 或 wav 檔。",micFail:"無法使用麥克風。請到瀏覽器設定確認是否允許使用麥克風。",
  copyP:"市售伴奏（MR）和歌詞的著作權屬於原作者。這個交流版是會員之間的<b>練習分享</b>空間，但即使只在會員之間，使用市售伴奏的錄音仍可能有著作權問題。建議清唱，或使用自己演奏的伴奏。請不要上傳含有他人聲音或姓名的檔案。",copyOk:"我已確認",copyNeed:"請確認著作權說明。",
  limit:"目前公開中的歌曲 {n} / 5 首",limitFull:"公開中的歌曲已有 5 首。刪除舊的歌曲後就能再上傳。",upGo:"上傳",uploading:"上傳中…",posted:"上傳完成！等等看會員們的回應吧。",
  leave:"撤回交流版同意（刪除我所有的歌）",leaveAsk:"撤回交流版同意後，您上傳的歌曲以及留下的表情和加油的話都會刪除。要繼續嗎？",leftOk:"已撤回交流版同意。",
@@ -63,7 +65,7 @@ const $=s=>document.querySelector(s);
 const GEN=['musical','kpop','mando','pop','ballad','jazz','rnb','classical','other'];
 const RX=[['heart','❤️'],['wow','😮'],['moved','🥹'],['clap','👏'],['fire','🔥'],['note','🎵']];/* Kim 선택 ③ 6개 */
 const CH=['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'],RP=['copyright','privacy','abuse','other'];
-const MAXS=180,MAXB=10*1024*1024,PAGE=20;
+const MAXS=180,MAXB=10*1024*1024,PAGE=20,MAXIN=40*1024*1024,MAXL=240,MINL=1;/* 다듬기(v1.12b): 고르는 파일은 40MB·4분 미만(Kim 2026-12-08), 올리는 부분은 3분·10MB까지 */
 const MIMES=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
 const ACC=()=>window.KW_ACC;
 const B={view:'feed',genre:null,filter:'all',items:[],more:false,me:null,msg:'',msgErr:false,open:{},urls:{},au:null,cur:null,rec:null,src:null,busy:false,mod:null,tok:0};
@@ -107,6 +109,8 @@ if(!$('#board-css')){const st=document.createElement('style');st.id='board-css';
 .bdPl .pb{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;background:var(--acc);color:var(--onc);flex:none;font-size:15px;display:grid;place-items:center}
 .bdPl input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:44px;margin:0}
 .bdPl .tm{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bdMl{background:var(--soft);border-radius:18px;padding:8px;margin:8px 0 0}.bdMl canvas{display:block;width:100%;height:176px}.bdMl canvas[hidden]{display:none}
+.bdMlI{margin:6px 4px 0;font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.bdMlT{margin:2px 4px 0;font-size:12px;color:var(--mut)}
 .bdRx{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
 .bdRx button{min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;background:var(--bg);box-shadow:none;display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--ink)}
 .bdRx button[aria-pressed=true]{background:var(--soft);outline:2px solid var(--acc);outline-offset:-2px}
@@ -127,6 +131,17 @@ if(!$('#board-css')){const st=document.createElement('style');st.id='board-css';
 .bdCard textarea{min-height:72px;resize:vertical}
 .bdCard .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:6px 0;font-size:15px;cursor:pointer}.bdCard .chk input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 .bdCard .gsel{display:flex;flex-wrap:wrap;gap:6px}.bdCard .gsel button{min-height:44px;padding:0 12px;font-size:14px}.bdCard .gsel button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bdTr{background:var(--soft);border-radius:18px;padding:12px 12px 10px;margin:10px 0 0}.bdTr h4{margin:0;font-size:15px;color:var(--ink)}.bdTr .bdMeta{margin:2px 0}.bdTrL{color:var(--ink)!important;font-weight:700;border-left:4px solid var(--amb);padding-left:8px}
+.bdTrW{position:relative;padding:0 20px;margin:12px 0 10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.bdTrIn{position:relative;height:76px}.bdTrIn canvas{display:block;width:100%;height:100%}
+.bdTrO{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--soft) 72%,transparent);pointer-events:none}
+.bdTrF{position:absolute;top:0;bottom:0;border-top:3px solid var(--acc);border-bottom:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);box-sizing:border-box;pointer-events:none}
+.bdTrHd{position:absolute;top:0;bottom:0;width:20px;background:var(--acc);color:var(--onc);display:grid;place-items:center;font-size:15px;font-weight:700;touch-action:none}.bdTrHd.s{border-radius:10px 0 0 10px}.bdTrHd.e{border-radius:0 10px 10px 0}
+.bdTrHd::after{content:'';position:absolute;top:-6px;bottom:-6px;left:-12px;right:-12px}.bdTrHd:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.bdTrPh{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--teal);pointer-events:none;border-radius:1px}
+.bdTrN{display:grid;grid-template-columns:auto 1fr 44px 44px;gap:6px 8px;align-items:center;font-size:14px}.bdTrN b{font-variant-numeric:tabular-nums;font-size:16px}
+.bdTrN button{min-width:44px;width:44px;min-height:44px;padding:0;font-size:15px;display:grid;place-items:center;border-radius:50%}.bdTrN .ln{grid-column:1/-1;color:var(--mut)}
+.bdTr .bdBtns{margin:8px 0 0}
 .bdRecRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bdRecRow button{min-height:44px}.bdRecRow .tm{font-variant-numeric:tabular-nums;color:var(--mut);min-width:4em}
 .bdCard audio{width:100%;margin-top:8px;min-height:44px}
 .bdCopy{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;margin:12px 0 0}
@@ -147,7 +162,7 @@ async function enter(){const w=wrap();if(!w)return;const tok=++B.tok;
  if(tok!==B.tok)return;
  if(!ACC().user()||!isMem())return gateV(!!ACC().user());
  await loadMe();if(tok!==B.tok)return;render()}
-function leave(){B.tok++;stopAudio();recStop(true);shStop();document.querySelectorAll('#bdWrap audio').forEach(a=>{try{a.pause()}catch(e){}});if(B.src&&B.src.url)URL.revokeObjectURL(B.src.url);B.src=null;B.view='feed';const f=$('#bdFab');if(f)f.remove()}
+function leave(){B.tok++;stopAudio();mlAbort();recStop(true);shStop();trStop();if(B.tac){try{B.tac.close()}catch(e){}B.tac=null}if(B.tro){B.tro.disconnect();B.tro=null}document.querySelectorAll('#bdWrap audio').forEach(a=>{try{a.pause()}catch(e){}});if(B.src&&B.src.url)URL.revokeObjectURL(B.src.url);B.src=null;B.view='feed';const f=$('#bdFab');if(f)f.remove()}
 function gateV(loggedIn){const w=wrap();fab(false);w.innerHTML=`<div class="bdCard"><h3>${t('gateH')}</h3><p>${t('gateP')}</p><div class="bdBtns"><button type="button" class="pri" id="bdGate">${loggedIn?t('gateC'):t('gateGo')}</button></div></div>`;
  $('#bdGate').onclick=()=>ACC()?ACC().open():($('#accBtn')&&$('#accBtn').click())}
 async function loadMe(){try{const{data,error}=await sb().rpc('board_me');if(error)throw error;B.me=data||{};
@@ -156,7 +171,7 @@ async function loadMe(){try{const{data,error}=await sb().rpc('board_me');if(erro
 
 /* ---------- 목록 ---------- */
 function fab(on){let f=$('#bdFab');if(!on){if(f)f.remove();return}if(!f){f=document.createElement('button');f.type='button';f.id='bdFab';f.className='bdFab';document.body.appendChild(f);f.onclick=()=>go('post')}f.textContent=t('post');f.hidden=false}
-function go(v){B.view=v;msg('');render();window.scrollTo(0,0)}
+function go(v){trStop();if(B.tro){B.tro.disconnect();B.tro=null}B.view=v;msg('');render();window.scrollTo(0,0)}
 function chips(){const T=B.me&&B.me.teacher,modN=B.mod?B.mod.filter(x=>x.reports.length||x.hidden||x.expired).length:0;
  const list=[['all',t('all')],...GEN.map(g=>['g:'+g,t('g_'+g)]),['mine',t('mine')]].concat(T?[['mod',t('mod')]]:[]);
  return`<div class="bdChips" role="group" aria-label="${esc(t('title'))}" id="bdChips">${list.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${B.filter===k}">${esc(l)}${k==='mod'&&modN?`<span class="cnt">${modN}</span>`:''}</button>`).join('')}</div>`}
@@ -179,7 +194,7 @@ function stageBox(){const st=B.filter==='all'&&stageItem();return st?`<section c
 function list(){const l=$('#bdList');if(!l)return;const f=B.filter;
  if(!B.items.length){l.innerHTML=`<div class="bdCard"><p>${f==='mine'?t('emptyMine'):f.startsWith('g:')?t('emptyG'):t('empty')}</p></div>${f==='mine'?mineFoot():''}`;bindMineFoot();return}
  l.innerHTML=stageBox()+B.items.map(card).join('')+(B.more?`<button type="button" class="bdMore" id="bdMore">${t('more')}</button>`:'')+(f==='mine'?mineFoot():'');
- if(B.more)$('#bdMore').onclick=()=>{$('#bdMore').disabled=true;feed(true)};bindMineFoot();prefetch()}
+ if(B.more)$('#bdMore').onclick=()=>{$('#bdMore').disabled=true;feed(true)};bindMineFoot();prefetch();syncPl()}
 function mineFoot(){const m=B.me||{};return m.nick?`<div class="bdCard"><p class="bdMeta">${esc(t('nickNow',{n:m.nick}))}${SEP}${esc(t('limit',{n:m.active||0}))}</p><div class="bdBtns"><button type="button" id="bdLeave">${t('leave')}</button></div></div>`:''}
 function bindMineFoot(){const b=$('#bdLeave');if(b)b.onclick=leaveBoard}
 function card(p){const nick=p.nick||'?',C=p.counts||{},my=new Set(p.my||[]),op=B.open[p.id]||'',T=B.me&&B.me.teacher,cs=p.cheers||[],showAll=op==='cheers';
@@ -195,6 +210,7 @@ function card(p){const nick=p.nick||'?',C=p.counts||{},my=new Set(p.my||[]),op=B
  return`<article class="bdPost${p.hidden?' hid':''}" data-id="${esc(p.id)}"><div class="bdWho"><span class="bdAv ${avc(nick)}" aria-hidden="true">${esc([...nick][0]||'?')}</span><div><b>${esc(nick)}${p.tch?`<span class="bdT">${t('tchB')}</span>`:''}</b><small>${esc(ago(p.created_at))}${T&&p.reports?SEP+esc(t('reportsN',{n:p.reports})):''}</small></div><span class="bdG">${esc(t('g_'+p.genre))}</span></div>
  ${hid}<div class="bdSong">${esc(p.title)}</div>${p.memo?`<p class="bdMemo">${esc(p.memo)}</p>`:''}
  <div class="bdPl"><button type="button" class="pb" data-a="play" aria-label="${esc(t('play')+SEP+p.title)}">▶</button><input type="range" min="0" max="${Math.max(1,Math.round(+p.duration_s||1))}" step="0.1" value="0" aria-label="${esc(t('seek'))}" data-a="seek"><span class="tm">${fmtDur(p.duration_s)}</span></div>
+ <div class="bdMl" hidden><canvas role="img" aria-label="${esc(t('mlAria'))}"></canvas><p class="bdMlI"></p><p class="bdMlT">${t('mlTip')}</p></div>
  <div class="bdRx" role="group">${RX.map(([k,e])=>`<button type="button" data-rx="${k}" aria-pressed="${my.has(k)}" aria-label="${esc(t('r_'+k))} ${C[k]||0}"${p.hidden?' disabled':''}><em aria-hidden="true">${e}</em>${C[k]||0}</button>`).join('')}</div>
  ${ch}<div class="bdAct">${acts.join('')}</div>${box(p,op)}${p.mine?`<p class="bdMeta" style="margin:8px 0 0">${esc(t('expires',{d:dateS(p.expires_at)}))}</p>`:''}</article>`}
 function box(p,op){if(op==='cheer'){const mine=new Set((p.cheers||[]).filter(c=>c.mine).map(c=>c.k));return`<div class="bdBox"><div>${t('cheerH')}</div><div class="bdOpts">${CH.map(k=>`<button type="button" data-ch="${k}" aria-pressed="${mine.has(k)}">${esc(t(k))}</button>`).join('')}</div></div>`}
@@ -233,19 +249,110 @@ async function hide(p){try{const{error}=await sb().rpc('board_hide',{p_post:p.id
 async function del(p){if(!confirm(t('delAsk')))return;try{await delPost(p.id);B.items=B.items.filter(x=>x.id!==p.id);if(B.cur===p.id)stopAudio();list();msg(t('deleted'),2);loadMe().then(()=>{if(B.view==='feed'&&B.filter!=='mod')list()})}catch(e){msg(errT(e),1)}}
 async function delPost(id){const{data:path,error}=await sb().rpc('board_delete',{p_post:id});if(error)throw error;if(path)await sb().storage.from('board').remove([path]);delete B.urls[path]}
 
+/* ---------- 멜로디 악보(v1.12c, Kim 2026-12-08: 반주 분리는 나중에 · '피아노 롤 + 오선' · 영상에 흐르는 오선) ----------
+   재생하는 노래를 이 기기에서 한 번 읽어(11.025kHz·20ms 간격 YIN) 음표로 나눔 → 작은 오선(위) + 피아노 롤(아래)이 재생 위치에 맞춰 흐름.
+   음성은 밖으로 안 나감. 반주가 큰 노래는 반주 음을 잡을 수 있음(화면 안내). */
+const ML={},MLR=11025,MLH=220,MLW=512,MLT0=11,MLT1=170,MLMAX=6;/* 65~1000Hz */
+const PCN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],PCS=[0,0,1,1,2,3,3,4,4,5,5,6];
+const nN=m=>PCN[(m%12+12)%12]+(Math.floor(m/12)-1),stOf=m=>(Math.floor(m/12)-1)*7+PCS[(m%12+12)%12];
+const med=a=>{const b=Float32Array.from(a).sort();return b.length?b[b.length>>1]:NaN};
+function mlWant(id){return B.cur===id||(B.view==='share'&&B.shareP&&B.shareP.id===id)}
+function mlAbort(){for(const k in ML){const E=ML[k];if(E.st==='busy'&&!mlWant(k)){try{E.ac&&E.ac.abort()}catch(e){}delete ML[k]}}}
+function mlGet(p){mlAbort();const id=p.id,o=ML[id];if(o&&o.st!=='err')return o.pr;
+ const ks=Object.keys(ML);if(ks.length>=MLMAX)ks.filter(k=>!mlWant(k)&&ML[k].st!=='busy').slice(0,ks.length-MLMAX+1).forEach(k=>delete ML[k]);
+ const E=ML[id]={st:'busy',pct:0,M:null,ac:window.AbortController?new AbortController():null};
+ E.pr=(async()=>{const tok=B.tok,ok=()=>tok===B.tok&&mlWant(id)&&ML[id]===E;
+  try{const c=B.urls[p.path],u=c&&c.exp>Date.now()?c.u:await url(p.path),blob=await(await fetch(u,E.ac?{signal:E.ac.signal}:{})).blob();if(!ok())throw 0;
+   let buf=null;for(const r of[22050,44100]){try{buf=await decodeAt(blob,r);break}catch(e){}}if(!buf)throw new Error('decode');if(!ok())throw 0;
+   const M=await mlRun(buf,ok,v=>{E.pct=v;mlSync();if(B.view==='share'&&!B.shRun)shPrev()});if(!ok())throw 0;E.M=M;E.st=M.notes.length?'ok':'none'}
+  catch(e){if(ML[id]===E){if(e===0||!ok())delete ML[id];else E.st='err'}}
+  mlSync();if(B.view==='share'&&B.shareP&&B.shareP.id===id)shPrev();return E})();return E.pr}
+async function mlRun(buf,ok,prog){const r=buf.sampleRate,ch=buf.numberOfChannels,D=[];for(let i=0;i<ch;i++)D.push(buf.getChannelData(i));
+ const n=Math.floor(buf.length*MLR/r),x=new Float32Array(n);/* 모노 + 구간 평균으로 11.025kHz */
+ for(let i=0;i<n;i++){const a=Math.floor(i*r/MLR),b=Math.max(a+1,Math.floor((i+1)*r/MLR));let s=0;for(const d of D)for(let j=a;j<b&&j<d.length;j++)s+=d[j];x[i]=s/((b-a)*ch)}
+ const F=Math.max(0,Math.floor((n-MLW)/MLH)+1),P=new Float32Array(F).fill(NaN),R=new Float32Array(F);let mx=0;
+ for(let i=0;i<F;i++){let s=0;const o=i*MLH;for(let j=0;j<MLW;j+=2)s+=x[o+j]*x[o+j];R[i]=Math.sqrt(s/(MLW/2));if(R[i]>mx)mx=R[i]}
+ const gate=Math.max(mx*.03,.002),W=MLW-MLT1,d=new Float32Array(MLT1+1);
+ for(let i=0;i<F;i++){if(R[i]>=gate){const o=i*MLH;
+   for(let tau=1;tau<=MLT1;tau++){let s=0;for(let j=0;j<W;j++){const v=x[o+j]-x[o+j+tau];s+=v*v}d[tau]=s}
+   let run=0,best=-1,bv=1e9;for(let tau=1;tau<=MLT1;tau++){run+=d[tau];d[tau]=run>0?d[tau]*tau/run:1}
+   for(let tau=MLT0;tau<MLT1;tau++){if(d[tau]<.15){while(tau+1<MLT1&&d[tau+1]<d[tau])tau++;best=tau;bv=d[tau];break}if(d[tau]<bv){bv=d[tau];best=tau}}
+   if(best>MLT0&&best<MLT1&&bv<.22){const a=d[best-1],b=d[best],c=d[best+1],dn=a-2*b+c,tt=best+(dn?(a-c)/(2*dn):0),f=MLR/tt;if(f>=65&&f<=1000)P[i]=69+12*Math.log2(f/440)}}
+  if(i%100===99){prog(Math.round(i/F*100));await new Promise(z=>setTimeout(z,0));if(!ok())return null}}
+ /* 옥타브 튐 정리(앞뒤 0.3초 중앙값과 정확히 한 옥타브 차이) → 5칸 중앙값 */
+ const Q=Float32Array.from(P);for(let i=0;i<F;i++){if(isNaN(P[i]))continue;const w=[];for(let j=Math.max(0,i-15);j<=Math.min(F-1,i+15);j++)if(!isNaN(P[j]))w.push(P[j]);const m=med(w),df=P[i]-m;if(Math.abs(df-12)<1)Q[i]=P[i]-12;else if(Math.abs(df+12)<1)Q[i]=P[i]+12}
+ for(let i=0;i<F;i++){if(isNaN(Q[i]))continue;const w=[];for(let j=Math.max(0,i-2);j<=Math.min(F-1,i+2);j++)if(!isNaN(Q[j]))w.push(Q[j]);P[i]=med(w)}
+ /* 음표 나누기: 0.8반음 안에서 이어지면 한 음, 0.06초 넘게 끊기면 끝, 0.1초 넘는 것만 */
+ const T=i=>(i*MLH+MLW/2)/MLR,hop=MLH/MLR,notes=[];let s=-1,last=-1,bf=[];
+ const close=()=>{if(s>=0&&(last-s+1)*hop>=.1)notes.push({s:T(s)-hop/2,e:T(last)+hop/2,m:Math.round(med(bf))});s=-1;bf=[]};
+ for(let i=0;i<F;i++){const m=P[i];if(isNaN(m)){if(s>=0&&i-last>3)close();continue}
+  if(s<0){s=last=i;bf=[m];continue}if(Math.abs(m-med(bf.slice(-8)))<=.8){bf.push(m);last=i}else{close();s=last=i;bf=[m]}}close();
+ const N0=[];notes.forEach(q=>{const z=N0[N0.length-1];if(z&&z.m===q.m&&q.s-z.e<.08)z.e=q.e;else N0.push(q)});
+ /* 음이 바뀌는 틈에 배음을 잠깐 잡은 짧은 튐(0.2초 미만, 가까운 앞뒤 음과 모두 5반음 넘게 떨어짐)은 뺌 */
+ const N=N0.filter((q,i)=>{if(q.e-q.s>=.2)return true;const nb=[N0[i-1],N0[i+1]].filter(x=>x&&Math.max(x.s-q.e,q.s-x.e)<.3);return!nb.length||nb.some(x=>Math.abs(x.m-q.m)<5)});
+ const L=N.filter(q=>q.e-q.s>=.15),U=(L.length?L:N).map(q=>q.m),tot=(L.length?L:N).reduce((a,q)=>a+q.e-q.s,0);
+ /* 음역·가운데 음은 시간 가중 5·50·95 백분위 — 반주 베이스나 한 번 튄 음으로 범위가 넓어지지 않게(범위 밖 음도 그리긴 함) */
+ let lo=60,hi=72,mid=60;{const o=(L.length?L:N).slice().sort((a,b)=>a.m-b.m),pc=f=>{let a=0;for(const q of o){a+=q.e-q.s;if(a>=tot*f)return q.m}return o.length?o[o.length-1].m:60};if(o.length){lo=pc(.05);hi=pc(.95);mid=pc(.5)}}void U;
+ return{notes:N,P,hop,t0:T(0),lo,hi,clef:mid>=57?'G':'F',top:U.length?nN(hi):''}}
+function mlAt(M,now){let a=0,b=M.notes.length-1;while(a<=b){const c=(a+b)>>1,q=M.notes[c];if(q.e<now)a=c+1;else if(q.s>now)b=c-1;else return q}return null}
+/* 그리기 — 카드(k=1, 화면 토큰 색)와 인스타 영상(k≈2, 라이트 색 고정)이 같이 씀 */
+function mlDraw(cx,X,Y,W,H,M,now,C,k,span){const cl=40*k,xa=X+cl+(W-cl)*.3,pps=(W-cl)/span,xT=t=>xa+(t-now)*pps,t0=now-(xa-X-cl)/pps,t1=now+(X+W-xa)/pps;
+ const hs=Math.round(H*.5),gp=6*k,hr=H-hs-gp,yr=Y+hs+gp,cur=mlAt(M,now),F=`"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif`;
+ const col=q=>q===cur?C.acc:q.e<now?C.teal:C.ink,vis=M.notes.filter(q=>q.e>=t0-.2&&q.s<=t1);
+ const rr=(x,y,w,h,r)=>{shRR(cx,x,y,w,h,Math.min(r,w/2,h/2))};
+ /* 오선 */
+ cx.save();rr(X,Y,W,hs,12*k);cx.fillStyle=C.card;cx.fill();cx.clip();
+ const ref=M.clef==='G'?30:18,ss=M.notes.length?[stOf(M.lo),stOf(M.hi)]:[ref,ref+8],smin=Math.min(ss[0],ref)-2,smax=Math.max(ss[1],ref+8)+2;
+ const hl=Math.min(6*k,(hs-6*k)/(smax-smin)),ymid=Y+hs/2,sy=s=>ymid-(s-(smin+smax)/2)*hl,ls=hl*2;
+ cx.strokeStyle=C.mut;cx.globalAlpha=.55;cx.lineWidth=Math.max(1,k);for(let s=ref;s<=ref+8;s+=2){cx.beginPath();cx.moveTo(X+4*k,sy(s));cx.lineTo(X+W-4*k,sy(s));cx.stroke()}cx.globalAlpha=1;
+ cx.fillStyle=C.ink;cx.strokeStyle=C.ink;if(M.clef==='G'){cx.font=`${ls*5}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;cx.textAlign='left';cx.textBaseline='alphabetic';cx.fillText('𝄞',X+6*k,sy(ref)+ls/2)}
+ else{const f=sy(ref+6),u=ls/10,x0=X+6*k;cx.lineWidth=2.4*u;cx.beginPath();cx.moveTo(x0+4*u,f);cx.bezierCurveTo(x0+4*u,f-13*u,x0+24*u,f-14*u,x0+24*u,f+u);cx.bezierCurveTo(x0+24*u,f+15*u,x0+13*u,f+24*u,x0,f+30*u);cx.stroke();
+  [[4,0,4],[30,-5,2.3],[30,5,2.3]].forEach(([a,b,r])=>{cx.beginPath();cx.arc(x0+a*u,f+b*u,r*u,0,7);cx.fill()})}
+ cx.save();cx.beginPath();cx.rect(X+cl,Y,W-cl,hs);cx.clip();
+ vis.forEach(q=>{const s=stOf(q.m),y=sy(s),x1=xT(q.s),x2=Math.max(x1+ls,xT(q.e)),c=col(q),rx=ls*.62,hx=x1+rx+ls*.5;
+  cx.strokeStyle=C.mut;cx.lineWidth=Math.max(1,k);for(let z=ref-2;z>=s;z-=2){cx.beginPath();cx.moveTo(hx-rx*1.6,sy(z));cx.lineTo(hx+rx*1.6,sy(z));cx.stroke()}for(let z=ref+10;z<=s;z+=2){cx.beginPath();cx.moveTo(hx-rx*1.6,sy(z));cx.lineTo(hx+rx*1.6,sy(z));cx.stroke()}
+  cx.globalAlpha=q===cur?.5:.28;cx.fillStyle=c;cx.fillRect(hx,y-ls*.14,Math.max(0,x2-hx),ls*.28);cx.globalAlpha=q===cur||q.e<now?1:.7;
+  if(q===cur){cx.save();cx.shadowColor=C.acc;cx.shadowBlur=10*k}cx.beginPath();cx.ellipse(hx,y,rx,ls*.46,-.35,0,7);cx.fill();if(q===cur)cx.restore();
+  if(PCN[(q.m%12+12)%12].length>1){cx.font=`700 ${ls*1.5}px ${F}`;cx.textAlign='right';cx.textBaseline='middle';cx.fillText('♯',hx-rx-1*k,y)}cx.globalAlpha=1});
+ cx.restore();cx.restore();
+ /* 피아노 롤 */
+ cx.save();rr(X,yr,W,hr,12*k);cx.fillStyle=C.card;cx.fill();cx.clip();
+ const lo=M.lo-2,hi=M.hi+2,rh=hr/(hi-lo+1),ry=m=>yr+(hi-m)*rh;
+ for(let m=lo;m<=hi;m++){if(PCN[(m%12+12)%12].length>1){cx.fillStyle=C.soft;cx.globalAlpha=.6;cx.fillRect(X+cl,ry(m),W-cl,rh)}if(m%12===0){cx.globalAlpha=.5;cx.fillStyle=C.mut;cx.fillRect(X+cl,ry(m)+rh-Math.max(1,k*.8),W-cl,Math.max(1,k*.8));cx.globalAlpha=1;cx.font=`${Math.min(11*k,Math.max(8*k,rh*1.6))}px ${F}`;cx.textAlign='left';cx.textBaseline='middle';cx.fillText(nN(m),X+5*k,ry(m)+rh/2)}cx.globalAlpha=1}
+ cx.beginPath();cx.rect(X+cl,yr,W-cl,hr);cx.clip();
+ vis.forEach(q=>{const x1=xT(q.s),x2=Math.max(x1+3*k,xT(q.e));cx.fillStyle=col(q);cx.globalAlpha=q===cur||q.e<now?1:.55;if(q===cur){cx.save();cx.shadowColor=C.acc;cx.shadowBlur=12*k}rr(x1,ry(q.m)+rh*.1,x2-x1,Math.max(2*k,rh*.8),Math.max(2*k,rh*.4));cx.fill();if(q===cur)cx.restore();cx.globalAlpha=1});
+ const i0=Math.max(0,Math.floor((t0-M.t0)/M.hop)),i1=Math.min(M.P.length-1,Math.ceil((t1-M.t0)/M.hop));cx.strokeStyle=C.ink;cx.globalAlpha=.45;cx.lineWidth=1.4*k;cx.beginPath();let pen=false;
+ for(let i=i0;i<=i1;i++){const m=M.P[i];if(isNaN(m)||m<lo-1||m>hi+1){pen=false;continue}const x=xT(M.t0+i*M.hop),y=ry(m)+rh/2;if(pen)cx.lineTo(x,y);else cx.moveTo(x,y);pen=true}cx.stroke();cx.globalAlpha=1;
+ cx.restore();
+ /* 지금 위치 선 + 지금 음 이름 */
+ cx.fillStyle=C.acc;cx.globalAlpha=.7;cx.fillRect(xa-k,Y,2*k,H);cx.globalAlpha=1;
+ if(cur){const nm=nN(cur.m);cx.font=`700 ${13*k}px ${F}`;const tw=cx.measureText(nm).width+16*k,th=22*k,bx=Math.min(X+W-tw-4*k,xa+6*k);rr(bx,Y+4*k,tw,th,th/2);cx.fillStyle=C.acc;cx.fill();cx.fillStyle=C.on;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(nm,bx+tw/2,Y+4*k+th/2+.5*k)}
+ cx.textAlign='left';cx.textBaseline='alphabetic'}
+/* 카드 안 패널 */
+function mlCols(){let s=B.mlProbe;if(!s||!s.isConnected){s=B.mlProbe=document.createElement('span');s.hidden=true;document.body.appendChild(s)}
+ const g=v=>{s.style.color=`var(${v})`;return getComputedStyle(s).color};return{card:g('--card'),ink:g('--ink'),mut:g('--mut'),soft:g('--soft'),acc:g('--acc'),teal:g('--teal'),on:g('--onc')}}
+function mlSync(){const C=B.mlC=mlCols();document.querySelectorAll('#bdList .bdPost').forEach(el=>{const box=el.querySelector('.bdMl');if(!box)return;const id=el.dataset.id,E=el.dataset.id===B.cur&&ML[id];
+ box.hidden=!E;if(!E)return;const inf=box.querySelector('.bdMlI'),cv=box.querySelector('canvas');
+ if(E.st==='busy'){inf.textContent=t('mlLoad',{p:E.pct||0});cv.hidden=true;return}if(E.st!=='ok'){inf.textContent=t(E.st==='none'?'mlNone':'mlErr');cv.hidden=true;return}
+ cv.hidden=false;mlPaint(cv,E.M,C)})}
+function mlPaint(cv,M,C){const r=window.devicePixelRatio||1,w=Math.max(120,cv.clientWidth),h=cv.clientHeight||176;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+ const cx=cv.getContext('2d'),now=B.au?B.au.currentTime:0;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);mlDraw(cx,0,0,w,h,M,now,C,1,6);
+ const box=cv.closest('.bdMl'),inf=box&&box.querySelector('.bdMlI'),q=mlAt(M,now),s=t('mlRange',{lo:nN(M.lo),hi:nN(M.hi)})+(q?SEP+t('mlNow',{n:nN(q.m)}):'');if(inf&&inf.textContent!==s)inf.textContent=s}
+function mlLoop(){if(B.mlRaf)return;const step=()=>{B.mlRaf=0;if(!B.au||B.au.paused||!B.cur||document.hidden)return;const E=ML[B.cur];if(E&&E.st==='ok')document.querySelectorAll(`#bdList .bdPost[data-id="${CSS.escape(B.cur)}"] .bdMl canvas`).forEach(el=>{if(!el.hidden)mlPaint(el,E.M,B.mlC||mlCols())});B.mlRaf=requestAnimationFrame(step)};B.mlRaf=requestAnimationFrame(step)}
+
 /* ---------- 재생(한 번에 한 곡) ---------- */
 function syncPl(){document.querySelectorAll('#bdList .bdPost').forEach(el=>{const on=el.dataset.id===B.cur,pb=el.querySelector('.pb'),r=el.querySelector('input[data-a=seek]'),tm=el.querySelector('.bdPl .tm'),p=itemOf(el.dataset.id);if(!pb||!p)return;
  const pl=on&&B.au&&!B.au.paused;pb.textContent=pl?'❚❚':'▶';pb.setAttribute('aria-label',(pl?t('pause'):t('play'))+SEP+p.title);
- if(on&&B.au){r.value=B.au.currentTime;tm.textContent=fmtDur(B.au.currentTime)+' / '+fmtDur(p.duration_s)}else{r.value=0;tm.textContent=fmtDur(p.duration_s)}})}
-function stopAudio(){if(B.au){B.au.pause();B.au.removeAttribute('src');try{B.au.load()}catch(e){}}B.cur=null;syncPl()}
+ if(on&&B.au){r.value=B.au.currentTime;tm.textContent=fmtDur(B.au.currentTime)+' / '+fmtDur(p.duration_s)}else{r.value=0;tm.textContent=fmtDur(p.duration_s)}});mlSync()}
+function stopAudio(){if(B.au){B.au.pause();B.au.removeAttribute('src');try{B.au.load()}catch(e){}}B.cur=null;if(B.mlRaf){cancelAnimationFrame(B.mlRaf);B.mlRaf=0}syncPl()}
 const URLS=600;/* 서명 주소 10분(자료실과 같음) — 주소가 밖으로 새도 오래 못 씀 */
 async function url(path){const u=B.urls[path];if(u&&u.exp>Date.now())return u.u;const{data,error}=await sb().storage.from('board').createSignedUrl(path,URLS);if(error)throw error;B.urls[path]={u:data.signedUrl,exp:Date.now()+(URLS-90)*1e3};return data.signedUrl}
 async function prefetch(){const st=stageItem(),need=(st?[st]:[]).concat(B.items).filter(p=>!p.hidden||p.mine||(B.me&&B.me.teacher)).map(p=>p.path).filter(x=>!(B.urls[x]&&B.urls[x].exp>Date.now()+60e3));if(!need.length)return;
  try{const{data}=await sb().storage.from('board').createSignedUrls(need,URLS);(data||[]).forEach(d=>{if(d&&d.signedUrl&&d.path)B.urls[d.path]={u:d.signedUrl,exp:Date.now()+(URLS-90)*1e3}})}catch(e){}}
-async function toggle(p){if(!B.au){B.au=new Audio();B.au.preload='auto';B.au.addEventListener('timeupdate',syncPl);B.au.addEventListener('play',syncPl);B.au.addEventListener('pause',syncPl);B.au.addEventListener('ended',()=>{B.au.currentTime=0;syncPl()})}
- if(B.cur===p.id){if(B.au.paused)B.au.play().catch(e=>msg(errT(e),1));else B.au.pause();return}
- try{if(window.KW&&KW.stopLive)KW.stopLive();document.querySelectorAll('#bdWrap audio').forEach(a=>a.pause());const id=p.id;B.cur=id;syncPl();const c=B.urls[p.path],u=c&&c.exp>Date.now()?c.u:await url(p.path);if(B.cur!==id)return;B.au.src=u;await B.au.play()}/* 미리 받은 주소면 await 없이 바로 play() — iOS가 탭과 끊긴 재생을 막지 않게 */catch(e){if(e&&e.name==='AbortError')return;msg(errT(e),1);B.cur=null;syncPl()}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&B.au&&!B.au.paused)B.au.pause()});
+async function toggle(p){if(!B.au){B.au=new Audio();B.au.preload='auto';B.au.addEventListener('timeupdate',syncPl);B.au.addEventListener('play',()=>{syncPl();mlLoop()});B.au.addEventListener('seeked',syncPl);B.au.addEventListener('pause',syncPl);B.au.addEventListener('ended',()=>{B.au.currentTime=0;syncPl()})}
+ if(B.cur===p.id){if(B.au.paused){B.au.play().catch(e=>msg(errT(e),1));mlGet(p)}else B.au.pause();return}
+ try{if(window.KW&&KW.stopLive)KW.stopLive();document.querySelectorAll('#bdWrap audio').forEach(a=>a.pause());const id=p.id;B.cur=id;syncPl();const c=B.urls[p.path],u=c&&c.exp>Date.now()?c.u:await url(p.path);if(B.cur!==id)return;B.au.src=u;const pp=B.au.play();mlGet(p);await pp}/* 미리 받은 주소면 await 없이 바로 play() — iOS가 탭과 끊긴 재생을 막지 않게 */catch(e){if(e&&e.name==='AbortError')return;msg(errT(e),1);B.cur=null;syncPl()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(B.au&&!B.au.paused)B.au.pause();trStop()}});
 
 /* ---------- 게시판 동의 ---------- */
 function joinV(w){fab(false);const m=B.me||{},minor=/^(u13|13_17)$/.test(m.age||'');
@@ -276,41 +383,46 @@ function shWrap(cx,txt,max){const out=[];let line='';for(const tk of txt.match(/
 function shFit(cx,txt,max,force){let a=[...txt];if(!force&&cx.measureText(txt).width<=max)return txt;while(a.length&&cx.measureText(a.join('')+'…').width>max)a.pop();return a.join('').trimEnd()+'…'}
 function shRR(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 function shDraw(cx,p,prog,el,playing){const W=720,H=1280,C=SHC,BF='"LXGW WenKai TC","Noto Serif TC",serif',F='"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif',S=B.sh||{};
- cx.drawImage(shBack(W,H,C,F,BF),0,0);cx.textBaseline='alphabetic';
- const x=48,cw=W-96;let y=0;const lines=(cx.font=`700 54px ${F}`,(w=>w.length>3?[w[0],w[1],shFit(cx,w.slice(2).join(' '),cw-64,1)]:w)(shWrap(cx,p.title,cw-64)));
+ const E=S.ml!==false&&ML[p.id],M=E&&E.st==='ok'?E.M:null,z=M?{ts:46,lh:52,nl:2,nr:72,ar:26,pl:84,cn:64,mh:270}:{ts:54,lh:68,nl:3,nr:84,ar:30,pl:100,cn:86,mh:0};/* 멜로디가 있으면 카드 글자·칸을 줄여 흐르는 오선 자리 */
+ cx.drawImage(shBack(W,H,C,F,BF,!!M),0,0);cx.textBaseline='alphabetic';
+ const x=48,cw=W-96;let y=0;const lines=(cx.font=`700 ${z.ts}px ${F}`,(w=>w.length>z.nl?[...w.slice(0,z.nl-1),shFit(cx,w.slice(z.nl-1).join(' '),cw-64,1)]:w)(shWrap(cx,p.title,cw-64)));
  const counts=RX.map(([k,e])=>[e,(p.counts||{})[k]||0]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4);
- const ch=40+(S.nick!==false&&p.nick?84:44)+lines.length*68+24+100+(counts.length?86:24);const y0=Math.max(436,(H-ch)/2-20);y=y0;
+ const ch0=40+(S.nick!==false&&p.nick?z.nr:44)+lines.length*z.lh+24+z.pl+(counts.length?z.cn:24);if(M)z.mh=Math.max(260,Math.min(440,1000-318-ch0-18));/* 남는 자리만큼 오선을 크게 */
+ const ch=ch0+(M?z.mh+18:0);const y0=M?Math.max(318,(H-ch)/2-60):Math.max(436,(H-ch)/2-20);y=y0;
  cx.save();cx.shadowColor='rgba(61,51,84,.16)';cx.shadowBlur=44;cx.shadowOffsetY=14;shRR(cx,x,y,cw,ch,40);cx.fillStyle=C.card;cx.fill();cx.restore();
  y+=40;cx.textAlign='left';
  const g=t('g_'+p.genre);cx.font=`700 26px ${F}`;const gw=cx.measureText(g).width+36;
- if(S.nick!==false&&p.nick){const n=p.nick,av={acc:C.acc,teal:C.teal,ink:C.ink,red:C.red}[avc(n)]||C.acc;cx.fillStyle=av;cx.beginPath();cx.arc(x+32+30,y+30,30,0,7);cx.fill();
-  cx.fillStyle=C.on;cx.textAlign='center';cx.font=`700 30px ${F}`;cx.fillText([...n][0]||'?',x+62,y+41);cx.textAlign='left';cx.fillStyle=C.ink;cx.font=`700 32px ${F}`;cx.fillText(shFit(cx,n,cw-32-gw-24-108),x+108,y+42);y+=84}else y+=44;
- shRR(cx,x+cw-32-gw,y0+(S.nick!==false&&p.nick?52:28),gw,44,22);cx.fillStyle=C.soft;cx.fill();cx.fillStyle=C.ink;cx.font=`700 26px ${F}`;cx.fillText(g,x+cw-32-gw+18,y0+(S.nick!==false&&p.nick?52:28)+31);
- cx.fillStyle=C.ink;cx.font=`700 54px ${F}`;lines.forEach(l=>{y+=60;cx.fillText(l,x+32,y);y+=8});y+=24;
- shRR(cx,x+24,y,cw-48,100,32);cx.fillStyle=C.soft;cx.fill();cx.fillStyle=C.acc;cx.beginPath();cx.arc(x+24+52,y+50,32,0,7);cx.fill();
- cx.fillStyle=C.on;if(playing){cx.fillRect(x+64,y+36,8,28);cx.fillRect(x+80,y+36,8,28)}else{cx.beginPath();cx.moveTo(x+68,y+34);cx.lineTo(x+92,y+50);cx.lineTo(x+68,y+66);cx.closePath();cx.fill()}
- const bx=x+24+104,bw=cw-48-104-120;shRR(cx,bx,y+44,bw,12,6);cx.fillStyle=C.bar;cx.fill();if(prog>0){shRR(cx,bx,y+44,Math.max(12,bw*Math.min(1,prog)),12,6);cx.fillStyle=C.acc;cx.fill()}
- cx.fillStyle=C.mut;cx.font=`28px ${F}`;cx.textAlign='right';cx.fillText(fmtDur(el),x+cw-48,y+60);cx.textAlign='left';y+=100;
- if(counts.length){y+=22;let cxp=x+32;cx.font=`28px ${F}`;counts.forEach(([e,n])=>{const s2=e+' '+n,w2=cx.measureText(s2).width+32;shRR(cx,cxp,y,w2,48,24);cx.fillStyle=C.bg;cx.fill();cx.fillStyle=C.ink;cx.fillText(s2,cxp+16,y+34);cxp+=w2+12})}
+ const nk=S.nick!==false&&p.nick,gy=y0+(nk?z.nr/2+8:28);
+ if(nk){const n=p.nick,av={acc:C.acc,teal:C.teal,ink:C.ink,red:C.red}[avc(n)]||C.acc,ar=z.ar;cx.fillStyle=av;cx.beginPath();cx.arc(x+32+ar,y+ar,ar,0,7);cx.fill();
+  cx.fillStyle=C.on;cx.textAlign='center';cx.font=`700 ${ar}px ${F}`;cx.fillText([...n][0]||'?',x+32+ar,y+ar+ar*.36);cx.textAlign='left';cx.fillStyle=C.ink;cx.font=`700 32px ${F}`;cx.fillText(shFit(cx,n,cw-32-gw-24-(2*ar+48)),x+2*ar+48,y+ar+11);y+=z.nr}else y+=44;
+ shRR(cx,x+cw-32-gw,gy,gw,44,22);cx.fillStyle=C.soft;cx.fill();cx.fillStyle=C.ink;cx.font=`700 26px ${F}`;cx.fillText(g,x+cw-32-gw+18,gy+31);
+ cx.fillStyle=C.ink;cx.font=`700 ${z.ts}px ${F}`;lines.forEach(l=>{y+=z.lh-8;cx.fillText(l,x+32,y);y+=8});y+=24;
+ if(M){shRR(cx,x+24,y,cw-48,z.mh,28);cx.fillStyle=C.soft;cx.fill();mlDraw(cx,x+36,y+12,cw-72,z.mh-24,M,el,{card:C.card,ink:C.ink,mut:C.mut,soft:C.soft,acc:C.acc,teal:C.teal,on:C.on},2,5);y+=z.mh+18}
+ const ph=z.pl,pr=ph*.32;shRR(cx,x+24,y,cw-48,ph,ph*.32);cx.fillStyle=C.soft;cx.fill();cx.fillStyle=C.acc;cx.beginPath();cx.arc(x+24+ph/2,y+ph/2,pr,0,7);cx.fill();
+ const px=x+24+ph/2,py=y+ph/2;cx.fillStyle=C.on;if(playing){cx.fillRect(px-12,py-14,8,28);cx.fillRect(px+4,py-14,8,28)}else{cx.beginPath();cx.moveTo(px-8,py-16);cx.lineTo(px+16,py);cx.lineTo(px-8,py+16);cx.closePath();cx.fill()}
+ const bx=x+24+ph+4,bw=cw-48-ph-4-120;shRR(cx,bx,py-6,bw,12,6);cx.fillStyle=C.bar;cx.fill();if(prog>0){shRR(cx,bx,py-6,Math.max(12,bw*Math.min(1,prog)),12,6);cx.fillStyle=C.acc;cx.fill()}
+ cx.fillStyle=C.mut;cx.font=`28px ${F}`;cx.textAlign='right';cx.fillText(fmtDur(el),x+cw-48,py+10);cx.textAlign='left';y+=ph;
+ if(counts.length){y+=M?14:22;let cxp=x+32;cx.font=`28px ${F}`;counts.forEach(([e,n])=>{const s2=e+' '+n,w2=cx.measureText(s2).width+32;shRR(cx,cxp,y,w2,48,24);cx.fillStyle=C.bg;cx.fill();cx.fillStyle=C.ink;cx.fillText(s2,cxp+16,y+34);cxp+=w2+12})}
  cx.textAlign='center';cx.fillStyle=C.ink;cx.font=`700 22px ${BF}`;cx.fillText('金仁馨工作坊',W/2,H-246);cx.fillStyle=C.mut;cx.font=`24px ${F}`;cx.fillText(t('shFoot'),W/2,H-208);cx.font=`22px ${F}`;cx.fillText(shAddr(),W/2,H-174)}
 function shLogo(){if(!B.logo){const im=new Image();B.logoP=new Promise(r=>{im.onload=()=>{r();if(B.view==='share')shPrev()};im.onerror=()=>{r();if(B.logo===im)B.logo=null}});im.src=new URL('icons/icon-512.png',ME_SRC).href;B.logo=im}return B.logo.complete&&B.logo.naturalWidth?B.logo:null}
 /* Kim 선택 2026-12-08 'K 빛망울': 베이지 바탕에 라벤더·민트·코랄·호박 빛 동그라미, 위에 K 로고 + 노래 게시판 — 한 번 그려 두고 프레임마다 붙임 */
-function shBack(W,H,C,F,BF){const lg=shLogo(),key=(lg?'L':'-')+t('title');if(B.shBg&&B.shBgK===key)return B.shBg;
+function shBack(W,H,C,F,BF,cp){const lg=shLogo(),key=(lg?'L':'-')+(cp?'c':'')+t('title');if(B.shBg&&B.shBgK===key)return B.shBg;
  const c=document.createElement('canvas');c.width=W;c.height=H;const cx=c.getContext('2d');cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);
  SHB.forEach(([bx,by,r,col])=>{const g=cx.createRadialGradient(bx,by,0,bx,by,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(241,236,227,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)});
- const ls=116,ly=200;if(lg){cx.save();cx.shadowColor='rgba(61,51,84,.22)';cx.shadowBlur=26;cx.shadowOffsetY=8;shRR(cx,W/2-ls/2,ly,ls,ls,28);cx.fillStyle=C.acc;cx.fill();cx.restore();
+ const ls=cp?84:116,ly=cp?150:200;if(lg){cx.save();cx.shadowColor='rgba(61,51,84,.22)';cx.shadowBlur=26;cx.shadowOffsetY=8;shRR(cx,W/2-ls/2,ly,ls,ls,28);cx.fillStyle=C.acc;cx.fill();cx.restore();
   cx.save();shRR(cx,W/2-ls/2,ly,ls,ls,28);cx.clip();cx.drawImage(lg,W/2-ls/2,ly,ls,ls);cx.restore()}
- cx.textAlign='center';cx.textBaseline='alphabetic';cx.font=`700 26px ${F}`;const tw=cx.measureText(t('title')).width+48;shRR(cx,(W-tw)/2,ly+ls+22,tw,50,25);cx.fillStyle='rgba(255,255,255,.78)';cx.fill();cx.fillStyle=C.ink;cx.fillText(t('title'),W/2,ly+ls+56);
+ cx.textAlign='center';cx.textBaseline='alphabetic';cx.font=`700 26px ${F}`;const tw=cx.measureText(t('title')).width+48;const py=ly+ls+(cp?14:22);shRR(cx,(W-tw)/2,py,tw,50,25);cx.fillStyle='rgba(255,255,255,.78)';cx.fill();cx.fillStyle=C.ink;cx.fillText(t('title'),W/2,py+34);
  B.shBg=c;B.shBgK=key;return c}
 function shLen(){const d=+B.shareP.duration_s||0,S=B.sh;return S.len==='full'?d:Math.min(S.len,d)}
-function shPrev(){const c=$('#bdShC');if(!c)return;shDraw(c.getContext('2d'),B.shareP,0,B.sh.start,false)}
+function shPrev(){const c=$('#bdShC');if(!c)return;shDraw(c.getContext('2d'),B.shareP,0,B.sh.start,false);const i=$('#bdShMlI'),E=ML[B.shareP.id];if(i)i.textContent=B.sh.ml===false||!E?'':E.st==='busy'?t('shMlWait',{p:E.pct||0}):E.st==='ok'?t('mlRange',{lo:nN(E.M.lo),hi:nN(E.M.hi)}):t(E.st==='none'?'mlNone':'mlErr')}
 function shareV(w){fab(false);const p=B.shareP;if(!p)return go('feed');const d=+p.duration_s||0;
- if(!B.sh)B.sh={len:d<=30?'full':30,start:0,nick:true};const S=B.sh,opts=[15,30,60].filter(x=>x<d).map(x=>[x,t('shSec',{n:x})]).concat([['full',t('shFull',{d:fmtDur(d)})]]);
+ if(!B.sh)B.sh={len:d<=30?'full':30,start:0,nick:true,ml:true};const S=B.sh,opts=[15,30,60].filter(x=>x<d).map(x=>[x,t('shSec',{n:x})]).concat([['full',t('shFull',{d:fmtDur(d)})]]);
  w.innerHTML=`<button type="button" class="bdMore" style="margin:0 0 10px" id="bdBack">${t('back')}</button><div class="bdCard"><h3>${t('shH')}</h3><p class="bdMeta">${t('shP')}</p>
  <canvas id="bdShC" class="bdShC" width="720" height="1280" role="img" aria-label="${esc(p.title)}"></canvas>
  <label class="f" id="bdShLL">${t('shLen')}</label><div class="gsel" role="group" aria-labelledby="bdShLL" id="bdShLen">${opts.map(([k,l])=>`<button type="button" data-l="${k}" aria-pressed="${String(S.len)===String(k)}">${esc(l)}</button>`).join('')}</div>
  <label class="f" for="bdShSt">${t('shStart')} <span id="bdShStT">${fmtDur(S.start)}</span></label><input type="range" id="bdShSt" min="0" step="1" value="${S.start}">
  <label class="chk"><input type="checkbox" id="bdShNick"${S.nick?' checked':''}><span>${t('shNick')}</span></label>
+ <label class="chk"><input type="checkbox" id="bdShMl"${S.ml!==false?' checked':''}><span>${t('shMl')}</span></label><p class="bdMeta" id="bdShMlI" style="margin:0 0 4px"></p>
  <div class="bdCopy">${t('shCopy')}</div>
  <p class="bdMsg" id="bdMsgTop" role="status" aria-live="polite"></p><div class="bdShProg" id="bdShProg" hidden><i></i></div>
  <div class="bdBtns"><button type="button" class="pri" id="bdShGo">${t('shGo')}</button></div><div id="bdShOut"></div></div>`;
@@ -319,6 +431,7 @@ function shareV(w){fab(false);const p=B.shareP;if(!p)return go('feed');const d=+
  $('#bdShLen').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.len=b.dataset.l==='full'?'full':+b.dataset.l;$('#bdShLen').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b));fix();shPrev()};
  st.oninput=()=>{S.start=+st.value;$('#bdShStT').textContent=fmtDur(S.start);shPrev()};
  $('#bdShNick').onchange=e=>{S.nick=e.target.checked;shPrev()};
+ $('#bdShMl').onchange=e=>{S.ml=e.target.checked;if(S.ml)mlGet(p);shPrev()};if(S.ml!==false)mlGet(p);
  $('#bdShGo').onclick=shMake;shPrev();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(B.view==='share')shPrev()})}
 function shStop(){const R=B.shRun;if(R){R.stop=true;try{R.src.stop()}catch(e){}try{R.mr.state!=='inactive'&&R.mr.stop()}catch(e){}try{R.ac.close()}catch(e){}B.shRun=null}if(B.shOut){URL.revokeObjectURL(B.shOut.url);B.shOut=null}}
 async function shMake(){const p=B.shareP,S=B.sh,tok=B.tok,btn=$('#bdShGo'),mime=shMime();if(!mime)return msg(t('shNo'),1);
@@ -331,6 +444,7 @@ async function shMake(){const p=B.shareP,S=B.sh,tok=B.tok,btn=$('#bdShGo'),mime=
  try{if(window.KW&&KW.stopLive)KW.stopLive();stopAudio();
   const ab=await(await fetch(await url(p.path))).arrayBuffer();if(!live())return kill();
   const buf=await ac.decodeAudioData(ab);if(!live())return kill();
+  if(S.ml!==false){const E=ML[p.id];if(!E||E.st==='busy'){const w=setInterval(()=>{const e2=ML[p.id];if(live()&&e2&&e2.st==='busy')msg(t('shMlWait',{p:e2.pct||0}))},300);try{await mlGet(p)}finally{clearInterval(w)}if(!live())return kill();msg(t('loading'))}}
   if(!shLogo()&&B.logoP){await Promise.race([B.logoP,new Promise(r=>setTimeout(r,1500))]);if(!live())return kill()}
   const start=Math.min(S.start,Math.max(0,buf.duration-1)),len=Math.max(1,Math.min(shLen(),buf.duration-start));
   const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const cx=cv.getContext('2d');shDraw(cx,p,0,start,true);
@@ -369,25 +483,86 @@ function postV(w){fab(false);const m=B.me||{};
  <p class="bdMeta">${t('recNote')}</p><div id="bdPrev"></div>
  <div class="bdCopy">${t('copyP')}<label class="chk"><input type="checkbox" id="bdCopy"><span>${t('copyOk')}</span></label></div>`}
  <p class="bdMsg" id="bdMsgTop" role="status" aria-live="polite"></p>${full?'':`<div class="bdBtns"><button type="button" class="pri" id="bdUp">${t('upGo')}</button></div>`}</div>`;
- $('#bdBack').onclick=()=>{recStop(true);go('feed')};if(full)return;
+ $('#bdBack').onclick=()=>{recStop(true);trStop();go('feed')};if(full)return;
  $('#bdGen').onclick=e=>{const x=e.target.closest('button');if(!x)return;B.pg=x.dataset.g;$('#bdGen').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x))};
  $('#bdRec').onclick=()=>{if(B.recP)return;B.rec?recStop():recStart()};/* 마이크 켜는 중(권한 창·getUserMedia 대기) 두 번째 탭은 무시 — 스트림이 둘 생겨 하나가 안 꺼지던 문제(검토 2차) */
  $('#bdPick').onclick=()=>$('#bdFile').click();
  $('#bdFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;recStop(true);
-  if(f.size>MAXB)return msg(t('tooBig'),1);msg(t('loading'));try{const d=await durOf(f);if(d>MAXS+.5)return setSrc(null),msg(t('tooLong',{d:fmtDur(d)}),1);setSrc(f,d,f.name);msg('')}catch(x){setSrc(null);msg(t('badFile'),1)}};
+  if(f.size>MAXIN)return setSrc(null),msg(t('bigIn'),1);loadSrc(f,f.name)};
  if(B.src)prev();
  $('#bdCopy').onchange=()=>msg('');$('#bdUp').onclick=upload}
-function setSrc(blob,d,name){if(B.src&&B.src.url)URL.revokeObjectURL(B.src.url);B.src=blob?{blob,d,name,url:URL.createObjectURL(blob)}:null;B.srcErr=null;prev()}
-function prev(){const p=$('#bdPrev');if(!p)return;p.innerHTML=B.src?`<audio controls preload="metadata" src="${B.src.url}"></audio><p class="bdMeta">${B.src.name?esc(B.src.name)+SEP:''}${fmtDur(B.src.d)}</p>`:''}
-async function durOf(f){const u=URL.createObjectURL(f);try{const d=await new Promise((ok,no)=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>ok(a.duration);a.onerror=()=>no(new Error('bad'));a.src=u;setTimeout(()=>no(new Error('bad')),8000)}).catch(()=>NaN);
-  if(Number.isFinite(d)&&d>0)return d;const C=window.AudioContext||window.webkitAudioContext,c=new C();try{const b=await c.decodeAudioData(await f.arrayBuffer());return b.duration}finally{c.close&&c.close()}}finally{URL.revokeObjectURL(u)}}
-async function recStart(){if(window.KW&&KW.stopLive)KW.stopLive();stopAudio();setSrc(null);msg('');const tok=B.tok;B.recP=true;
+function setSrc(blob,d,name,buf){trStop();if(B.src&&B.src.url)URL.revokeObjectURL(B.src.url);B.src=blob?{blob,d,name,url:buf?'':URL.createObjectURL(blob),buf:buf||null,s:0,e:d>MAXS+.5?MAXS:d,ph:0}:null;B.srcErr=null;prev()}
+function prev(){if(B.tro){B.tro.disconnect();B.tro=null}const p=$('#bdPrev');if(!p)return;const S=B.src;if(!S)return p.innerHTML='';
+ if(!S.buf)return p.innerHTML=`<audio controls preload="metadata" src="${S.url}"></audio><p class="bdMeta">${S.name?esc(S.name)+SEP:''}${fmtDur(S.d)}</p>`;
+ const nb=(w,k,a)=>`<button type="button" data-tr="${k}" aria-label="${esc(t(a,{w:t(w)}))}">${a==='trimBk'?'◀':'▶'}</button>`;
+ p.innerHTML=`<div class="bdTr"><h4>${t('trimH')}</h4><p class="bdMeta">${S.name?esc(S.name)+SEP:''}${esc(t('trimAll',{d:fmtDur(S.d)}))}</p>${S.d>MAXS+.5?`<p class="bdMeta bdTrL">${t('trimLong')}</p>`:''}
+ <div class="bdTrW" id="bdTrW"><div class="bdTrIn" role="img" aria-label="${esc(t('trimWave'))}"><canvas id="bdTrC"></canvas><div class="bdTrO" id="bdTrOl"></div><div class="bdTrO" id="bdTrOr"></div><div class="bdTrF" id="bdTrF"></div><i class="bdTrPh" id="bdTrPh"></i>
+  <div class="bdTrHd s" id="bdTrHs" role="slider" tabindex="0" aria-label="${esc(t('trimS'))}" aria-valuemin="0" aria-valuemax="${S.d.toFixed(1)}">‹</div><div class="bdTrHd e" id="bdTrHe" role="slider" tabindex="0" aria-label="${esc(t('trimE'))}" aria-valuemin="0" aria-valuemax="${S.d.toFixed(1)}">›</div></div></div>
+ <div class="bdTrN"><span>${t('trimS')}</span><b id="bdTrS"></b>${nb('trimS','s-','trimBk')}${nb('trimS','s+','trimFw')}<span>${t('trimE')}</span><b id="bdTrE"></b>${nb('trimE','e-','trimBk')}${nb('trimE','e+','trimFw')}
+ <span class="ln">${t('trimLen')} <b id="bdTrLen"></b>${PO}${t('trimMax')}${PC}</span></div>
+ <div class="bdBtns"><button type="button" class="pri" id="bdTrPlay">${t('trimPlay')}</button><button type="button" id="bdTrAll">${t('trimReset')}</button></div><p class="bdMeta">${t('trimP')}</p></div>`;
+ trDraw();trUI();trBind();if(window.ResizeObserver){B.tro=new ResizeObserver(()=>trDraw());B.tro.observe($('#bdTrC'))}}
+/* ---------- 다듬기(v1.12b, Kim 2026-12-08 요청 — 아이폰 음성 메모처럼 시작·끝 고르기) ----------
+   파일·녹음을 OfflineAudioContext로 풀어(길이에 맞춰 44.1/32/24kHz) 파형을 그리고, 고른 부분만 16비트 모노 WAV로 만들어 올림(10MB 이하가 되게 표본율을 고름).
+   처음부터 끝까지 그대로면 원래 파일을 그대로 올림. 미리 듣기는 Web Audio(풀어 둔 소리) — iOS 무음 스위치 때문에 audioSession을 'playback'으로. */
+const fmtT=s=>{const x=Math.max(0,Math.round(s*10)),r=x%600;return Math.floor(x/600)+':'+String(Math.floor(r/10)).padStart(2,'0')+'.'+(r%10)};
+const rateFor=d=>!(d>0)||d>145?24000:d>105?32000:44100;
+function metaDur(f){const u=URL.createObjectURL(f);return new Promise(ok=>{const a=new Audio();let k=0;const end=v=>{if(k++)return;URL.revokeObjectURL(u);ok(v)};a.preload='metadata';a.onloadedmetadata=()=>end(a.duration);a.onerror=()=>end(NaN);setTimeout(()=>end(NaN),8000);a.src=u})}
+async function decodeAt(blob,rate){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)throw new Error('no offline');const ab=await blob.arrayBuffer(),c=new O(1,1,rate);
+ return await new Promise((ok,no)=>{const p=c.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)})}
+async function loadSrc(blob,name,dRec){const k=B.ltok=(B.ltok||0)+1,tok=B.tok;setSrc(null);msg(t('loading'));
+ const live=()=>k===B.ltok&&tok===B.tok&&B.view==='post'&&$('#bdPrev');
+ let d0=dRec>0?dRec:await metaDur(blob);if(!live())return;if(!Number.isFinite(d0))d0=NaN;
+ if(d0>=MAXL)return msg(t('tooLongIn'),1);
+ let buf=null;try{buf=await decodeAt(blob,rateFor(d0))}catch(e){}if(!live())return;
+ if(buf&&buf.duration>.2){if(buf.duration>=MAXL)return msg(t('tooLongIn'),1);setSrc(blob,buf.duration,name,buf);return msg('')}
+ /* 풀지 못한 형식: 예전처럼 길이만 보고 그대로(다듬기 없음) */
+ const d=d0>0?d0:dRec;if(!(d>0))return msg(t('badFile'),1);if(d>MAXS+.5)return msg(t('tooLong',{d:fmtDur(d)}),1);if(blob.size>MAXB)return msg(t('tooBig'),1);setSrc(blob,d,name);msg('')}
+function trPeaks(S,n){if(S.pk&&S.pk.length===n)return S.pk;const ch=S.buf.numberOfChannels,D=[];for(let i=0;i<ch;i++)D.push(S.buf.getChannelData(i));const L=D[0].length,pk=new Float32Array(n);let mx=1e-4;
+ for(let b=0;b<n;b++){const a=Math.floor(b*L/n),z=Math.floor((b+1)*L/n),st=Math.max(1,Math.floor((z-a)/400));let m=0;for(let i=a;i<z;i+=st)for(let c=0;c<ch;c++){const v=Math.abs(D[c][i]);if(v>m)m=v}pk[b]=m;if(m>mx)mx=m}
+ for(let b=0;b<n;b++)pk[b]/=mx;return S.pk=pk}
+function trDraw(){const S=B.src,c=$('#bdTrC');if(!S||!S.buf||!c)return;const r=window.devicePixelRatio||1,W=Math.max(60,c.clientWidth),H=c.clientHeight||76;c.width=Math.round(W*r);c.height=Math.round(H*r);
+ const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),bw=3,n=Math.floor(W/bw),pk=trPeaks(S,n);x.scale(r,r);x.clearRect(0,0,W,H);x.fillStyle=cs.getPropertyValue('--ink').trim()||'#3d3354';
+ for(let i=0;i<n;i++){const h=Math.max(1.5,pk[i]*(H-12));x.fillRect(i*bw+.5,(H-h)/2,bw-1,h)}}
+function trUI(){const S=B.src;if(!S||!S.buf||!$('#bdTrF'))return;const p=v=>(v/S.d*100)+'%',$$=i=>$('#'+i);
+ $$('bdTrOl').style.cssText=`left:0;width:${p(S.s)}`;$$('bdTrOr').style.cssText=`left:${p(S.e)};right:0`;$$('bdTrF').style.cssText=`left:${p(S.s)};width:${p(S.e-S.s)}`;
+ $$('bdTrHs').style.left=`calc(${p(S.s)} - 20px)`;$$('bdTrHe').style.left=p(S.e);$$('bdTrPh').style.left=p(S.ph);
+ $$('bdTrS').textContent=fmtT(S.s);$$('bdTrE').textContent=fmtT(S.e);$$('bdTrLen').textContent=fmtT(S.e-S.s);
+ for(const[i,v]of[['bdTrHs',S.s],['bdTrHe',S.e]]){const h=$$(i);h.setAttribute('aria-valuenow',v.toFixed(1));h.setAttribute('aria-valuetext',fmtT(v))}}
+function trSet(w,v){const S=B.src;if(!S||!S.buf)return;const d=S.d,m=Math.min(MINL,d);
+ if(w==='s'){S.s=Math.max(0,Math.min(v,d-m));if(S.e<S.s+m)S.e=S.s+m;if(S.e-S.s>MAXS)S.e=S.s+MAXS;S.ph=S.s}
+ else{S.e=Math.min(d,Math.max(v,m));if(S.s>S.e-m)S.s=S.e-m;if(S.e-S.s>MAXS)S.s=S.e-MAXS;S.ph=Math.max(S.s,S.e-3)}/* 끝을 옮기면 끝나기 3초 전부터 들려 줌 */
+ S.s=Math.max(0,S.s);S.e=Math.min(d,S.e);trUI()}
+function trBind(){const W=$('#bdTrW'),inn=W.querySelector('.bdTrIn');let drag=null,tap=null;
+ const tAt=x=>{const r=inn.getBoundingClientRect();return(x-r.left)/r.width*B.src.d};
+ W.onpointerdown=e=>{const S=B.src;if(!S||!S.buf)return;const r=inn.getBoundingClientRect(),xs=r.left+S.s/S.d*r.width-10,xe=r.left+S.e/S.d*r.width+10,ds=Math.abs(e.clientX-xs),de=Math.abs(e.clientX-xe);
+  if(Math.min(ds,de)<=28){trStop();const w=ds<de||(ds===de&&e.clientX<xs)?'s':'e';drag={w,off:tAt(e.clientX)-(w==='s'?S.s:S.e),id:e.pointerId};try{W.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();$(w==='s'?'#bdTrHs':'#bdTrHe').focus({preventScroll:true});return}
+  tap={x:e.clientX,id:e.pointerId}};/* 파형을 누르면(손을 뗄 때) 그 자리부터 들려 줌 — iOS는 pointerdown을 소리 켜는 동작으로 안 칠 수 있어 pointerup에서 */
+ W.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;trSet(drag.w,tAt(e.clientX)-drag.off)};
+ W.onpointerup=e=>{if(drag&&e.pointerId===drag.id)drag=null;const S=B.src;if(tap&&e.pointerId===tap.id&&S&&S.buf&&Math.abs(e.clientX-tap.x)<12){const v=Math.max(S.s,Math.min(S.e-.15,tAt(e.clientX)));trStop();S.ph=v;trUI();trPlay()}tap=null};
+ W.onpointercancel=e=>{drag=null;tap=null};
+ for(const w of['s','e']){const h=$(w==='s'?'#bdTrHs':'#bdTrHe');h.onkeydown=e=>{const S=B.src,v=w==='s'?S.s:S.e,st=e.shiftKey?1:.1,K={ArrowLeft:-st,ArrowDown:-st,ArrowRight:st,ArrowUp:st,PageDown:-5,PageUp:5}[e.key];
+  if(K!=null)trSet(w,v+K);else if(e.key==='Home')trSet(w,0);else if(e.key==='End')trSet(w,S.d);else return;e.preventDefault();trStop()}}
+ $('#bdPrev').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const S=B.src,[w,sg]=[b.dataset.tr[0],b.dataset.tr[1]];trStop();trSet(w,(w==='s'?S.s:S.e)+(sg==='+'?.5:-.5))});
+ $('#bdTrPlay').onclick=()=>B.tp?trStop():trPlay();$('#bdTrAll').onclick=()=>{const S=B.src;trStop();S.s=0;S.e=S.d>MAXS+.5?MAXS:S.d;S.ph=0;trUI()}}
+function trPlay(){const S=B.src;if(!S||!S.buf)return;stopAudio();try{const a=navigator.audioSession;if(a&&a.type!=='playback')a.type='playback'}catch(e){}
+ try{const C=window.AudioContext||window.webkitAudioContext,c=B.tac=B.tac||new C();if(c.resume)c.resume();const from=S.ph>=S.s&&S.ph<S.e-.1?S.ph:S.s,n=c.createBufferSource();n.buffer=S.buf;n.connect(c.destination);
+  const t0=c.currentTime+.03;n.start(t0,from,S.e-from);const P=B.tp={n,c,t0,from,raf:0};n.onended=()=>{if(B.tp===P)trStop(true)};
+  const tick=()=>{if(B.tp!==P)return;S.ph=Math.min(S.e,from+Math.max(0,c.currentTime-t0));trUI();P.raf=requestAnimationFrame(tick)};tick();const b=$('#bdTrPlay');if(b)b.textContent=t('trimStop')}
+ catch(e){B.tp=null}}
+function trStop(ended){const P=B.tp;if(!P)return;B.tp=null;cancelAnimationFrame(P.raf);try{P.n.onended=null;P.n.stop()}catch(e){}const S=B.src;if(ended&&S)S.ph=S.s;const b=$('#bdTrPlay');if(b)b.textContent=t('trimPlay');trUI()}
+function wavOf(buf,s,e){const r=buf.sampleRate,a=Math.max(0,Math.floor(s*r)),z=Math.min(buf.length,Math.ceil(e*r)),n=Math.max(0,z-a),ch=buf.numberOfChannels,D=[];for(let i=0;i<ch;i++)D.push(buf.getChannelData(i));
+ const v=new DataView(new ArrayBuffer(44+n*2)),w=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))},F=Math.round(.015*r);/* 자른 곳 끝 15ms 페이드(딸깍 소리 방지) */
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){let x=0;for(let c=0;c<ch;c++)x+=D[c][a+i];x/=ch;if(a>0&&i<F)x*=i/F;if(z<buf.length&&n-1-i<F)x*=(n-1-i)/F;x=x<-1?-1:x>1?1:x;v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+ return new Blob([v],{type:'audio/wav'})}
+async function recStart(){if(window.KW&&KW.stopLive)KW.stopLive();stopAudio();B.ltok=(B.ltok||0)+1;setSrc(null);msg('');const tok=B.tok;B.recP=true;
  try{if(window.KW&&KW.soundRec)KW.soundRec();const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});B.recP=false;
   if(tok!==B.tok||B.view!=='post'||!$('#bdRec')){stream.getTracks().forEach(x=>x.stop());return}/* 권한 창이 떠 있는 동안 다른 화면으로 갔으면 녹음하지 않음 */
   const mt=MIMES.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m)),mr=new MediaRecorder(stream,mt?{mimeType:mt}:undefined),ch=[],t0=performance.now();
   let done;const R=B.rec={mr,stream,t0,iv:0,cancel:false,end:new Promise(r=>done=r)};mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
   mr.onstop=()=>{stream.getTracks().forEach(x=>x.stop());clearInterval(R.iv);if(B.rec===R)B.rec=null;const b=$('#bdRec');if(b)b.textContent=t('recAgain');if(R.cancel)return done();
-   const d=Math.min(MAXS,(performance.now()-t0)/1000),blob=new Blob(ch,{type:(mr.mimeType||mt||'audio/webm').split(';')[0]});if(blob.size>MAXB){B.srcErr='tooBig';msg(t('tooBig'),1);return done()}setSrc(blob,d,'');done()};
+   const d=Math.min(MAXS,(performance.now()-t0)/1000),blob=new Blob(ch,{type:(mr.mimeType||mt||'audio/webm').split(';')[0]});if(blob.size>MAXB){B.srcErr='tooBig';msg(t('tooBig'),1);return done()}loadSrc(blob,'',d).finally(done)};
   mr.start(1000);$('#bdRec').textContent=t('recStop');
   R.iv=setInterval(()=>{const s=(performance.now()-t0)/1000,e=$('#bdRecT');if(e)e.textContent=fmtDur(s)+' / 3:00';if(s>=MAXS)recStop()},250)}
  catch(e){B.recP=false;B.rec=null;msg(t('micFail'),1)}}
@@ -395,12 +570,16 @@ function recStop(cancel){const R=B.rec;if(!R)return Promise.resolve();R.cancel=!
 function ext(b){const ty=(b.type||'').toLowerCase(),n=(b.name||'').toLowerCase();if(/mpeg|mp3/.test(ty)||n.endsWith('.mp3'))return['mp3','audio/mpeg'];if(/wav/.test(ty)||n.endsWith('.wav'))return['wav','audio/wav'];
  if(/webm/.test(ty))return['webm','audio/webm'];if(/ogg/.test(ty))return['ogg','audio/ogg'];return['m4a',/^audio\//.test(ty)?ty:'audio/mp4']}
 async function upload(){if(B.busy)return;const title=$('#bdTitle').value.trim(),memo=$('#bdMemo').value.trim();
- if(!title)return msg(t('titleNeed'),1);if(B.rec)await recStop();if(!B.src)return msg(t(B.srcErr||'srcNeed'),1);if(B.src.d>MAXS+.5)return msg(t('tooLong',{d:fmtDur(B.src.d)}),1);if(!$('#bdCopy').checked)return msg(t('copyNeed'),1);
- B.busy=true;const up=$('#bdUp');up.disabled=true;msg(t('uploading'));const uid=ACC().user().id,[x,ct]=ext(B.src.blob),path=`${uid}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${x}`;
- try{const{error:e1}=await sb().storage.from('board').upload(path,B.src.blob,{contentType:ct});if(e1)throw e1;
-  const{error}=await sb().rpc('board_post',{p_path:path,p_genre:B.pg,p_title:title,p_memo:memo||null,p_duration:Math.min(MAXS,Math.round(B.src.d*10)/10)});
+ if(!title)return msg(t('titleNeed'),1);if(B.rec)await recStop();if(!B.src)return msg(t(B.srcErr||'srcNeed'),1);const S=B.src,dur=S.buf?S.e-S.s:S.d;if(dur>MAXS+.5)return msg(t('tooLong',{d:fmtDur(dur)}),1);if(!$('#bdCopy').checked)return msg(t('copyNeed'),1);
+ B.busy=true;const up=$('#bdUp');up.disabled=true;trStop();let blob=S.blob;
+ /* 처음부터 끝까지 그대로고 10MB 이하면 원래 파일. 잘랐거나 원래 파일이 10MB 넘으면(버킷 한도) 고른 부분을 WAV로. 3분에 맞춰 멈춘 녹음(180.1초 등)도 처음부터 끝까지로 봄(setSrc의 e) */
+ if(S.buf&&(S.s>.05||S.e<S.d-.05||S.blob.size>MAXB)){msg(t('trimMaking'));await new Promise(r=>setTimeout(r,30));blob=wavOf(S.buf,S.s,S.e)}
+ if(blob.size>MAXB){B.busy=false;up.disabled=false;return msg(t('tooBig'),1)}
+ msg(t('uploading'));const uid=ACC().user().id,[x,ct]=ext(blob),path=`${uid}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${x}`;
+ try{const{error:e1}=await sb().storage.from('board').upload(path,blob,{contentType:ct});if(e1)throw e1;
+  const{error}=await sb().rpc('board_post',{p_path:path,p_genre:B.pg,p_title:title,p_memo:memo||null,p_duration:Math.min(MAXS,Math.round(dur*10)/10)});
   if(error){await sb().storage.from('board').remove([path]).catch(()=>{});throw error}
-  setSrc(null);await loadMe();B.filter='all';B.busy=false;msg(t('posted'),2);B.view='feed';render();window.scrollTo(0,0)}
+  setSrc(null);if(B.tac){try{B.tac.close()}catch(e){}B.tac=null}await loadMe();B.filter='all';B.busy=false;msg(t('posted'),2);B.view='feed';render();window.scrollTo(0,0)}
  catch(e){B.busy=false;up.disabled=false;msg(errT(e),1)}}
 
 /* ---------- 선생님 관리 ---------- */
@@ -417,5 +596,5 @@ async function modV(){fab(false);const l=$('#bdList');await loadMod();if(B.filte
 
 /* 로그인·동의가 바뀌면 다시 그림 */
 document.addEventListener('kw:auth',()=>{if(document.body.dataset.cat==='board'){leave();B.me=null;B.mod=null;enter()}});
-window.KW_BOARD={enter,leave,_s:B,BL};
+window.KW_BOARD={enter,leave,_s:B,BL,_ml:ML};
 })();
