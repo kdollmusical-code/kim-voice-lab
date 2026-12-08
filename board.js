@@ -16,7 +16,7 @@ const SEP=ZH?'・':' · ',QM=ZH?'？':'?',PO=ZH?'（':' (',PC=ZH?'）':')';/* �
 ko:{title:"노래 게시판",all:"전체",mine:"내 노래",mod:"관리",post:"＋ 내 노래 올리기",more:"더 보기",loading:"불러오는 중…",empty:"아직 올라온 노래가 없어요. 첫 노래를 올려 볼까요?",emptyG:"이 장르에는 아직 노래가 없어요.",emptyMine:"아직 올린 노래가 없어요.",
  gateH:"노래 게시판은 가입한 회원만 들을 수 있어요",gateP:"회원끼리 장르별로 부른 노래를 올리고, 표정 이모티콘과 응원 문구로 서로 응원해요. 노래는 로그인해 동의한 회원에게만 보여요(이메일로 가입하면 누구나 회원이 될 수 있어요).",gateGo:"가입 · 로그인",gateC:"동의 화면 열기",loadFail:"서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.",retry:"다시 시도",
  g_musical:"뮤지컬",g_kpop:"K-pop",g_mando:"華語",g_pop:"팝",g_ballad:"발라드",g_jazz:"재즈",g_rnb:"R&B·소울",g_classical:"클래식·가곡",g_other:"그 밖",
- r_heart:"좋아요",r_wow:"놀라워요",r_moved:"감동이에요",r_clap:"박수",r_fire:"멋져요",r_note:"음정이 좋아요",mlAria:"멜로디 악보 — 위는 오선, 아래는 음 높이 막대",mlLoad:"멜로디를 읽는 중… {p}%",mlNone:"멜로디를 찾지 못했어요(소리가 작거나 반주가 클 수 있어요).",mlErr:"멜로디를 읽지 못했어요.",mlRange:"음역 {lo}~{hi}",mlNow:"지금 {n}",mlSep:"목소리만(AI)",mlRedo:"목소리만 악보로",mlSaved:"목소리만 골라 멜로디 악보를 새로 만들었어요.",mlKeep:"이 폰에서는 목소리 분리를 못 해서 악보를 그대로 두었어요.",sepChk:"반주가 있어요 — AI로 목소리만 골라 악보 만들기",sepHint:"AI 분리는 이 폰 안에서 해요(녹음을 다른 곳에 보내지 않아요). 처음 한 번 AI 모델 약 {mb}MB를 받아요 — 와이파이에서 권해요. 3분 노래는 몇 분 걸릴 수 있어요.",sepHintC:"AI 모델은 이미 받아 뒀어요. 3분 노래는 몇 분 걸릴 수 있어요.",sepDl:"AI 모델 받는 중… {p}%",sepInit:"AI 준비 중…",sepRun:"목소리만 골라내는 중… {p}% (화면을 켜 두세요)",mlMk:"멜로디 악보 만드는 중… {p}%",sepSkip:"분리 건너뛰기",sepFail:"이 폰에서는 목소리 분리를 못 했어요. 반주가 섞인 멜로디로 저장했어요.",postedNoSep:"올렸어요! 다만 이 폰에서는 목소리 분리를 못 해서 반주가 섞인 멜로디로 보여요.",mlKeyMaj:"{n} 장조(추정)",mlKeyMin:"{n} 단조(추정)",mlTip:"부른 소리를 반음 단위로 가장 가까운 음으로 보여 줘요(음정 채점이 아니에요). '목소리만(AI)' 표시가 있으면 반주를 빼고 읽은 거예요. 표시가 없으면 반주 음이 섞일 수 있어요.",shMl:"영상에 멜로디 악보 넣기",shMlWait:"멜로디를 읽는 중… {p}%",share:"인스타 공유",shH:"인스타그램에 공유하기",shP:"내 노래를 세로 영상(9:16)으로 만들어 스토리·릴스·메시지(DM)로 보낼 수 있어요. 영상은 이 기기 안에서만 만들어져요.",shLen:"길이",shSec:"{n}초",shFull:"전체 {d}",shStart:"시작 위치",shNick:"영상에 내 별명 넣기",shCopy:"시판 반주(MR)가 들어간 영상은 인스타그램에서 소리가 꺼지거나 내려갈 수 있어요.",shGo:"영상 만들기",shMaking:"영상을 만드는 중이에요… 화면을 켜 둔 채 기다려 주세요 ({s}초)",shDone:"영상이 만들어졌어요.",shShare:"공유하기 (인스타그램)",shSave:"영상 저장",shTip:"공유 창에서 Instagram을 고른 뒤 스토리·릴스·메시지를 고르세요. 목록에 없으면 영상을 저장하고 인스타그램 앱의 +에서 올려 주세요.",shWebm:"이 기기에서는 webm 영상으로 만들어져 인스타그램이 받지 않을 수 있어요. iPhone Safari나 최신 Chrome에서 해 보세요.",shNo:"이 브라우저는 영상 만들기를 지원하지 않아요. iPhone Safari나 최신 Chrome에서 해 보세요.",shFail:"공유하지 못했어요. 영상 저장으로 해 주세요.",shStall:"이 기기에서 소리가 멈춰 영상을 만들지 못했어요. 화면을 켠 채로 다시 눌러 주세요.",shFoot:"보컬 연습 앱 · 장르별 노래 게시판",shAgain:"다시 만들기",stageL:"✨ 이번 주 무대 · 선생님 추천",stageOn:"이번 주 무대로",stageOff:"무대에서 내리기",stageSet:"이번 주 무대로 정했어요. 7일 동안 맨 위에 보여요.",stageCl:"무대에서 내렸어요.",tchB:"선생님",noNick:"별명 없는 회원",e_reserved:"선생님·앱 이름과 헷갈리는 별명은 쓸 수 없어요.",e_badNick:"보이지 않는 글자는 별명에 쓸 수 없어요.",e_tap:"재생이 막혔어요. ▶를 한 번 더 눌러 주세요.",
+ r_heart:"좋아요",r_wow:"놀라워요",r_moved:"감동이에요",r_clap:"박수",r_fire:"멋져요",r_note:"음정이 좋아요",mlAria:"멜로디 악보 — 위는 오선, 아래는 음 높이 막대",mlLoad:"멜로디를 읽는 중… {p}%",mlNone:"멜로디를 찾지 못했어요(소리가 작거나 반주가 클 수 있어요).",mlErr:"멜로디를 읽지 못했어요.",mlRange:"음역 {lo}~{hi}",mlNow:"지금 {n}",mlSep:"목소리만(AI)",mlShow:"🎼 목소리만 악보로",mlClose:"악보 닫기",mlMixed:"이 기기에서는 목소리만 골라내지 못해서 반주 음이 섞여 보일 수 있어요.",sepChk:"반주가 있어요 — AI로 목소리만 골라 악보 만들기",sepHint:"AI 분리는 이 폰 안에서 해요(녹음을 다른 곳에 보내지 않아요). 처음 한 번 AI 모델 약 {mb}MB를 받아요 — 와이파이에서 권해요. 긴 노래는 1~2분쯤 걸릴 수 있어요.",sepHintC:"AI 모델은 이미 받아 뒀어요. 긴 노래는 1~2분쯤 걸릴 수 있어요.",sepDl:"AI 모델 받는 중… {p}%",sepInit:"AI 준비 중…",sepRun:"목소리만 골라내는 중… {p}% (화면을 켜 두세요)",mlMk:"멜로디 악보 만드는 중… {p}%",sepSkip:"분리 건너뛰기",sepFail:"이 폰에서는 목소리 분리를 못 했어요. 반주가 섞인 멜로디로 저장했어요.",postedNoSep:"올렸어요! 다만 이 폰에서는 목소리 분리를 못 해서 반주가 섞인 멜로디로 보여요.",mlKeyMaj:"{n} 장조(추정)",mlKeyMin:"{n} 단조(추정)",mlTip:"부른 소리를 반음 단위로 가장 가까운 음으로 보여 줘요(음정 채점이 아니에요). '목소리만(AI)' 표시가 있으면 AI로 반주를 빼고 읽은 거예요.",mlDlTip:"처음 한 번은 AI 모델 약 {mb}MB를 받아요 — 와이파이에서 권해요. 녹음은 이 기기 밖으로 나가지 않아요.",shMl:"영상에 멜로디 악보 넣기",shMlWait:"멜로디를 읽는 중… {p}%",share:"인스타 공유",shH:"인스타그램에 공유하기",shP:"내 노래를 세로 영상(9:16)으로 만들어 스토리·릴스·메시지(DM)로 보낼 수 있어요. 영상은 이 기기 안에서만 만들어져요.",shLen:"길이",shSec:"{n}초",shFull:"전체 {d}",shStart:"시작 위치",shNick:"영상에 내 별명 넣기",shCopy:"시판 반주(MR)가 들어간 영상은 인스타그램에서 소리가 꺼지거나 내려갈 수 있어요.",shGo:"영상 만들기",shMaking:"영상을 만드는 중이에요… 화면을 켜 둔 채 기다려 주세요 ({s}초)",shDone:"영상이 만들어졌어요.",shShare:"공유하기 (인스타그램)",shSave:"영상 저장",shTip:"공유 창에서 Instagram을 고른 뒤 스토리·릴스·메시지를 고르세요. 목록에 없으면 영상을 저장하고 인스타그램 앱의 +에서 올려 주세요.",shWebm:"이 기기에서는 webm 영상으로 만들어져 인스타그램이 받지 않을 수 있어요. iPhone Safari나 최신 Chrome에서 해 보세요.",shNo:"이 브라우저는 영상 만들기를 지원하지 않아요. iPhone Safari나 최신 Chrome에서 해 보세요.",shFail:"공유하지 못했어요. 영상 저장으로 해 주세요.",shStall:"이 기기에서 소리가 멈춰 영상을 만들지 못했어요. 화면을 켠 채로 다시 눌러 주세요.",shFoot:"보컬 연습 앱 · 장르별 노래 게시판",shAgain:"다시 만들기",stageL:"✨ 이번 주 무대 · 선생님 추천",stageOn:"이번 주 무대로",stageOff:"무대에서 내리기",stageSet:"이번 주 무대로 정했어요. 7일 동안 맨 위에 보여요.",stageCl:"무대에서 내렸어요.",tchB:"선생님",noNick:"별명 없는 회원",e_reserved:"선생님·앱 이름과 헷갈리는 별명은 쓸 수 없어요.",e_badNick:"보이지 않는 글자는 별명에 쓸 수 없어요.",e_tap:"재생이 막혔어요. ▶를 한 번 더 눌러 주세요.",
  c1:"고음이 시원해요",c2:"감정이 전해져요",c3:"목소리가 따뜻해요",c4:"음정이 안정적이에요",c5:"리듬감이 좋아요",c6:"발음이 또렷해요",c7:"지난번보다 늘었어요",c8:"계속 듣고 싶어요",c9:"용기 내서 올려 줘서 고마워요",c10:"다음 곡도 기대돼요",
  cheer:"응원 남기기",cheerH:"응원 문구를 골라 주세요 (다시 누르면 취소)",cheerMore:"응원 {n}개 더 보기",close:"닫기",
  play:"재생",pause:"일시정지",seek:"재생 위치",who:"누가 눌렀나요",whoNone:"아직 반응이 없어요.",del:"지우기",delAsk:"이 노래를 지울까요? 되돌릴 수 없어요.",deleted:"지웠어요.",
@@ -38,7 +38,7 @@ ko:{title:"노래 게시판",all:"전체",mine:"내 노래",mod:"관리",post:"�
 zh:{title:"歌曲交流版",all:"全部",mine:"我的歌",mod:"管理",post:"＋ 上傳我的歌",more:"看更多",loading:"載入中…",empty:"還沒有人上傳歌曲。要不要上傳第一首？",emptyG:"這個曲風還沒有歌曲。",emptyMine:"您還沒有上傳歌曲。",
  gateH:"歌曲交流版只開放給已加入的會員",gateP:"會員們可以依曲風上傳自己唱的歌，用表情符號和加油的話互相鼓勵。歌曲只有登入並同意的會員才看得到（用電子郵件加入，任何人都能成為會員）。",gateGo:"加入・登入",gateC:"打開同意頁面",loadFail:"無法連線到伺服器。請確認網路連線後再打開一次。",retry:"再試一次",
  g_musical:"音樂劇",g_kpop:"K-pop",g_mando:"華語",g_pop:"歐美流行",g_ballad:"抒情歌",g_jazz:"爵士",g_rnb:"R&B・靈魂樂",g_classical:"古典・藝術歌曲",g_other:"其他",
- r_heart:"喜歡",r_wow:"好驚豔",r_moved:"好感動",r_clap:"拍手",r_fire:"好讚",r_note:"音準好棒",mlAria:"旋律譜——上面是五線譜，下面是音高長條",mlLoad:"正在讀取旋律… {p}%",mlNone:"找不到旋律（可能是聲音太小或伴奏太大聲）。",mlErr:"無法讀取旋律。",mlRange:"音域 {lo}～{hi}",mlNow:"現在 {n}",mlSep:"只有人聲（AI）",mlRedo:"只用人聲做譜",mlSaved:"已抓出人聲，重新做好旋律譜。",mlKeep:"這支手機無法分離人聲，旋律譜維持原樣。",sepChk:"有伴奏——用 AI 只抓出人聲來做旋律譜",sepHint:"人聲分離在這支手機上進行，不會把錄音傳到其他地方。第一次會下載約 {mb}MB 的 AI 模型，建議使用 Wi-Fi。3分鐘的歌可能要花幾分鐘。",sepHintC:"AI 模型已經下載好了。3分鐘的歌可能要花幾分鐘。",sepDl:"正在下載 AI 模型… {p}%",sepInit:"正在準備 AI…",sepRun:"正在抓出人聲… {p}%（請讓螢幕保持開啟）",mlMk:"正在製作旋律譜… {p}%",sepSkip:"略過人聲分離",sepFail:"這支手機無法分離人聲，已用含伴奏的旋律儲存。",postedNoSep:"上傳完成！不過這支手機無法分離人聲，旋律譜會混到伴奏的音。",mlKeyMaj:"{n} 大調（推測）",mlKeyMin:"{n} 小調（推測）",mlTip:"以半音為單位顯示唱的聲音最接近的音（不是音準評分）。有「只有人聲（AI）」標示的，是去掉伴奏後讀出的；沒有標示的，可能混到伴奏的音。",shMl:"在影片中加入旋律譜",shMlWait:"正在讀取旋律… {p}%",share:"分享到 IG",shH:"分享到 Instagram",shP:"把您的歌做成直式影片（9:16），可以分享到限時動態、Reels 或私訊。影片只在這台裝置上製作。",shLen:"長度",shSec:"{n} 秒",shFull:"完整 {d}",shStart:"開始位置",shNick:"在影片中顯示我的暱稱",shCopy:"含市售伴奏（MR）的影片，在 Instagram 上可能會被靜音或下架。",shGo:"製作影片",shMaking:"影片製作中……請保持畫面開啟（{s} 秒）",shDone:"影片完成了。",shShare:"分享（Instagram）",shSave:"儲存影片",shTip:"在分享選單中選擇 Instagram，再選限時動態、Reels 或訊息。如果找不到，請先儲存影片，再從 Instagram App 的「+」上傳。",shWebm:"這台裝置做出的是 webm 影片，Instagram 可能無法接收。請改用 iPhone Safari 或最新版 Chrome。",shNo:"這個瀏覽器不支援製作影片。請改用 iPhone Safari 或最新版 Chrome。",shFail:"無法分享，請改用「儲存影片」。",shStall:"這台裝置的聲音停住了，沒能做成影片。請保持螢幕亮著，再按一次。",shFoot:"聲樂練習 App・依曲風分享歌曲",shAgain:"重新製作",stageL:"✨ 本週舞台・老師推薦",stageOn:"選為本週舞台",stageOff:"從舞台撤下",stageSet:"已選為本週舞台，接下來 7 天會顯示在最上方。",stageCl:"已從舞台撤下。",tchB:"老師",noNick:"沒有暱稱的會員",e_reserved:"不能使用容易和老師或 App 名稱混淆的暱稱。",e_badNick:"暱稱不能使用看不見的字元。",e_tap:"播放被擋下了，請再按一次 ▶。",
+ r_heart:"喜歡",r_wow:"好驚豔",r_moved:"好感動",r_clap:"拍手",r_fire:"好讚",r_note:"音準好棒",mlAria:"旋律譜——上面是五線譜，下面是音高長條",mlLoad:"正在讀取旋律… {p}%",mlNone:"找不到旋律（可能是聲音太小或伴奏太大聲）。",mlErr:"無法讀取旋律。",mlRange:"音域 {lo}～{hi}",mlNow:"現在 {n}",mlSep:"只有人聲（AI）",mlShow:"🎼 只用人聲做譜",mlClose:"關閉樂譜",mlMixed:"這台裝置無法只抓出人聲，顯示的旋律可能混到伴奏的音。",sepChk:"有伴奏——用 AI 只抓出人聲來做旋律譜",sepHint:"人聲分離在這支手機上進行，不會把錄音傳到其他地方。第一次會下載約 {mb}MB 的 AI 模型，建議使用 Wi-Fi。較長的歌可能要花 1～2 分鐘。",sepHintC:"AI 模型已經下載好了。較長的歌可能要花 1～2 分鐘。",sepDl:"正在下載 AI 模型… {p}%",sepInit:"正在準備 AI…",sepRun:"正在抓出人聲… {p}%（請讓螢幕保持開啟）",mlMk:"正在製作旋律譜… {p}%",sepSkip:"略過人聲分離",sepFail:"這支手機無法分離人聲，已用含伴奏的旋律儲存。",postedNoSep:"上傳完成！不過這支手機無法分離人聲，旋律譜會混到伴奏的音。",mlKeyMaj:"{n} 大調（推測）",mlKeyMin:"{n} 小調（推測）",mlTip:"以半音為單位顯示唱的聲音最接近的音（不是音準評分）。有「只有人聲（AI）」標示的，是用 AI 去掉伴奏後讀出的。",mlDlTip:"第一次會下載約 {mb}MB 的 AI 模型，建議使用 Wi-Fi。錄音不會離開這台裝置。",shMl:"在影片中加入旋律譜",shMlWait:"正在讀取旋律… {p}%",share:"分享到 IG",shH:"分享到 Instagram",shP:"把您的歌做成直式影片（9:16），可以分享到限時動態、Reels 或私訊。影片只在這台裝置上製作。",shLen:"長度",shSec:"{n} 秒",shFull:"完整 {d}",shStart:"開始位置",shNick:"在影片中顯示我的暱稱",shCopy:"含市售伴奏（MR）的影片，在 Instagram 上可能會被靜音或下架。",shGo:"製作影片",shMaking:"影片製作中……請保持畫面開啟（{s} 秒）",shDone:"影片完成了。",shShare:"分享（Instagram）",shSave:"儲存影片",shTip:"在分享選單中選擇 Instagram，再選限時動態、Reels 或訊息。如果找不到，請先儲存影片，再從 Instagram App 的「+」上傳。",shWebm:"這台裝置做出的是 webm 影片，Instagram 可能無法接收。請改用 iPhone Safari 或最新版 Chrome。",shNo:"這個瀏覽器不支援製作影片。請改用 iPhone Safari 或最新版 Chrome。",shFail:"無法分享，請改用「儲存影片」。",shStall:"這台裝置的聲音停住了，沒能做成影片。請保持螢幕亮著，再按一次。",shFoot:"聲樂練習 App・依曲風分享歌曲",shAgain:"重新製作",stageL:"✨ 本週舞台・老師推薦",stageOn:"選為本週舞台",stageOff:"從舞台撤下",stageSet:"已選為本週舞台，接下來 7 天會顯示在最上方。",stageCl:"已從舞台撤下。",tchB:"老師",noNick:"沒有暱稱的會員",e_reserved:"不能使用容易和老師或 App 名稱混淆的暱稱。",e_badNick:"暱稱不能使用看不見的字元。",e_tap:"播放被擋下了，請再按一次 ▶。",
  c1:"高音好舒服",c2:"感情很到位",c3:"聲音好溫暖",c4:"音準很穩",c5:"節奏感很好",c6:"咬字很清楚",c7:"比上次進步了",c8:"想一直聽下去",c9:"謝謝您勇敢分享",c10:"期待下一首",
  cheer:"留言加油",cheerH:"請選一句加油的話（再按一次可取消）",cheerMore:"再看 {n} 則加油",close:"關閉",
  play:"播放",pause:"暫停",seek:"播放位置",who:"誰按了表情",whoNone:"還沒有人按表情。",del:"刪除",delAsk:"要刪除這首歌嗎？刪除後無法復原。",deleted:"已刪除。",
@@ -109,6 +109,9 @@ if(!$('#board-css')){const st=document.createElement('style');st.id='board-css';
 .bdPl .pb{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;background:var(--acc);color:var(--onc);flex:none;font-size:15px;display:grid;place-items:center}
 .bdPl input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:44px;margin:0}
 .bdPl .tm{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bdMlB{display:flex;align-items:center;gap:6px;margin:8px 0 0;min-height:44px;padding:0 16px;border-radius:22px;font-size:14px;font-weight:700;background:var(--card);color:var(--acc);box-shadow:none;outline:1.5px solid var(--acc);outline-offset:-1.5px}
+.bdMlB[aria-expanded=true]{background:var(--soft);color:var(--ink);outline-color:var(--line)}
+.bdMlW{margin:6px 4px 0;padding:2px 0 2px 10px;border-left:3px solid var(--amb);font-size:13px;color:var(--ink)}.bdMlW[hidden]{display:none}
 .bdMl{background:var(--soft);border-radius:18px;padding:8px;margin:8px 0 0}.bdMl canvas{display:block;width:100%;height:176px}.bdMl canvas[hidden]{display:none}
 .bdMlI{margin:6px 4px 0;font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.bdMlT{margin:2px 4px 0;font-size:12px;color:var(--mut)}
 .bdRx{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
@@ -124,6 +127,9 @@ if(!$('#board-css')){const st=document.createElement('style');st.id='board-css';
 .bdBox .bdOpts button[aria-pressed=true]{background:var(--acc);color:var(--onc)}
 .bdFab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;min-height:52px;border-radius:28px;padding:0 22px;font-size:15px;background:var(--acc);color:var(--onc);box-shadow:var(--shadow)}
 .bdFab[hidden]{display:none}
+.bdFab{transition:transform .25s ease,opacity .25s ease}.bdFab.away{transform:translateY(calc(100% + 30px));opacity:0;pointer-events:none}.bdFab.away:focus-visible{transform:none;opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.bdFab{transition:none}}
+body.bdFabOn #bdWrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}/* v1.12e 올리기 버튼이 마지막 카드 버튼을 가리지 않게 + 아래로 내릴 땐 숨김 */
 .bdCard{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow);margin:0 0 12px}
 .bdCard h3{margin:0 0 8px;font-size:18px}.bdCard ul{margin:0 0 10px;padding-left:1.2em}.bdCard li{margin:0 0 6px}
 .bdCard label.f{display:block;margin:12px 0 4px;font-size:14px;color:var(--mut)}
@@ -162,7 +168,7 @@ async function enter(){const w=wrap();if(!w)return;const tok=++B.tok;
  if(tok!==B.tok)return;
  if(!ACC().user()||!isMem())return gateV(!!ACC().user());
  await loadMe();if(tok!==B.tok)return;await melProbe();if(tok!==B.tok)return;render()}
-function leave(){B.tok++;stopAudio();mlAbort();recStop(true);shStop();trStop();if(B.tac){try{B.tac.close()}catch(e){}B.tac=null}if(B.tro){B.tro.disconnect();B.tro=null}document.querySelectorAll('#bdWrap audio').forEach(a=>{try{a.pause()}catch(e){}});if(B.src&&B.src.url)URL.revokeObjectURL(B.src.url);B.src=null;B.view='feed';const f=$('#bdFab');if(f)f.remove()}
+function leave(){B.tok++;B.mlOpen=null;stopAudio();mlAbort();recStop(true);shStop();trStop();if(B.tac){try{B.tac.close()}catch(e){}B.tac=null}if(B.tro){B.tro.disconnect();B.tro=null}document.querySelectorAll('#bdWrap audio').forEach(a=>{try{a.pause()}catch(e){}});if(B.src&&B.src.url)URL.revokeObjectURL(B.src.url);B.src=null;B.view='feed';const f=$('#bdFab');if(f)f.remove();document.body.classList.remove('bdFabOn')}
 function gateV(loggedIn){const w=wrap();fab(false);w.innerHTML=`<div class="bdCard"><h3>${t('gateH')}</h3><p>${t('gateP')}</p><div class="bdBtns"><button type="button" class="pri" id="bdGate">${loggedIn?t('gateC'):t('gateGo')}</button></div></div>`;
  $('#bdGate').onclick=()=>ACC()?ACC().open():($('#accBtn')&&$('#accBtn').click())}
 async function loadMe(){try{const{data,error}=await sb().rpc('board_me');if(error)throw error;B.me=data||{};
@@ -170,12 +176,14 @@ async function loadMe(){try{const{data,error}=await sb().rpc('board_me');if(erro
  }catch(e){B.me=B.me||{};msg(errT(e),1)}}
 
 /* ---------- 목록 ---------- */
-function fab(on){let f=$('#bdFab');if(!on){if(f)f.remove();return}if(!f){f=document.createElement('button');f.type='button';f.id='bdFab';f.className='bdFab';document.body.appendChild(f);f.onclick=()=>go('post')}f.textContent=t('post');f.hidden=false}
+function fab(on){let f=$('#bdFab');document.body.classList.toggle('bdFabOn',!!on);if(!on){if(f)f.remove();return}if(!f){f=document.createElement('button');f.type='button';f.id='bdFab';f.className='bdFab';document.body.appendChild(f);f.onclick=()=>go('post')}f.textContent=t('post');f.hidden=false;f.classList.remove('away');B.fy=window.scrollY}
+/* 아래로 내리면 올리기 버튼을 숨기고(카드 버튼을 가리지 않게), 위로 올리거나 맨 아래에 닿으면 다시 보임 */
+window.addEventListener('scroll',()=>{const f=$('#bdFab');if(!f)return;const y=window.scrollY,d=y-(B.fy||0),end=y+innerHeight>=document.documentElement.scrollHeight-4;if(Math.abs(d)<12&&!end)return;B.fy=y;f.classList.toggle('away',d>0&&!end&&y>80)},{passive:true});
 function go(v){trStop();if(B.tro){B.tro.disconnect();B.tro=null}B.view=v;msg('');render();window.scrollTo(0,0)}
 function chips(){const T=B.me&&B.me.teacher,modN=B.mod?B.mod.filter(x=>x.reports.length||x.hidden||x.expired).length:0;
  const list=[['all',t('all')],...GEN.map(g=>['g:'+g,t('g_'+g)]),['mine',t('mine')]].concat(T?[['mod',t('mod')]]:[]);
  return`<div class="bdChips" role="group" aria-label="${esc(t('title'))}" id="bdChips">${list.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${B.filter===k}">${esc(l)}${k==='mod'&&modN?`<span class="cnt">${modN}</span>`:''}</button>`).join('')}</div>`}
-function render(){const w=wrap();if(!w)return;stopAudio();
+function render(){const w=wrap();if(!w)return;stopAudio();if(B.view!=='feed'){B.mlOpen=null;mlAbort()}
  if(B.view==='join')return joinV(w);if(B.view==='post')return postV(w);if(B.view==='share')return shareV(w);
  fab(true);
  w.innerHTML=`${chips()}<p class="bdMsg" id="bdMsgTop" role="status" aria-live="polite"></p><div id="bdList"><p class="bdMsg">${t('loading')}</p></div>`;msg(B.msg,B.msgErr);
@@ -190,27 +198,29 @@ async function feed(more){const tok=B.tok,f=B.filter,last=more&&B.items[B.items.
  catch(e){if(tok!==B.tok)return;const l=$('#bdList');if(l)l.innerHTML=`<p class="bdMsg err">${esc(errT(e))}</p>`}}
 function itemOf(id){return B.items.find(x=>x.id===id)||(B.me&&B.me.stage&&B.me.stage.id===id?B.me.stage:null)}
 function stageItem(){const st=B.me&&B.me.stage;return st?(B.items.find(x=>x.id===st.id)||st):null}/* 같은 글이 목록에도 있으면 같은 객체를 써서 반응 수가 어긋나지 않게 */
-function stageBox(){const st=B.filter==='all'&&stageItem();return st?`<section class="bdStage" aria-label="${esc(t('stageL'))}"><p>${esc(t('stageL'))}</p>${card(st)}</section>`:''}
+function stageBox(){const st=B.filter==='all'&&stageItem();return st?`<section class="bdStage" aria-label="${esc(t('stageL'))}"><p>${esc(t('stageL'))}</p>${card(st,true)}</section>`:''}
 function list(){const l=$('#bdList');if(!l)return;const f=B.filter;
  if(!B.items.length){l.innerHTML=`<div class="bdCard"><p>${f==='mine'?t('emptyMine'):f.startsWith('g:')?t('emptyG'):t('empty')}</p></div>${f==='mine'?mineFoot():''}`;bindMineFoot();return}
- l.innerHTML=stageBox()+B.items.map(card).join('')+(B.more?`<button type="button" class="bdMore" id="bdMore">${t('more')}</button>`:'')+(f==='mine'?mineFoot():'');
+ if(B.mlOpen&&!itemOf(B.mlOpen)||B.mlOpen&&B.mlStg&&!(B.filter==='all'&&stageItem()&&stageItem().id===B.mlOpen)){B.mlOpen=null;mlAbort()}/* 연 곡이 새 목록에 없으면 닫고 만들기도 멈춤 */
+ l.innerHTML=stageBox()+B.items.map(p=>card(p)).join('')+(B.more?`<button type="button" class="bdMore" id="bdMore">${t('more')}</button>`:'')+(f==='mine'?mineFoot():'');
  if(B.more)$('#bdMore').onclick=()=>{$('#bdMore').disabled=true;feed(true)};bindMineFoot();prefetch();syncPl()}
 function mineFoot(){const m=B.me||{};return m.nick?`<div class="bdCard"><p class="bdMeta">${esc(t('nickNow',{n:m.nick}))}${SEP}${esc(t('limit',{n:m.active||0}))}</p><div class="bdBtns"><button type="button" id="bdLeave">${t('leave')}</button></div></div>`:''}
 function bindMineFoot(){const b=$('#bdLeave');if(b)b.onclick=leaveBoard}
-function card(p){const nick=p.nick||'?',C=p.counts||{},my=new Set(p.my||[]),op=B.open[p.id]||'',T=B.me&&B.me.teacher,cs=p.cheers||[],showAll=op==='cheers';
+function card(p,stg){const mo=B.mlOpen===p.id&&!!stg===!!B.mlStg;const nick=p.nick||'?',C=p.counts||{},my=new Set(p.my||[]),op=B.open[p.id]||'',T=B.me&&B.me.teacher,cs=p.cheers||[],showAll=op==='cheers';
  const ch=cs.length?`<div class="bdCh">${(showAll?cs:cs.slice(-3)).map(c=>`<p><b>${esc(c.nick)}</b>${c.tch?`<span class="bdT">${t('tchB')}</span>`:''}${SEP}${esc(t(c.k))}</p>`).join('')}${!showAll&&cs.length>3?`<button type="button" class="sm" data-a="cheers">${t('cheerMore',{n:cs.length-3})}</button>`:''}</div>`:'';
  const hid=p.hidden?`<span class="bdPill">${p.hidden_reason==='reports'?t('hiddenR'):t('hiddenT')}</span><span class="bdMeta">${t('hiddenNote')}</span>`:'';
  const acts=[];if(!p.hidden)acts.push(`<button type="button" data-a="cheer" aria-expanded="${op==='cheer'}">${t('cheer')}</button>`);
  if(p.mine||T)acts.push(`<button type="button" data-a="who" aria-expanded="${op==='who'}">${t('who')}</button>`);
  if(T&&!p.hidden){const on=B.me.stage&&B.me.stage.id===p.id;acts.push(`<button type="button" data-a="stage" aria-pressed="${!!on}">${on?t('stageOff'):t('stageOn')}</button>`)}
  if(T)acts.push(`<button type="button" data-a="hide">${p.hidden?t('unhide'):t('hide')}</button>`);
- if(p.mine&&!p.hidden)acts.push(`<button type="button" data-a="share">${t('share')}</button>`,...(B.noMel?[]:[`<button type="button" data-a="mlre">${t('mlRedo')}</button>`]));/* 인스타 공유: 내 노래만(다른 회원 목소리는 밖으로 안 나가게) */
+ if(p.mine&&!p.hidden)acts.push(`<button type="button" data-a="share">${t('share')}</button>`);/* 인스타 공유: 내 노래만(다른 회원 목소리는 밖으로 안 나가게) */
  if(p.mine||T)acts.push(`<button type="button" data-a="del">${t('del')}</button>`);
  if(!p.mine&&!p.hidden)acts.push(p.reported?`<button type="button" disabled>${t('reportedB')}</button>`:`<button type="button" data-a="report" aria-expanded="${op==='report'}">${t('report')}</button>`);
  return`<article class="bdPost${p.hidden?' hid':''}" data-id="${esc(p.id)}"><div class="bdWho"><span class="bdAv ${avc(nick)}" aria-hidden="true">${esc([...nick][0]||'?')}</span><div><b>${esc(nick)}${p.tch?`<span class="bdT">${t('tchB')}</span>`:''}</b><small>${esc(ago(p.created_at))}${T&&p.reports?SEP+esc(t('reportsN',{n:p.reports})):''}</small></div><span class="bdG">${esc(t('g_'+p.genre))}</span></div>
  ${hid}<div class="bdSong">${esc(p.title)}</div>${p.memo?`<p class="bdMemo">${esc(p.memo)}</p>`:''}
  <div class="bdPl"><button type="button" class="pb" data-a="play" aria-label="${esc(t('play')+SEP+p.title)}">▶</button><input type="range" min="0" max="${Math.max(1,Math.round(+p.duration_s||1))}" step="0.1" value="0" aria-label="${esc(t('seek'))}" data-a="seek"><span class="tm">${fmtDur(p.duration_s)}</span></div>
- <div class="bdMl" hidden><canvas role="img" aria-label="${esc(t('mlAria'))}"></canvas><p class="bdMlI"></p><p class="bdMlT">${t('mlTip')}</p></div>
+ ${p.hidden?'':`<button type="button" class="bdMlB" data-a="ml" aria-expanded="${mo}">${mo?t('mlClose'):t('mlShow')}</button>`}
+ <div class="bdMl"${mo?'':' hidden'}><canvas role="img" aria-label="${esc(t('mlAria'))}" hidden></canvas><p class="bdMlI"></p><p class="bdMlW" role="status" hidden></p><p class="bdMlT">${t('mlTip')}</p></div>
  <div class="bdRx" role="group">${RX.map(([k,e])=>`<button type="button" data-rx="${k}" aria-pressed="${my.has(k)}" aria-label="${esc(t('r_'+k))} ${C[k]||0}"${p.hidden?' disabled':''}><em aria-hidden="true">${e}</em>${C[k]||0}</button>`).join('')}</div>
  ${ch}<div class="bdAct">${acts.join('')}</div>${box(p,op)}${p.mine?`<p class="bdMeta" style="margin:8px 0 0">${esc(t('expires',{d:dateS(p.expires_at)}))}</p>`:''}</article>`}
 function box(p,op){if(op==='cheer'){const mine=new Set((p.cheers||[]).filter(c=>c.mine).map(c=>c.k));return`<div class="bdBox"><div>${t('cheerH')}</div><div class="bdOpts">${CH.map(k=>`<button type="button" data-ch="${k}" aria-pressed="${mine.has(k)}">${esc(t(k))}</button>`).join('')}</div></div>`}
@@ -229,9 +239,9 @@ document.addEventListener('click',e=>{const post=e.target.closest('#bdList .bdPo
  if(k==='report'){B.open[id]=B.open[id]==='report'?'':'report';return redraw(p)}
  if(k==='who'){B.open[id]=B.open[id]==='who'?'':'who';redraw(p);if(B.open[id]==='who')who(p);return}
  if(k==='reportGo'){const s=post.querySelector('button[data-rp][aria-pressed=true]');if(s)report(p,s.dataset.rp);return}
- if(k==='share'){B.shareP=p;B.sh=null;return go('share')}if(k==='mlre')return mlRemake(p,a);if(k==='stage')return stage(p,a);if(k==='hide')return hide(p);if(k==='del')return del(p)});
+ if(k==='share'){B.shareP=p;B.sh=null;return go('share')}if(k==='ml')return mlToggle(p,post);if(k==='stage')return stage(p,a);if(k==='hide')return hide(p);if(k==='del')return del(p)});
 document.addEventListener('input',e=>{const r=e.target.closest('#bdList input[data-a=seek]');if(!r)return;const id=r.closest('.bdPost').dataset.id;if(B.cur===id&&B.au){B.au.currentTime=+r.value}});
-function redraw(p){const els=document.querySelectorAll(`#bdList .bdPost[data-id="${CSS.escape(p.id)}"]`);if(!els.length)return;els.forEach(el=>{el.outerHTML=card(p)});if(B.cur===p.id)syncPl()}/* 무대와 목록에 같은 글이 둘 있을 수 있음 */
+function redraw(p){const els=document.querySelectorAll(`#bdList .bdPost[data-id="${CSS.escape(p.id)}"]`);if(!els.length)return;els.forEach(el=>{el.outerHTML=card(p,!!el.closest('.bdStage'))});if(B.cur===p.id)syncPl()}/* 무대와 목록에 같은 글이 둘 있을 수 있음 */
 async function stage(p,btn){btn.disabled=true;const on=B.me.stage&&B.me.stage.id===p.id;
  try{const{error}=await sb().rpc('board_stage_set',{p_post:on?null:p.id});if(error)throw error;await loadMe();list();msg(t(on?'stageCl':'stageSet'),2);if(!on)window.scrollTo(0,0)}catch(e){btn.disabled=false;msg(errT(e),1)}}
 async function react(p,k,btn){if(btn.disabled)return;btn.disabled=true;
@@ -273,15 +283,25 @@ function spell(m,k,key){const pc=(m%12+12)%12,A=ksAlt(k),mk=(L,a)=>{const o=Math
  for(let L=0;L<7;L++)if((LPC[L]+(k<0?11:1))%12===pc)return mk(L,k<0?-1:1);return mk(0,0)}
 const ACCG=a=>a>0?'♯':a<0?'♭':'♮',sN=(m,k,key)=>{const q=spell(m,k,key);return LET[q.L]+(q.a?ACCG(q.a):'')+q.o},mN=(M,m)=>sN(m,M&&M.k||0,M&&M.key);
 function keyN(M){if(!M||!M.key||!M.key.ok)return'';const q=spell(M.key.t+60,M.k);return t(M.key.min?'mlKeyMin':'mlKeyMaj',{n:LET[q.L]+(q.a?ACCG(q.a):'')})}
-function mlWant(id){return B.cur===id||(B.view==='share'&&B.shareP&&B.shareP.id===id)}
+/* v1.12e(Kim 2026-12-08 '재생하면 오선지가 듣는 일을 방해 — 목소리만 악보로를 눌렀을 때만'): 재생은 소리만, 카드의 '목소리만 악보로'를 누른 글(B.mlOpen)만 악보를 만들고 보여 줌 */
+function mlWant(id){return B.mlOpen===id||(B.view==='share'&&B.shareP&&B.shareP.id===id&&!(B.sh&&B.sh.ml===false))}
 function mlAbort(){for(const k in ML){const E=ML[k];if(E.st==='busy'&&!mlWant(k)){try{E.ac&&E.ac.abort()}catch(e){}delete ML[k]}}}
 function mlGet(p){mlAbort();const id=p.id,o=ML[id];if(o&&o.st!=='err')return o.pr;
  const ks=Object.keys(ML);if(ks.length>=MLMAX)ks.filter(k=>!mlWant(k)&&ML[k].st!=='busy').slice(0,ks.length-MLMAX+1).forEach(k=>delete ML[k]);
- const E=ML[id]={st:'busy',pct:0,M:null,ac:window.AbortController?new AbortController():null};
+ const E=ML[id]={st:'busy',ph:'ld',pct:0,M:null,warn:'',ac:window.AbortController?new AbortController():null};
+ const pg=(k,v)=>{E.ph=k;E.pct=v||0;mlSync();if(B.view==='share'&&!B.shRun)shPrev()};
  E.pr=(async()=>{const tok=B.tok,ok=()=>tok===B.tok&&mlWant(id)&&ML[id]===E;
-  try{const SM=await mlStored(id);if(!ok())throw 0;if(SM){E.M=SM;E.st=SM.notes.length?'ok':'none'}else{const c=B.urls[p.path],u=c&&c.exp>Date.now()?c.u:await url(p.path),blob=await(await fetch(u,E.ac?{signal:E.ac.signal}:{})).blob();if(!ok())throw 0;
-   let buf=null;for(const r of[22050,44100]){try{buf=await decodeAt(blob,r);break}catch(e){}}if(!buf)throw new Error('decode');if(!ok())throw 0;
-   const M=await mlRun(buf,ok,v=>{E.pct=v;mlSync();if(B.view==='share'&&!B.shRun)shPrev()});if(!ok())throw 0;E.M=M;E.st=M.notes.length?'ok':'none'}}
+  try{/* ① 올린 사람이 목소리만 골라 저장해 둔 악보가 있으면 그것 ② 없으면 이 기기에서 목소리만 분리 → 내 노래면 저장(다른 회원은 바로 받음) ③ 분리를 못 하면 저장본(반주 섞임) 또는 섞인 소리로 */
+   const SM=await mlStored(id);if(!ok())throw 0;
+   if(SM&&SM.sep){E.M=SM}
+   else{const c=B.urls[p.path],u=c&&c.exp>Date.now()?c.u:await url(p.path),blob=await(await fetch(u,E.ac?{signal:E.ac.signal}:{})).blob();if(!ok())throw 0;
+    let r=null;if(SEP_OK){try{r=await mlMake(blob,0,(+p.duration_s||0)+1,true,pg,ok)}catch(er){if(!ok())throw 0;console.warn('melody',er)}if(!ok())throw 0}
+    if(r&&r.M.sep){E.M=r.M;if(p.mine&&!B.noMel)sb().rpc('board_set_melody',{p_post:id,p_melody:r.mel}).then(({error})=>{if(error)console.warn('melody save',error)},()=>{})}
+    else if(SM){E.M=SM;E.warn='mlMixed'}
+    else if(r){E.M=r.M;E.warn='mlMixed'}
+    else{pg('ml',0);let buf=null;for(const rt of[22050,44100]){try{buf=await decodeAt(blob,rt);break}catch(e){}}if(!buf)throw new Error('decode');if(!ok())throw 0;
+     const M=await mlRun(buf,ok,v=>pg('ml',v));if(!ok()||!M)throw 0;E.M=M;E.warn='mlMixed'}}
+   E.st=E.M.notes.length?'ok':'none'}
   catch(e){if(ML[id]===E){if(e===0||!ok())delete ML[id];else E.st='err'}}
   mlSync();if(B.view==='share'&&B.shareP&&B.shareP.id===id)shPrev();return E})();return E.pr}
 async function mlRun(buf,ok,prog){const r=buf.sampleRate,ch=buf.numberOfChannels,D=[];for(let i=0;i<ch;i++)D.push(buf.getChannelData(i));
@@ -322,18 +342,25 @@ function mlDraw(cx,X,Y,W,H,M,now,C,k,span){const kn=Math.abs(M.k||0),cl=kn?(50+k
  const rr=(x,y,w,h,r)=>{shRR(cx,x,y,w,h,Math.min(r,w/2,h/2))};
  /* 오선 */
  cx.save();rr(X,Y,W,hs,12*k);cx.fillStyle=C.card;cx.fill();cx.clip();
- const ref=M.clef==='G'?30:18,ss=M.notes.length?[spell(M.lo,M.k||0,M.key).st,spell(M.hi,M.k||0,M.key).st]:[ref,ref+8],smin=Math.min(ss[0],ref)-2,smax=Math.max(ss[1],ref+8)+2;
+ const ref=M.clef==='G'?30:18,st=m=>spell(m,M.k||0,M.key).st;
+ /* v1.12e 오선 높이: 멜로디 전체 음역이 들어가면 전체(보조선이 잘리지 않게), 너무 넓으면 예전처럼 5~95% 음역 */
+ let ss=[ref,ref+8];if(M.notes.length){let a=1e9,b=-1e9;M.notes.forEach(q=>{const v=st(q.m);if(v<a)a=v;if(v>b)b=v});ss=[a,b];if((hs-6*k)/(Math.max(b,ref+8)-Math.min(a,ref)+6)<3.4*k)ss=[st(M.lo),st(M.hi)]}
+ const G=M.clef==='G',smin=Math.min(ss[0]-2,G?ref-4:ref-2),smax=Math.max(ss[1]+2,G?ref+11:ref+10);/* 높은음자리표는 오선 위아래로 튀어나와서 자리를 더 둠 */
  const hl=Math.min(6*k,(hs-6*k)/(smax-smin)),ymid=Y+hs/2,sy=s=>ymid-(s-(smin+smax)/2)*hl,ls=hl*2;
  cx.strokeStyle=C.mut;cx.globalAlpha=.55;cx.lineWidth=Math.max(1,k);for(let s=ref;s<=ref+8;s+=2){cx.beginPath();cx.moveTo(X+4*k,sy(s));cx.lineTo(X+W-4*k,sy(s));cx.stroke()}cx.globalAlpha=1;
- cx.fillStyle=C.ink;cx.strokeStyle=C.ink;if(M.clef==='G'){cx.font=`${ls*5}px "Noto Music","Apple Symbols","Segoe UI Symbol",serif`;cx.textAlign='left';cx.textBaseline='alphabetic';cx.fillText('𝄞',X+6*k,sy(ref)+ls/2)}
+ cx.fillStyle=C.ink;cx.strokeStyle=C.ink;if(M.clef==='G'){/* v1.12e 높은음자리표: 글꼴마다 크기가 달라 작게 떠 보였음 → 글자 윤곽을 재서 오선 7칸 높이, 둥근 부분이 G4 줄(아래 둘째 줄)에 오게 */
+  const CF=`"Noto Music","Apple Symbols","Segoe UI Symbol",serif`,yG=sy(ref+2);cx.textAlign='left';cx.textBaseline='alphabetic';cx.font=`100px ${CF}`;
+  const mt=cx.measureText('𝄞'),a=mt.actualBoundingBoxAscent,d=mt.actualBoundingBoxDescent,lf=mt.actualBoundingBoxLeft||0;
+  if(a+d>20){const sc=7.02*ls/(a+d);cx.font=`${100*sc}px ${CF}`;cx.fillText('𝄞',X+6*k+lf*sc,yG-4.39*ls+a*sc)}else{cx.font=`${ls*5}px ${CF}`;cx.fillText('𝄞',X+6*k,sy(ref)+ls/2)}}
  else{const f=sy(ref+6),u=ls/10,x0=X+6*k;cx.lineWidth=2.4*u;cx.beginPath();cx.moveTo(x0+4*u,f);cx.bezierCurveTo(x0+4*u,f-13*u,x0+24*u,f-14*u,x0+24*u,f+u);cx.bezierCurveTo(x0+24*u,f+15*u,x0+13*u,f+24*u,x0,f+30*u);cx.stroke();
   [[4,0,4],[30,-5,2.3],[30,5,2.3]].forEach(([a,b,r])=>{cx.beginPath();cx.arc(x0+a*u,f+b*u,r*u,0,7);cx.fill()})}
  if(kn){const sh=M.k>0,pos=sh?[38,35,39,36,33,37,34]:[34,37,33,36,32,35,31],dz=M.clef==='G'?0:14;cx.font=`700 ${ls*1.45}px ${AF}`;cx.textAlign='center';cx.textBaseline='middle';
   for(let i=0;i<kn;i++)cx.fillText(sh?'♯':'♭',X+48*k+i*8*k,sy(pos[i]-dz)-(sh?0:ls*.18))}
  cx.save();cx.beginPath();cx.rect(X+cl,Y,W-cl,hs);cx.clip();
- vis.forEach(q=>{const sp=spell(q.m,M.k||0,M.key),s=sp.st,y=sy(s),x1=xT(q.s),x2=Math.max(x1+ls,xT(q.e)),c=col(q),rx=ls*.62,hx=x1+rx+ls*.5;
-  cx.strokeStyle=C.mut;cx.lineWidth=Math.max(1,k);for(let z=ref-2;z>=s;z-=2){cx.beginPath();cx.moveTo(hx-rx*1.6,sy(z));cx.lineTo(hx+rx*1.6,sy(z));cx.stroke()}for(let z=ref+10;z<=s;z+=2){cx.beginPath();cx.moveTo(hx-rx*1.6,sy(z));cx.lineTo(hx+rx*1.6,sy(z));cx.stroke()}
-  cx.globalAlpha=q===cur?.5:.28;cx.fillStyle=c;cx.fillRect(hx,y-ls*.14,Math.max(0,x2-hx),ls*.28);cx.globalAlpha=q===cur||q.e<now?1:.7;
+ vis.forEach(q=>{const sp=spell(q.m,M.k||0,M.key),s=sp.st,y=sy(s),x1=xT(q.s),c=col(q),rx=ls*.62,hx=x1+rx+ls*.5;
+  /* 보조선: 오선과 같은 굵기·색, 음표 머리 가운데로 양쪽 같은 길이. 오선 위 길이 막대는 보조선처럼 보여 뺌(길이는 아래 피아노 롤) */
+  cx.strokeStyle=C.mut;cx.globalAlpha=.85;cx.lineWidth=Math.max(1,k);const lw=rx*1.45;for(let z=ref-2;z>=s;z-=2){cx.beginPath();cx.moveTo(hx-lw,sy(z));cx.lineTo(hx+lw,sy(z));cx.stroke()}for(let z=ref+10;z<=s;z+=2){cx.beginPath();cx.moveTo(hx-lw,sy(z));cx.lineTo(hx+lw,sy(z));cx.stroke()}
+  cx.fillStyle=c;cx.globalAlpha=q===cur||q.e<now?1:.7;
   if(q===cur){cx.save();cx.shadowColor=C.acc;cx.shadowBlur=10*k}cx.beginPath();cx.ellipse(hx,y,rx,ls*.46,-.35,0,7);cx.fill();if(q===cur)cx.restore();
   if(sp.acc!==null){cx.font=`700 ${ls*1.45}px ${AF}`;cx.textAlign='right';cx.textBaseline='middle';cx.fillText(ACCG(sp.acc),hx-rx-1*k,y-(sp.acc<0?ls*.18:0))}cx.globalAlpha=1});
  cx.restore();cx.restore();
@@ -353,48 +380,70 @@ function mlDraw(cx,X,Y,W,H,M,now,C,k,span){const kn=Math.abs(M.k||0),cl=kn?(50+k
 /* 카드 안 패널 */
 function mlCols(){let s=B.mlProbe;if(!s||!s.isConnected){s=B.mlProbe=document.createElement('span');s.hidden=true;document.body.appendChild(s)}
  const g=v=>{s.style.color=`var(${v})`;return getComputedStyle(s).color};return{card:g('--card'),ink:g('--ink'),mut:g('--mut'),soft:g('--soft'),acc:g('--acc'),teal:g('--teal'),on:g('--onc')}}
-function mlSync(){const C=B.mlC=mlCols();document.querySelectorAll('#bdList .bdPost').forEach(el=>{const box=el.querySelector('.bdMl');if(!box)return;const id=el.dataset.id,E=el.dataset.id===B.cur&&ML[id];
- box.hidden=!E;if(!E)return;const inf=box.querySelector('.bdMlI'),cv=box.querySelector('canvas');
- if(E.st==='busy'){inf.textContent=t('mlLoad',{p:E.pct||0});cv.hidden=true;return}if(E.st!=='ok'){inf.textContent=t(E.st==='none'?'mlNone':'mlErr');cv.hidden=true;return}
+function mlSync(){const C=B.mlC=mlCols();document.querySelectorAll('#bdList .bdPost').forEach(el=>{const box=el.querySelector('.bdMl');if(!box)return;const id=el.dataset.id,on=B.mlOpen===id&&!!el.closest('.bdStage')===!!B.mlStg,E=on&&ML[id];
+ box.hidden=!on;if(!E)return;const inf=box.querySelector('.bdMlI'),cv=box.querySelector('canvas'),wn=box.querySelector('.bdMlW');if(wn){wn.textContent=E.warn?t(E.warn):'';wn.hidden=!E.warn}
+ const tp=box.querySelector('.bdMlT'),tt=E.st==='busy'?t('mlDlTip',{mb:VSEP.mb}):t('mlTip');if(tp&&tp.textContent!==tt)tp.textContent=tt;
+ if(E.st==='busy'){inf.textContent=t({dl:'sepDl',init:'sepInit',sep:'sepRun',ml:'mlMk'}[E.ph]||'mlLoad',{p:E.pct||0});cv.hidden=true;return}if(E.st!=='ok'){inf.textContent=t(E.st==='none'?'mlNone':'mlErr');cv.hidden=true;return}
  cv.hidden=false;mlPaint(cv,E.M,C)})}
 function mlPaint(cv,M,C){const r=window.devicePixelRatio||1,w=Math.max(120,cv.clientWidth),h=cv.clientHeight||176;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
- const cx=cv.getContext('2d'),now=B.au?B.au.currentTime:0;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);mlDraw(cx,0,0,w,h,M,now,C,1,6);
+ const post=cv.closest('.bdPost'),cx=cv.getContext('2d'),now=B.au&&post&&post.dataset.id===B.cur?B.au.currentTime:0;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);mlDraw(cx,0,0,w,h,M,now,C,1,6);
  const box=cv.closest('.bdMl'),inf=box&&box.querySelector('.bdMlI'),q=mlAt(M,now),s=t('mlRange',{lo:mN(M,M.lo),hi:mN(M,M.hi)})+(keyN(M)?SEP+keyN(M):'')+(M.sep?SEP+t('mlSep'):'')+(q?SEP+t('mlNow',{n:mN(M,q.m)}):'');if(inf&&inf.textContent!==s)inf.textContent=s}
-function mlLoop(){if(B.mlRaf)return;const step=()=>{B.mlRaf=0;if(!B.au||B.au.paused||!B.cur||document.hidden)return;const E=ML[B.cur];if(E&&E.st==='ok')document.querySelectorAll(`#bdList .bdPost[data-id="${CSS.escape(B.cur)}"] .bdMl canvas`).forEach(el=>{if(!el.hidden)mlPaint(el,E.M,B.mlC||mlCols())});B.mlRaf=requestAnimationFrame(step)};B.mlRaf=requestAnimationFrame(step)}
+function mlLoop(){if(B.mlRaf)return;const step=()=>{B.mlRaf=0;if(!B.au||B.au.paused||!B.cur||document.hidden)return;const E=B.mlOpen===B.cur&&ML[B.cur];if(E&&E.st==='ok')document.querySelectorAll(`#bdList .bdPost[data-id="${CSS.escape(B.cur)}"] .bdMl canvas`).forEach(el=>{if(!el.hidden)mlPaint(el,E.M,B.mlC||mlCols())});B.mlRaf=requestAnimationFrame(step)};B.mlRaf=requestAnimationFrame(step)}
 
-/* ---------- 목소리만 분리(v1.12d, Kim 2026-12-08 '피아노 소리와 사람 소리를 분간해서 사람 소리 멜로디만' → 선택 '올리는 사람 폰에서 AI') ----------
-   HTDemucs(Meta, MIT — ONNX 변환본 timcsy/demucs-web-onnx, MIT)를 ONNX Runtime Web(WebGPU, 안 되면 WASM)으로 올리는 사람 기기에서 돌려 목소리 줄기만 남김
-   → 그 소리로 음높이를 읽어 글에 저장(board_set_melody). 듣는 사람은 저장된 멜로디를 받기만 함(board_melody, 없으면 예전처럼 이 기기에서 읽음).
-   모델(약 172MB)은 처음 한 번 받아 Cache Storage에 둠. 녹음은 밖으로 안 나감(받기만 함). */
-const VSEP={ort:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',dw:'https://cdn.jsdelivr.net/npm/demucs-web@1.0.2/src/processor.js',
- model:'https://huggingface.co/timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx',cache:'kw-sep-v1',mb:172,bytes:180534758,TS:343980};
+/* ---------- 목소리만 분리(v1.12d → v1.12e 가벼운 모델) ----------
+   v1.12d HTDemucs(180MB)는 iPhone Safari에서 탭이 메모리 부족으로 꺼짐(Kim 실기기 2026-12-08) → v1.12e Open-Unmix UMX-HQ 목소리 모델
+   (sigsep/open-unmix-pytorch 가중치 MIT, ONNX 변환본 edgetools/umx-hq vocals.onnx 17.8MB, 커밋 고정)을 ONNX Runtime Web(WASM, 1스레드)으로 이 기기에서 돌림.
+   모델은 소리 대신 스펙트로그램 크기(44.1kHz 스테레오, FFT 4096·hop 1024, 주기 Hann, 가운데 맞춤 반사 패딩)를 받아 목소리 크기를 돌려줌
+   → 섞인 소리의 위상을 그대로 붙여 역변환(Open-Unmix niter=0과 같음). 256칸(약 6초)씩, 앞뒤 32칸 문맥을 붙여 돌리고 가운데만 씀.
+   모델은 처음 한 번 받아 Cache Storage에 둠(크기 확인·세션 성공 때만). 녹음은 밖으로 안 나감(받기만). */
+const VSEP={ort:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',
+ model:'https://huggingface.co/edgetools/umx-hq/resolve/87f26a5b2ed19488b5e453059a0a1d530423fe4a/vocals.onnx',cache:'kw-sep-v2',mb:18,bytes:17820856,N:4096,H:1024,CH:256,OV:32};
+const SEP_OK=(()=>{try{return typeof WebAssembly==='object'&&!!(window.OfflineAudioContext||window.webkitOfflineAudioContext)&&'caches'in window}catch(e){return false}})();
+try{caches.delete('kw-sep-v1').catch(()=>{})}catch(e){}/* v1.12d HTDemucs 모델(180MB)을 받아 둔 기기: 자리 비우기 */
 function sepPref(){try{return localStorage.getItem('kw-bd-sep')!=='0'}catch(e){return true}}
 async function sepCached(){try{const c=await caches.open(VSEP.cache);return!!(await c.match(VSEP.model))}catch(e){return false}}
-function sepLoad(prog,ok){ok=ok||(()=>true);if(B.sepS)return Promise.resolve(B.sepS);if(B.sepL)return B.sepL;
- const L=B.sepL=(async()=>{const ort=await import(VSEP.ort+'ort.webgpu.min.mjs'),D=await import(VSEP.dw);ort.env.wasm.wasmPaths=VSEP.ort;if(!self.crossOriginIsolated)ort.env.wasm.numThreads=1;
+/* 모델 받기는 여러 곳(카드 악보·올리기·공유)이 함께 기다림 → 기다리는 쪽이 모두 그만뒀을 때만 받기를 멈춤(검토자 1차: 앞 곡을 닫으면 뒤 곡이 '건너뜀'으로 잘못 끝나던 것) */
+function sepLoad(prog,ok){ok=ok||(()=>true);if(B.sepS)return Promise.resolve(B.sepS);const W=B.sepW||(B.sepW=new Set()),me={ok,prog};W.add(me);
+ const any=()=>{for(const w of W)if(w.ok())return true;return false},pr=(k,v)=>{for(const w of W)if(w.ok())w.prog(k,v)};
+ const fin=()=>W.delete(me);if(B.sepL)return B.sepL.then(x=>{fin();if(!ok())throw'skip';return x},e=>{fin();throw e});
+ ok=any;prog=pr;
+ const L=B.sepL=(async()=>{const ort=await import(VSEP.ort+'ort.wasm.min.mjs');ort.env.wasm.wasmPaths=VSEP.ort;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;
   let ab=null,c=null;try{c=await caches.open(VSEP.cache);const r=await c.match(VSEP.model);if(r)ab=await r.arrayBuffer()}catch(e){c=null}
   const drop=()=>c&&c.delete(VSEP.model).catch(()=>{});
   if(!ab){const r=await fetch(VSEP.model);if(!r.ok)throw new Error('model '+r.status);const tot=+r.headers.get('content-length')||0;if(tot&&tot!==VSEP.bytes)throw new Error('model size '+tot);
-   /* 받은 크기만큼 한 번에 자리를 잡고 채움(조각 배열 + 합친 배열로 두 배가 되지 않게) — 다 받은 뒤 크기가 맞을 때만 캐시에 넣음(아래 세션까지 성공해야 남김) */
    const u=new Uint8Array(VSEP.bytes),rd=r.body.getReader();let n=0;
    for(;;){if(!ok()){try{rd.cancel()}catch(e){}throw'skip'}const{done,value}=await rd.read();if(done)break;if(n+value.length>u.length)throw new Error('model size');u.set(value,n);n+=value.length;prog('dl',Math.min(99,Math.round(n/u.length*100)))}
-   if(n!==VSEP.bytes)throw new Error('model size '+n);ab=u.buffer;if(c){try{await c.put(VSEP.model,new Response(u,{headers:{'content-type':'application/octet-stream'}}))}catch(e){}}}
+   if(n!==VSEP.bytes)throw new Error('model size '+n);ab=u.buffer;if(c){try{await c.put(VSEP.model,new Response(u,{headers:{'content-type':'application/octet-stream'}}))}catch(e){}}}/* 크기가 맞으면 바로 저장(다 받은 뒤 그만둬도 다음에 다시 안 받게) — 세션을 못 만들면 아래 drop()이 지움 */
   if(!ok())throw'skip';
-  prog('init',0);let ses=null,err=null;for(const ep of[['webgpu'],['wasm']]){if(ep[0]==='webgpu'&&!navigator.gpu)continue;try{ses=await ort.InferenceSession.create(ab,{executionProviders:ep,graphOptimizationLevel:'basic',enableCpuMemArena:false,enableMemPattern:false});break}catch(e){err=e}}
-  if(!ses){await drop();throw err||new Error('session')}return B.sepS={ort,D,ses}})();
- L.then(()=>{if(B.sepL===L)B.sepL=null},()=>{if(B.sepL===L)B.sepL=null});return L}
-/* x: 44.1kHz 모노 → 목소리만(모노). 7.8초 조각을 ¼씩 겹쳐 돌리고 겹친 곳은 삼각 창으로 이음 — demucs-web separate()와 같은 방식, 목소리(4번째) 줄기만 계산 */
-async function sepVox(x,prog,ok){const{ort,D,ses}=await sepLoad(prog,ok),TS=VSEP.TS,NB=2048,NF=336,str=Math.floor(TS*.75),n=x.length,out=new Float32Array(n),w=new Float32Array(n),ns=Math.max(1,Math.ceil((n-TS)/str)+1);let k=0;
+  prog('init',0);let ses=null;try{ses=await ort.InferenceSession.create(ab,{executionProviders:['wasm'],graphOptimizationLevel:'all',enableCpuMemArena:false,enableMemPattern:false})}catch(e){await drop();throw e}
+  return B.sepS={ort,ses}})();
+ L.then(()=>{if(B.sepL===L)B.sepL=null},()=>{if(B.sepL===L)B.sepL=null});return L.then(x=>{fin();if(!me.ok())throw'skip';return x},e=>{fin();throw e})}
+/* 4096점 복소 FFT(제자리, 기수 2). inv면 역변환(1/N 포함) */
+let FFTT=null;function fftN(re,im,inv){const N=VSEP.N;if(!FFTT){const lg=Math.log2(N),rv=new Uint16Array(N),c=new Float64Array(N/2),s=new Float64Array(N/2);
+  for(let i=0;i<N;i++){let r=0;for(let b=0;b<lg;b++)r|=((i>>b)&1)<<(lg-1-b);rv[i]=r}for(let i=0;i<N/2;i++){c[i]=Math.cos(2*Math.PI*i/N);s[i]=Math.sin(2*Math.PI*i/N)}FFTT={rv,c,s}}
+ const{rv,c,s}=FFTT,sg=inv?1:-1;for(let i=0;i<N;i++){const j=rv[i];if(j>i){let x=re[i];re[i]=re[j];re[j]=x;x=im[i];im[i]=im[j];im[j]=x}}
+ for(let len=2;len<=N;len<<=1){const h=len>>1,st=N/len;for(let i=0;i<N;i+=len)for(let k=0;k<h;k++){const wr=c[k*st],wi=sg*s[k*st],a=i+k,b=a+h,xr=re[b]*wr-im[b]*wi,xi=re[b]*wi+im[b]*wr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}
+ if(inv)for(let i=0;i<N;i++){re[i]/=N;im[i]/=N}}
+/* 모델 실행은 한 번에 하나(올리기와 카드 악보가 겹쳐도) */
+function sepRun(ses,f){const q=(B.sepQ||Promise.resolve()).then(()=>ses.run(f));B.sepQ=q.catch(()=>{});return q}
+/* x: 44.1kHz 모노 → 목소리만(모노) */
+async function sepVox(x,prog,ok){const{ort,ses}=await sepLoad(prog,ok),{N,H,CH,OV}=VSEP,NB=N/2+1,P=N/2,n=x.length,F=1+Math.floor(n/H);
+ const win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+ const xa=i=>{let j=i-P;while(j<0||j>=n){if(j<0)j=-j;if(j>=n)j=2*(n-1)-j;if(n<2)return 0}return x[j]};/* 가운데 맞춤 반사 패딩 */
+ const op=new Float32Array(n+N),re=new Float64Array(N),im=new Float64Array(N),nc=Math.ceil(F/CH);let k=0;
  prog('sep',0);if(!ok())return null;
- for(let st=0;st<n;st+=str){const len=Math.min(TS,n-st),seg=new Float32Array(TS);seg.set(x.subarray(st,st+len));const I=D.prepareModelInput(seg,seg),f={};
-  f[ses.inputNames[0]]=new ort.Tensor('float32',I.waveform,[1,2,TS]);if(ses.inputNames.length>1)f[ses.inputNames[1]]=new ort.Tensor('float32',I.magSpec,[1,4,NB,NF]);
-  const R=await ses.run(f);let td=null,tn=0,fd=null;for(const nm of ses.outputNames){const q=R[nm];if(q.dims.length===4&&q.dims[2]===2){td=q.data;tn=q.dims[3]}else if(q.dims.length===5&&q.dims[2]===4)fd=q.data}
-  if(!td){for(const nm in R)try{R[nm].dispose()}catch(e){}throw new Error('sep out')}
-  let fo=null;if(fd){const b=3*4*NB*NF,z=NB*NF;fo=D.standaloneIspec({leftReal:fd.subarray(b,b+z),leftImag:fd.subarray(b+z,b+2*z),rightReal:fd.subarray(b+2*z,b+3*z),rightImag:fd.subarray(b+3*z,b+4*z)},TS)}
-  const vb=3*2*tn,h=str*.5;for(let i=0;i<len;i++){const wt=Math.min(1,i/h,(len-i)/h);let v=(td[vb+i]+td[vb+tn+i])*.5;if(fo)v+=(fo.left[i]+fo.right[i])*.5;out[st+i]+=v*wt;w[st+i]+=wt}
+ for(let a=0;a<F;a+=CH){const b=Math.min(F,a+CH),a0=Math.max(0,a-OV),b0=Math.min(F,b+OV),T=b0-a0;
+  const mag=new Float32Array(2*NB*T),XR=new Float32Array(NB*(b-a)),XI=new Float32Array(NB*(b-a));
+  for(let f=a0;f<b0;f++){const o=f*H;for(let i=0;i<N;i++){re[i]=xa(o+i)*win[i];im[i]=0}fftN(re,im,false);const t=f-a0,core=f>=a&&f<b;
+   for(let q=0;q<NB;q++){const m=Math.sqrt(re[q]*re[q]+im[q]*im[q]);mag[q*T+t]=m;mag[(NB+q)*T+t]=m;if(core){const z=(f-a)*NB+q;XR[z]=re[q];XI[z]=im[q]}}}
+  const fd={};fd[ses.inputNames[0]]=new ort.Tensor('float32',mag,[1,2,NB,T]);const R=await sepRun(ses,fd),V=R[ses.outputNames[0]],vd=V.data;
+  if(V.dims.length!==4||V.dims[2]!==NB||V.dims[3]!==T){for(const nm in R)try{R[nm].dispose()}catch(e){}throw new Error('sep out '+V.dims)}
+  for(let f=a;f<b;f++){const t=f-a0;for(let q=0;q<NB;q++){const z=(f-a)*NB+q,xr=XR[z],xi=XI[z],m=Math.sqrt(xr*xr+xi*xi),v=(vd[q*T+t]+vd[(NB+q)*T+t])*.5,g=m>1e-9?Math.min(v,m)/m:0;re[q]=xr*g;im[q]=xi*g}
+   for(let q=1;q<NB-1;q++){re[N-q]=re[q];im[N-q]=-im[q]}im[0]=0;im[NB-1]=0;fftN(re,im,true);const o=f*H;for(let i=0;i<N;i++)op[o+i]+=re[i]*win[i]}
   for(const nm in R)try{R[nm].dispose()}catch(e){}
-  prog('sep',Math.round(++k/ns*100));await new Promise(z=>setTimeout(z,0));if(!ok())return null;if(st+TS>=n)break}
- for(let i=0;i<n;i++)if(w[i]>0)out[i]/=w[i];return out}
+  prog('sep',Math.round(++k/nc*100));await new Promise(z=>setTimeout(z,0));if(!ok())return null}
+ /* 창 제곱 합으로 나누고 패딩만큼 당김(같은 배열 안에서 — 3분 노래면 32MB짜리 배열을 하나 덜 씀) */
+ for(let i=0;i<n;i++){const j=i+P;let w=0;for(let f=Math.max(0,Math.ceil((j-N+1)/H));f<=Math.min(F-1,Math.floor(j/H));f++){const z=win[j-f*H];w+=z*z}op[i]=w>1e-6?op[j]/w:0}return op.subarray(0,n)}
 /* 멜로디 저장 모양: {v:1, sep:0|1, hop, t0, p:base64(Int16 = 반음×100, 소리 없음 -32768)} — 3분 약 24KB */
 function mlPack(M,sep){const P=M.P,a=new Int16Array(P.length);for(let i=0;i<P.length;i++)a[i]=isNaN(P[i])?-32768:Math.max(-32767,Math.min(32767,Math.round(P[i]*100)));
  const u=new Uint8Array(a.buffer);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return{v:1,sep:sep?1:0,hop:+M.hop.toFixed(6),t0:+M.t0.toFixed(6),p:btoa(b)}}
@@ -406,17 +455,16 @@ async function melProbe(){if(B.melOk!=null||B.noMel)return;try{const{error}=awai
 async function mlStored(id){if(B.noMel)return null;try{const{data,error}=await sb().rpc('board_melody',{p_post:id});
  if(error){if(error.code==='PGRST202'||/board_melody/.test(error.message||''))B.noMel=true;return null}return data&&data.v===1&&typeof data.p==='string'?mlUnpack(data):null}catch(e){return null}}
 /* 올리는 쪽: 소리(blob)의 s~e초 → (켜면 목소리만 분리) → 멜로디. 분리가 실패하면 섞인 소리로 읽고 sepFail=true */
-async function mlMake(blob,s,e,useSep,prog,ok){const buf=await decodeAt(blob,44100),a=Math.max(0,Math.floor(s*44100)),z=Math.min(buf.length,Math.ceil(e*44100));let x=buf.getChannelData(0).slice(a,z),sep=false,sepFail=false;
+async function mlMake(blob,s,e,useSep,prog,ok,skip){skip=skip||(()=>false);const buf=await decodeAt(blob,44100),a=Math.max(0,Math.floor(s*44100)),z=Math.min(buf.length,Math.ceil(e*44100));
+ let x=buf.getChannelData(0).subarray(a,z),sep=false,sepFail=false;if(buf.numberOfChannels>1){const m=new Float32Array(z-a),nc=buf.numberOfChannels;for(let c=0;c<nc;c++){const d=buf.getChannelData(c);for(let i=0;i<m.length;i++)m[i]+=d[a+i]/nc}x=m}/* 스테레오는 두 채널 평균(왼쪽만 쓰지 않게) */
  if(useSep){let wl=null;try{wl=navigator.wakeLock?await navigator.wakeLock.request('screen'):null}catch(er){}
-  try{const v=await sepVox(x,prog,ok);if(v){x=v;sep=true}}catch(er){if(er!=='skip'){sepFail=true;console.warn('sep',er)}}finally{try{wl&&wl.release()}catch(er){}}if(!ok()&&!B.sepSkip)return null}
- const sh={sampleRate:44100,numberOfChannels:1,length:x.length,getChannelData:()=>x};prog('ml',0);const M=await mlRun(sh,()=>ok()||B.sepSkip,v=>prog('ml',v));if(!M)return null;return{mel:mlPack(M,sep),sepFail}}
+  try{const v=await sepVox(x,prog,ok);if(v){x=v;sep=true}}catch(er){if(er!=='skip'){sepFail=true;console.warn('sep',er)}}finally{try{wl&&wl.release()}catch(er){}}if(!ok()&&!skip())return null}
+ const sh={sampleRate:44100,numberOfChannels:1,length:x.length,getChannelData:()=>x};prog('ml',0);const M=await mlRun(sh,()=>ok()||skip(),v=>prog('ml',v));if(!M)return null;M.sep=sep;return{M,mel:mlPack(M,sep),sepFail}}
 function sepMsg(k,v){msg(t({dl:'sepDl',init:'sepInit',sep:'sepRun',ml:'mlMk'}[k],{p:v||0}))}
-/* 내 노래(이미 올린 것)를 다시: 파일을 받아 목소리만 → 저장 */
-async function mlRemake(p,btn){if(B.mkBusy||B.busy||B.noMel)return;B.mkBusy=true;B.sepSkip=false;const tok=B.tok,old=btn.textContent;btn.disabled=true;
- const pg=(k,v)=>{if(btn.isConnected)btn.textContent=t({dl:'sepDl',init:'sepInit',sep:'sepRun',ml:'mlMk'}[k],{p:v||0})};
- try{const u=await url(p.path),blob=await(await fetch(u)).blob(),r=await mlMake(blob,0,p.duration_s+1,true,pg,()=>tok===B.tok);if(!r)throw 0;if(r.sepFail){msg(t('mlKeep'),1);if(btn.isConnected)btn.textContent=old;return}
-  const{error}=await sb().rpc('board_set_melody',{p_post:p.id,p_melody:r.mel});if(error)throw error;delete ML[p.id];if(B.cur===p.id)mlGet(p);msg(t('mlSaved'),2);if(btn.isConnected)btn.textContent=t('mlRedo')}
- catch(e){if(e!==0)msg(errT(e),1);if(btn.isConnected)btn.textContent=old}finally{B.mkBusy=false;if(btn.isConnected)btn.disabled=false}}
+/* 카드의 '목소리만 악보로' ↔ '악보 닫기'. 한 번에 한 곡만 열림. 닫으면 만들던 것도 멈춤 */
+function mlToggle(p,post){const was=B.mlOpen,id=p.id,stg=!!(post&&post.closest('.bdStage')),same=was===id&&!!B.mlStg===stg;B.mlOpen=same?null:id;B.mlStg=stg;if(!same&&was===id){[was].forEach(k=>{const q=itemOf(k);if(q)redraw(q)});mlSync();const el=[...document.querySelectorAll('#bdList .bdPost')].find(x=>x.dataset.id===id&&!!x.closest('.bdStage')===stg),b=el&&el.querySelector('[data-a=ml]');if(b)b.focus({preventScroll:true});return}mlAbort();
+ [was,id].forEach(k=>{const q=k&&itemOf(k);if(q)redraw(q)});if(B.mlOpen){mlGet(p);if(B.cur===id&&B.au&&!B.au.paused)mlLoop()}
+ const el=[...document.querySelectorAll('#bdList .bdPost')].find(x=>x.dataset.id===id&&!!x.closest('.bdStage')===stg),b=el&&el.querySelector('[data-a=ml]');if(b)b.focus({preventScroll:true})}
 
 /* ---------- 재생(한 번에 한 곡) ---------- */
 function syncPl(){document.querySelectorAll('#bdList .bdPost').forEach(el=>{const on=el.dataset.id===B.cur,pb=el.querySelector('.pb'),r=el.querySelector('input[data-a=seek]'),tm=el.querySelector('.bdPl .tm'),p=itemOf(el.dataset.id);if(!pb||!p)return;
@@ -428,8 +476,8 @@ async function url(path){const u=B.urls[path];if(u&&u.exp>Date.now())return u.u;
 async function prefetch(){const st=stageItem(),need=(st?[st]:[]).concat(B.items).filter(p=>!p.hidden||p.mine||(B.me&&B.me.teacher)).map(p=>p.path).filter(x=>!(B.urls[x]&&B.urls[x].exp>Date.now()+60e3));if(!need.length)return;
  try{const{data}=await sb().storage.from('board').createSignedUrls(need,URLS);(data||[]).forEach(d=>{if(d&&d.signedUrl&&d.path)B.urls[d.path]={u:d.signedUrl,exp:Date.now()+(URLS-90)*1e3}})}catch(e){}}
 async function toggle(p){if(!B.au){B.au=new Audio();B.au.preload='auto';B.au.addEventListener('timeupdate',syncPl);B.au.addEventListener('play',()=>{syncPl();mlLoop()});B.au.addEventListener('seeked',syncPl);B.au.addEventListener('pause',syncPl);B.au.addEventListener('ended',()=>{B.au.currentTime=0;syncPl()})}
- if(B.cur===p.id){if(B.au.paused){B.au.play().catch(e=>msg(errT(e),1));mlGet(p)}else B.au.pause();return}
- try{if(window.KW&&KW.stopLive)KW.stopLive();document.querySelectorAll('#bdWrap audio').forEach(a=>a.pause());const id=p.id;B.cur=id;syncPl();const c=B.urls[p.path],u=c&&c.exp>Date.now()?c.u:await url(p.path);if(B.cur!==id)return;B.au.src=u;const pp=B.au.play();mlGet(p);await pp}/* 미리 받은 주소면 await 없이 바로 play() — iOS가 탭과 끊긴 재생을 막지 않게 */catch(e){if(e&&e.name==='AbortError')return;msg(errT(e),1);B.cur=null;syncPl()}}
+ if(B.cur===p.id){if(B.au.paused)B.au.play().catch(e=>msg(errT(e),1));else B.au.pause();return}
+ try{if(window.KW&&KW.stopLive)KW.stopLive();document.querySelectorAll('#bdWrap audio').forEach(a=>a.pause());const id=p.id;B.cur=id;syncPl();const c=B.urls[p.path],u=c&&c.exp>Date.now()?c.u:await url(p.path);if(B.cur!==id)return;B.au.src=u;await B.au.play()}/* 미리 받은 주소면 await 없이 바로 play() — iOS가 탭과 끊긴 재생을 막지 않게 */catch(e){if(e&&e.name==='AbortError')return;msg(errT(e),1);B.cur=null;syncPl()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(B.au&&!B.au.paused)B.au.pause();trStop()}});
 
 /* ---------- 게시판 동의 ---------- */
@@ -509,7 +557,7 @@ function shareV(w){fab(false);const p=B.shareP;if(!p)return go('feed');const d=+
  $('#bdShLen').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.len=b.dataset.l==='full'?'full':+b.dataset.l;$('#bdShLen').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b));fix();shPrev()};
  st.oninput=()=>{S.start=+st.value;$('#bdShStT').textContent=fmtDur(S.start);shPrev()};
  $('#bdShNick').onchange=e=>{S.nick=e.target.checked;shPrev()};
- $('#bdShMl').onchange=e=>{S.ml=e.target.checked;if(S.ml)mlGet(p);shPrev()};if(S.ml!==false)mlGet(p);
+ $('#bdShMl').onchange=e=>{S.ml=e.target.checked;if(S.ml)mlGet(p);else mlAbort();shPrev()};if(S.ml!==false)mlGet(p);
  $('#bdShGo').onclick=shMake;shPrev();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(B.view==='share')shPrev()})}
 function shStop(){const R=B.shRun;if(R){R.stop=true;try{R.src.stop()}catch(e){}try{R.mr.state!=='inactive'&&R.mr.stop()}catch(e){}try{R.ac.close()}catch(e){}B.shRun=null}if(B.shOut){URL.revokeObjectURL(B.shOut.url);B.shOut=null}}
 async function shMake(){const p=B.shareP,S=B.sh,tok=B.tok,btn=$('#bdShGo'),mime=shMime();if(!mime)return msg(t('shNo'),1);
@@ -559,7 +607,7 @@ function postV(w){fab(false);const m=B.me||{};
  <label class="f" for="bdMemo">${t('memoL')}</label><textarea id="bdMemo" maxlength="200" placeholder="${esc(t('memoPh'))}"></textarea>
  <label class="f">${t('srcL')}</label><div class="bdRecRow"><button type="button" id="bdRec">${t('recB')}</button><span class="tm" id="bdRecT"></span><input type="file" id="bdFile" accept="audio/*,.m4a,.mp3,.wav" hidden><button type="button" id="bdPick">${t('fileB')}</button></div>
  <p class="bdMeta">${t('recNote')}</p><div id="bdPrev"></div>
- <div class="bdCopy"${B.noMel?' hidden':''}><label class="chk"><input type="checkbox" id="bdSep"${sepPref()&&!B.noMel?' checked':''}><span>${t('sepChk')}</span></label><p class="bdMeta" id="bdSepH" style="margin:4px 0 0">${t('sepHint',{mb:VSEP.mb})}</p></div>
+ <div class="bdCopy"${B.noMel||!SEP_OK?' hidden':''}><label class="chk"><input type="checkbox" id="bdSep"${sepPref()&&!B.noMel&&SEP_OK?' checked':''}><span>${t('sepChk')}</span></label><p class="bdMeta" id="bdSepH" style="margin:4px 0 0">${t('sepHint',{mb:VSEP.mb})}</p></div>
  <div class="bdCopy">${t('copyP')}<label class="chk"><input type="checkbox" id="bdCopy"><span>${t('copyOk')}</span></label></div>`}
  <p class="bdMsg" id="bdMsgTop" role="status" aria-live="polite"></p>${full?'':`<div class="bdBtns"><button type="button" class="pri" id="bdUp">${t('upGo')}</button><button type="button" id="bdSkip" hidden>${t('sepSkip')}</button></div>`}</div>`;
  $('#bdBack').onclick=()=>{recStop(true);trStop();go('feed')};if(full)return;
@@ -650,15 +698,15 @@ async function recStart(){if(window.KW&&KW.stopLive)KW.stopLive();stopAudio();B.
 function recStop(cancel){const R=B.rec;if(!R)return Promise.resolve();R.cancel=!!cancel;try{R.mr.state!=='inactive'?R.mr.stop():R.stream.getTracks().forEach(x=>x.stop())}catch(e){}clearInterval(R.iv);if(cancel)B.rec=null;return cancel?Promise.resolve():R.end}
 function ext(b){const ty=(b.type||'').toLowerCase(),n=(b.name||'').toLowerCase();if(/mpeg|mp3/.test(ty)||n.endsWith('.mp3'))return['mp3','audio/mpeg'];if(/wav/.test(ty)||n.endsWith('.wav'))return['wav','audio/wav'];
  if(/webm/.test(ty))return['webm','audio/webm'];if(/ogg/.test(ty))return['ogg','audio/ogg'];return['m4a',/^audio\//.test(ty)?ty:'audio/mp4']}
-async function upload(){if(B.busy||B.mkBusy)return;const title=$('#bdTitle').value.trim(),memo=$('#bdMemo').value.trim();
+async function upload(){if(B.busy)return;const title=$('#bdTitle').value.trim(),memo=$('#bdMemo').value.trim();
  if(!title)return msg(t('titleNeed'),1);if(B.rec)await recStop();if(!B.src)return msg(t(B.srcErr||'srcNeed'),1);const S=B.src,dur=S.buf?S.e-S.s:S.d;if(dur>MAXS+.5)return msg(t('tooLong',{d:fmtDur(dur)}),1);if(!$('#bdCopy').checked)return msg(t('copyNeed'),1);
  B.busy=true;const up=$('#bdUp');up.disabled=true;trStop();let blob=S.blob;
  /* 처음부터 끝까지 그대로고 10MB 이하면 원래 파일. 잘랐거나 원래 파일이 10MB 넘으면(버킷 한도) 고른 부분을 WAV로. 3분에 맞춰 멈춘 녹음(180.1초 등)도 처음부터 끝까지로 봄(setSrc의 e) */
  if(S.buf&&(S.s>.05||S.e<S.d-.05||S.blob.size>MAXB)){msg(t('trimMaking'));await new Promise(r=>setTimeout(r,30));blob=wavOf(S.buf,S.s,S.e)}
  if(blob.size>MAXB){B.busy=false;up.disabled=false;return msg(t('tooBig'),1)}
  /* v1.12d 멜로디: 켜 두면 목소리만 분리 → 이 기기에서 음높이를 읽어 글과 함께 저장(듣는 사람은 받기만). 못 하면 멜로디 없이 올림(예전처럼 듣는 기기에서 읽음) */
- let mel=null,sepFail=false;if(S.buf&&!B.noMel){const tok=B.tok,useSep=!!($('#bdSep')&&$('#bdSep').checked),sk=$('#bdSkip');B.sepSkip=false;if(sk)sk.hidden=!useSep;
-  try{const r=await mlMake(S.blob,S.s,S.e,useSep,sepMsg,()=>tok===B.tok&&B.view==='post'&&!B.sepSkip);if(r){mel=r.mel;sepFail=r.sepFail}}catch(e){console.warn('melody',e)}
+ let mel=null,sepFail=false;if(S.buf&&!B.noMel){const tok=B.tok,useSep=SEP_OK&&!!($('#bdSep')&&$('#bdSep').checked),sk=$('#bdSkip');B.sepSkip=false;if(sk)sk.hidden=!useSep;
+  try{const r=await mlMake(S.blob,S.s,S.e,useSep,sepMsg,()=>tok===B.tok&&B.view==='post'&&!B.sepSkip,()=>B.sepSkip&&tok===B.tok&&B.view==='post');if(r){mel=r.mel;sepFail=r.sepFail}}catch(e){console.warn('melody',e)}B.sepSkip=false;
   if(sk&&sk.isConnected)sk.hidden=true;if(tok!==B.tok||B.view!=='post'){B.busy=false;return}}
  msg(t('uploading'));const uid=ACC().user().id,[x,ct]=ext(blob),path=`${uid}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${x}`;
  try{const{error:e1}=await sb().storage.from('board').upload(path,blob,{contentType:ct});if(e1)throw e1;
@@ -682,5 +730,5 @@ async function modV(){fab(false);const l=$('#bdList');await loadMod();if(B.filte
 
 /* 로그인·동의가 바뀌면 다시 그림 */
 document.addEventListener('kw:auth',()=>{if(document.body.dataset.cat==='board'){leave();B.me=null;B.mod=null;enter()}});
-window.KW_BOARD={enter,leave,_s:B,BL,_ml:ML,_mlt:{mlDraw,mlKey,spell,sN,mlCols}};
+window.KW_BOARD={enter,leave,_s:B,BL,_ml:ML,_mlt:{mlDraw,mlKey,spell,sN,mlCols,sepVox,mlRun,decodeAt}};
 })();
