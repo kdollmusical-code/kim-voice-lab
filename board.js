@@ -1,0 +1,408 @@
+/* 노래 게시판(v1.12, 2026-12-07, Kim 선택 — CLAUDE.md 27절)
+   장르별로 부른 노래(3분 이내)를 올리고, 표정 이모티콘 6개(❤️😮🥹👏🔥🎵)로 반응하고, 정해진 응원 문구로 교류한다.
+   - 가입·동의(v3)한 회원만 듣기·반응. 방문자에게는 로그인 흔적이 없으면 Supabase를 부르지 않음(외부 전송 0 유지).
+   - 실명 대신 게시판 별명, 처음 올리거나 응원을 남길 때 '게시판 동의'(board_join). 미성년 연령대는 보호자 동의.
+   - 바로 게시, 신고 3건이면 자동 숨김, 선생님은 숨기기·다시 보이기·지우기·기간 지난 노래 정리(같은 화면 '관리').
+   - 반응은 모두에게 개수만, 누가 눌렀는지는 글쓴이와 선생님만(board_who).
+   - '이번 주 무대': 선생님이 한 곡을 골라 목록 맨 위에 크게(7일, board_stage_set). Kim 선택 2026-12-08 'A + 이번 주 무대'.
+   - 올리기는 프로 회원(board_is_pro — 무료/프로 작업이 바꿈) 또는 선생님. settings.board_post_pro_only=false면 회원 모두.
+   서버: Supabase RPC board_* + Storage 'board'(setup/board_migration.sql). 문구는 아래 BL(ko·zh) 한곳 — 번체판도 같은 파일을 씀. */
+(function(){
+'use strict';
+const ZH=document.documentElement.lang.startsWith('zh');
+const SEP=ZH?'・':' · ',QM=ZH?'？':'?',PO=ZH?'（':' (',PC=ZH?'）':')';/* 코드에서 이어 붙이는 문장부호도 번체는 전각 */
+/*BL{*/const BL={
+ko:{title:"노래 게시판",all:"전체",mine:"내 노래",mod:"관리",post:"＋ 내 노래 올리기",more:"더 보기",loading:"불러오는 중…",empty:"아직 올라온 노래가 없어요. 첫 노래를 올려 볼까요?",emptyG:"이 장르에는 아직 노래가 없어요.",emptyMine:"아직 올린 노래가 없어요.",
+ gateH:"노래 게시판은 가입한 회원만 들을 수 있어요",gateP:"회원끼리 장르별로 부른 노래를 올리고, 표정 이모티콘과 응원 문구로 서로 응원해요. 노래는 로그인해 동의한 회원에게만 보여요(이메일로 가입하면 누구나 회원이 될 수 있어요).",gateGo:"가입 · 로그인",gateC:"동의 화면 열기",loadFail:"서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.",retry:"다시 시도",
+ g_musical:"뮤지컬",g_kpop:"K-pop",g_mando:"華語",g_pop:"팝",g_ballad:"발라드",g_jazz:"재즈",g_rnb:"R&B·소울",g_classical:"클래식·가곡",g_other:"그 밖",
+ r_heart:"좋아요",r_wow:"놀라워요",r_moved:"감동이에요",r_clap:"박수",r_fire:"멋져요",r_note:"음정이 좋아요",share:"인스타 공유",shH:"인스타그램에 공유하기",shP:"내 노래를 세로 영상(9:16)으로 만들어 스토리·릴스·메시지(DM)로 보낼 수 있어요. 영상은 이 기기 안에서만 만들어져요.",shLen:"길이",shSec:"{n}초",shFull:"전체 {d}",shStart:"시작 위치",shNick:"영상에 내 별명 넣기",shCopy:"시판 반주(MR)가 들어간 영상은 인스타그램에서 소리가 꺼지거나 내려갈 수 있어요.",shGo:"영상 만들기",shMaking:"영상을 만드는 중이에요… 화면을 켜 둔 채 기다려 주세요 ({s}초)",shDone:"영상이 만들어졌어요.",shShare:"공유하기 (인스타그램)",shSave:"영상 저장",shTip:"공유 창에서 Instagram을 고른 뒤 스토리·릴스·메시지를 고르세요. 목록에 없으면 영상을 저장하고 인스타그램 앱의 +에서 올려 주세요.",shWebm:"이 기기에서는 webm 영상으로 만들어져 인스타그램이 받지 않을 수 있어요. iPhone Safari나 최신 Chrome에서 해 보세요.",shNo:"이 브라우저는 영상 만들기를 지원하지 않아요. iPhone Safari나 최신 Chrome에서 해 보세요.",shFail:"공유하지 못했어요. 영상 저장으로 해 주세요.",shStall:"이 기기에서 소리가 멈춰 영상을 만들지 못했어요. 화면을 켠 채로 다시 눌러 주세요.",shFoot:"보컬 연습 앱 · 장르별 노래 게시판",shAgain:"다시 만들기",stageL:"✨ 이번 주 무대 · 선생님 추천",stageOn:"이번 주 무대로",stageOff:"무대에서 내리기",stageSet:"이번 주 무대로 정했어요. 7일 동안 맨 위에 보여요.",stageCl:"무대에서 내렸어요.",tchB:"선생님",noNick:"별명 없는 회원",e_reserved:"선생님·앱 이름과 헷갈리는 별명은 쓸 수 없어요.",e_badNick:"보이지 않는 글자는 별명에 쓸 수 없어요.",e_tap:"재생이 막혔어요. ▶를 한 번 더 눌러 주세요.",
+ c1:"고음이 시원해요",c2:"감정이 전해져요",c3:"목소리가 따뜻해요",c4:"음정이 안정적이에요",c5:"리듬감이 좋아요",c6:"발음이 또렷해요",c7:"지난번보다 늘었어요",c8:"계속 듣고 싶어요",c9:"용기 내서 올려 줘서 고마워요",c10:"다음 곡도 기대돼요",
+ cheer:"응원 남기기",cheerH:"응원 문구를 골라 주세요 (다시 누르면 취소)",cheerMore:"응원 {n}개 더 보기",close:"닫기",
+ play:"재생",pause:"일시정지",seek:"재생 위치",who:"누가 눌렀나요",whoNone:"아직 반응이 없어요.",del:"지우기",delAsk:"이 노래를 지울까요? 되돌릴 수 없어요.",deleted:"지웠어요.",
+ report:"신고",reportH:"신고하는 까닭",rp_copyright:"저작권 문제",rp_privacy:"개인정보(다른 사람 목소리·이름 등)",rp_abuse:"불쾌하거나 해로운 내용",rp_other:"그 밖",reportGo:"신고하기",reported:"신고했어요. 선생님이 확인해요.",reportedB:"신고함",
+ hide:"숨기기",unhide:"다시 보이기",hiddenR:"숨겨짐 · 신고 3건",hiddenT:"숨겨짐 · 선생님",hiddenNote:"다른 회원에게는 안 보여요.",reportsN:"신고 {n}건",
+ now:"방금",minAgo:"{n}분 전",hrAgo:"{n}시간 전",yest:"어제",dayAgo:"{n}일 전",expires:"{d}에 목록에서 내려가요",
+ joinH:"게시판 동의",joinP:"<ul><li>올린 노래(목소리)·곡 제목·메모·게시판 별명은 이 앱에 로그인해 동의한 <b>회원 모두</b>가 듣고 볼 수 있어요. 이메일로 가입하면 누구나 회원이 될 수 있어요. 다른 회원에게는 실명·사진·이메일이 보이지 않아요. 선생님은 누가 올렸는지 알 수 있어요.</li><li>반응(이모티콘)은 개수만 보이고, 누가 눌렀는지는 글쓴이와 선생님만 봐요. 응원 문구에는 남긴 사람의 별명이 함께 보여요.</li><li>올린 노래는 <b>6개월이 지나면 목록에서 내려가고</b>, 그 뒤 내가 게시판을 열거나 선생님이 정리할 때 파일까지 지워져요. 언제든 직접 지울 수 있고, 게시판 동의를 거두면 내가 올린 노래가 모두 지워져요.</li><li>신고가 3건 모이면 자동으로 숨겨지고 선생님이 확인해요.</li><li>회원이 노래를 다른 기기로 녹음하는 것까지 기술로 막을 수는 없어요. 공개되어도 괜찮은 노래만 올려 주세요.</li><li>만 18세 미만은 보호자 동의가 필요해요.</li></ul>",
+ nickL:"게시판 별명 (1~20자, 실명은 피해 주세요)",nickNeed:"별명을 적어 주세요.",guard:"보호자가 이 게시판 이용에 동의했어요",guardNeed:"만 18세 미만은 보호자 동의가 필요해요.",agreeJ:"위 내용을 읽고 동의해요",agreeNeed:"동의에 체크해 주세요.",joinGo:"동의하고 시작",back:"← 목록으로",
+ proH:"노래 올리기는 프로 회원 기능이에요",proP:"회원은 누구나 노래를 듣고 반응·응원을 남길 수 있어요. 노래 올리기는 프로 회원과 선생님만 할 수 있어요.",
+ postH:"내 노래 올리기",genreL:"장르",titleL:"곡 제목",titleNeed:"곡 제목을 적어 주세요.",memoL:"한마디 (선택, 200자까지)",memoPh:"예: 고음 마지막 부분 연습 중이에요!",
+ srcL:"노래",recB:"● 녹음하기",recStop:"■ 녹음 끝",recAgain:"다시 녹음",fileB:"파일 고르기 (m4a·mp3)",recNote:"3분이 되면 저절로 멈춰요. 이어폰 반주를 들으며 부르면 반주 소리가 덜 섞여요.",
+ srcNeed:"노래를 녹음하거나 파일을 골라 주세요.",tooLong:"3분이 넘어요(지금 {d}). 3분 이내로 잘라서 올려 주세요.",tooBig:"파일이 너무 커요(10MB까지).",badFile:"소리 파일을 읽지 못했어요. m4a·mp3·wav 파일인지 확인해 주세요.",micFail:"마이크를 쓸 수 없어요. 브라우저 설정에서 마이크 허용을 확인해 주세요.",
+ copyP:"시판 반주(MR)·노래 가사의 저작권은 원작자에게 있어요. 이 게시판은 회원끼리 듣는 <b>연습 공유</b> 공간이지만, 회원끼리라도 시판 반주를 쓴 녹음은 저작권 문제가 될 수 있어요. 되도록 반주 없이(아카펠라) 부르거나 직접 연주한 반주를 써 주세요. 다른 사람의 목소리·이름이 담긴 파일은 올리지 마세요.",copyOk:"확인했어요",copyNeed:"저작권 안내를 확인해 주세요.",
+ limit:"게시 중인 노래 {n} / 5곡",limitFull:"게시 중인 노래가 5곡이에요. 지난 노래를 지우면 새로 올릴 수 있어요.",upGo:"올리기",uploading:"올리는 중…",posted:"올렸어요! 회원들의 반응을 기다려 봐요.",
+ leave:"게시판 동의 거두기 (내 노래 모두 지움)",leaveAsk:"게시판 동의를 거두면 내가 올린 노래와 남긴 반응·응원이 모두 지워져요. 계속할까요?",leftOk:"게시판 동의를 거뒀어요.",
+ nickNow:"내 별명: {n}",modH:"신고된 노래 · 숨긴 노래 · 기간 지난 노래",modNone:"확인할 노래가 없어요.",expired:"기간 지남",purge:"기간 지난 노래 정리 ({n}곡)",purged:"{n}곡을 정리했어요.",
+ e_members:"회원만 쓸 수 있어요.",e_limit:"게시 중인 노래가 5곡이에요.",e_nick:"이미 다른 회원이 쓰는 별명이에요.",e_guard:"만 18세 미만은 보호자 동의가 필요해요.",e_nf:"지워졌거나 숨겨진 노래예요.",e_pro:"노래 올리기는 프로 회원 기능이에요.",e_net:"인터넷 연결을 확인해 주세요.",e_gen:"문제가 생겼어요",dur:"{m}:{s}"},
+zh:{title:"歌曲交流版",all:"全部",mine:"我的歌",mod:"管理",post:"＋ 上傳我的歌",more:"看更多",loading:"載入中…",empty:"還沒有人上傳歌曲。要不要上傳第一首？",emptyG:"這個曲風還沒有歌曲。",emptyMine:"您還沒有上傳歌曲。",
+ gateH:"歌曲交流版只開放給已加入的會員",gateP:"會員們可以依曲風上傳自己唱的歌，用表情符號和加油的話互相鼓勵。歌曲只有登入並同意的會員才看得到（用電子郵件加入，任何人都能成為會員）。",gateGo:"加入・登入",gateC:"打開同意頁面",loadFail:"無法連線到伺服器。請確認網路連線後再打開一次。",retry:"再試一次",
+ g_musical:"音樂劇",g_kpop:"K-pop",g_mando:"華語",g_pop:"歐美流行",g_ballad:"抒情歌",g_jazz:"爵士",g_rnb:"R&B・靈魂樂",g_classical:"古典・藝術歌曲",g_other:"其他",
+ r_heart:"喜歡",r_wow:"好驚豔",r_moved:"好感動",r_clap:"拍手",r_fire:"好讚",r_note:"音準好棒",share:"分享到 IG",shH:"分享到 Instagram",shP:"把您的歌做成直式影片（9:16），可以分享到限時動態、Reels 或私訊。影片只在這台裝置上製作。",shLen:"長度",shSec:"{n} 秒",shFull:"完整 {d}",shStart:"開始位置",shNick:"在影片中顯示我的暱稱",shCopy:"含市售伴奏（MR）的影片，在 Instagram 上可能會被靜音或下架。",shGo:"製作影片",shMaking:"影片製作中……請保持畫面開啟（{s} 秒）",shDone:"影片完成了。",shShare:"分享（Instagram）",shSave:"儲存影片",shTip:"在分享選單中選擇 Instagram，再選限時動態、Reels 或訊息。如果找不到，請先儲存影片，再從 Instagram App 的「+」上傳。",shWebm:"這台裝置做出的是 webm 影片，Instagram 可能無法接收。請改用 iPhone Safari 或最新版 Chrome。",shNo:"這個瀏覽器不支援製作影片。請改用 iPhone Safari 或最新版 Chrome。",shFail:"無法分享，請改用「儲存影片」。",shStall:"這台裝置的聲音停住了，沒能做成影片。請保持螢幕亮著，再按一次。",shFoot:"聲樂練習 App・依曲風分享歌曲",shAgain:"重新製作",stageL:"✨ 本週舞台・老師推薦",stageOn:"選為本週舞台",stageOff:"從舞台撤下",stageSet:"已選為本週舞台，接下來 7 天會顯示在最上方。",stageCl:"已從舞台撤下。",tchB:"老師",noNick:"沒有暱稱的會員",e_reserved:"不能使用容易和老師或 App 名稱混淆的暱稱。",e_badNick:"暱稱不能使用看不見的字元。",e_tap:"播放被擋下了，請再按一次 ▶。",
+ c1:"高音好舒服",c2:"感情很到位",c3:"聲音好溫暖",c4:"音準很穩",c5:"節奏感很好",c6:"咬字很清楚",c7:"比上次進步了",c8:"想一直聽下去",c9:"謝謝您勇敢分享",c10:"期待下一首",
+ cheer:"留言加油",cheerH:"請選一句加油的話（再按一次可取消）",cheerMore:"再看 {n} 則加油",close:"關閉",
+ play:"播放",pause:"暫停",seek:"播放位置",who:"誰按了表情",whoNone:"還沒有人按表情。",del:"刪除",delAsk:"要刪除這首歌嗎？刪除後無法復原。",deleted:"已刪除。",
+ report:"檢舉",reportH:"檢舉原因",rp_copyright:"著作權問題",rp_privacy:"個人資料（他人的聲音、姓名等）",rp_abuse:"令人不舒服或有害的內容",rp_other:"其他",reportGo:"送出檢舉",reported:"已檢舉，老師會確認。",reportedB:"已檢舉",
+ hide:"隱藏",unhide:"重新顯示",hiddenR:"已隱藏・檢舉 3 次",hiddenT:"已隱藏・老師",hiddenNote:"其他會員看不到。",reportsN:"檢舉 {n} 次",
+ now:"剛剛",minAgo:"{n} 分鐘前",hrAgo:"{n} 小時前",yest:"昨天",dayAgo:"{n} 天前",expires:"將於 {d} 從列表下架",
+ joinH:"交流版使用同意",joinP:"<ul><li>上傳的歌曲（您的聲音）、歌名、留言和交流版暱稱，<b>所有</b>登入並同意的會員都能聽到、看到。用電子郵件加入，任何人都能成為會員。其他會員看不到您的本名、照片和電子郵件。老師可以知道是誰上傳的。</li><li>表情符號只顯示數量，只有發文者和老師能看到是誰按的。加油的話會和留言者的暱稱一起顯示。</li><li>上傳的歌曲<b>滿 6 個月後會從列表下架</b>，之後在您打開交流版或老師整理時連同檔案一起刪除。您隨時可以自己刪除；撤回交流版同意時，您上傳的歌曲會全部刪除。</li><li>累積 3 次檢舉會自動隱藏，由老師確認。</li><li>我們無法用技術阻止會員用其他裝置錄下歌曲，請只上傳公開也沒關係的歌。</li><li>未滿 18 歲需要法定代理人同意。</li></ul>",
+ nickL:"交流版暱稱（1～20 字，請避免使用本名）",nickNeed:"請填寫暱稱。",guard:"法定代理人已同意我使用交流版",guardNeed:"未滿 18 歲需要法定代理人同意。",agreeJ:"我已閱讀並同意以上內容",agreeNeed:"請勾選同意。",joinGo:"同意並開始",back:"← 回到列表",
+ proH:"上傳歌曲是專業會員功能",proP:"所有會員都能聽歌、按表情、留下加油的話。上傳歌曲只開放給專業會員和老師。",
+ postH:"上傳我的歌",genreL:"曲風",titleL:"歌名",titleNeed:"請填寫歌名。",memoL:"想說的話（選填，200 字以內）",memoPh:"例如：正在練最後一段高音！",
+ srcL:"歌曲",recB:"● 開始錄音",recStop:"■ 結束錄音",recAgain:"重新錄音",fileB:"選擇檔案（m4a・mp3）",recNote:"滿 3 分鐘會自動停止。戴耳機聽伴奏唱，伴奏聲比較不會混進去。",
+ srcNeed:"請錄音或選擇檔案。",tooLong:"超過 3 分鐘（目前 {d}）。請剪到 3 分鐘以內再上傳。",tooBig:"檔案太大（上限 10MB）。",badFile:"無法讀取聲音檔。請確認是 m4a、mp3 或 wav 檔。",micFail:"無法使用麥克風。請到瀏覽器設定確認是否允許使用麥克風。",
+ copyP:"市售伴奏（MR）和歌詞的著作權屬於原作者。這個交流版是會員之間的<b>練習分享</b>空間，但即使只在會員之間，使用市售伴奏的錄音仍可能有著作權問題。建議清唱，或使用自己演奏的伴奏。請不要上傳含有他人聲音或姓名的檔案。",copyOk:"我已確認",copyNeed:"請確認著作權說明。",
+ limit:"目前公開中的歌曲 {n} / 5 首",limitFull:"公開中的歌曲已有 5 首。刪除舊的歌曲後就能再上傳。",upGo:"上傳",uploading:"上傳中…",posted:"上傳完成！等等看會員們的回應吧。",
+ leave:"撤回交流版同意（刪除我所有的歌）",leaveAsk:"撤回交流版同意後，您上傳的歌曲以及留下的表情和加油的話都會刪除。要繼續嗎？",leftOk:"已撤回交流版同意。",
+ nickNow:"我的暱稱：{n}",modH:"被檢舉的歌・已隱藏的歌・已過期的歌",modNone:"沒有需要確認的歌曲。",expired:"已過期",purge:"清理已過期的歌（{n} 首）",purged:"已清理 {n} 首。",
+ e_members:"只有會員可以使用。",e_limit:"公開中的歌曲已有 5 首。",e_nick:"這個暱稱已經有其他會員使用。",e_guard:"未滿 18 歲需要法定代理人同意。",e_nf:"這首歌已被刪除或隱藏。",e_pro:"上傳歌曲是專業會員功能。",e_net:"請確認網路連線。",e_gen:"發生問題",dur:"{m}:{s}"}
+};/*}BL*/
+const L=BL[ZH?'zh':'ko'];
+const t=(k,o)=>{let v=L[k]??k;if(o)for(const n in o)v=v.split('{'+n+'}').join(o[n]);return v};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const GEN=['musical','kpop','mando','pop','ballad','jazz','rnb','classical','other'];
+const RX=[['heart','❤️'],['wow','😮'],['moved','🥹'],['clap','👏'],['fire','🔥'],['note','🎵']];/* Kim 선택 ③ 6개 */
+const CH=['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'],RP=['copyright','privacy','abuse','other'];
+const MAXS=180,MAXB=10*1024*1024,PAGE=20;
+const MIMES=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+const ACC=()=>window.KW_ACC;
+const B={view:'feed',genre:null,filter:'all',items:[],more:false,me:null,msg:'',msgErr:false,open:{},urls:{},au:null,cur:null,rec:null,src:null,busy:false,mod:null,tok:0};
+
+function errT(e){const m=String(e?.message||e||'');
+ if(e&&e.name==='NotAllowedError')return t('e_tap');if(/reserved nick/.test(m))return t('e_reserved');if(/bad nick|board_nick_check/.test(m))return t('e_badNick');if(/members only/.test(m))return t('e_members');if(/post limit/.test(m))return t('e_limit');if(/nick taken/.test(m))return t('e_nick');if(/guardian/.test(m))return t('e_guard');
+ if(/not found/.test(m))return t('e_nf');if(/cannot post|row-level security/.test(m))return t('e_pro');if(/too long/.test(m))return t('tooLong',{d:'>3:00'});
+ if(/fetch|network|load|Failed/i.test(m))return t('e_net');return t('e_gen')+PO+m.slice(0,100)+PC}
+const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));return t('dur',{m:Math.floor(s/60),s:String(s%60).padStart(2,'0')})};
+function ago(d){const s=(Date.now()-new Date(d))/1000;if(s<60)return t('now');if(s<3600)return t('minAgo',{n:Math.floor(s/60)});if(s<86400)return t('hrAgo',{n:Math.floor(s/3600)});if(s<172800)return t('yest');if(s<7*86400)return t('dayAgo',{n:Math.floor(s/86400)});
+ return new Date(d).toLocaleDateString(ZH?'zh-TW':'ko-KR',{month:'numeric',day:'numeric'})}
+const dateS=d=>new Date(d).toLocaleDateString(ZH?'zh-TW':'ko-KR',{year:'numeric',month:'numeric',day:'numeric'});
+const AVC=['acc','teal','ink','red'];const avc=n=>{let h=0;for(const c of String(n))h=(h*31+c.codePointAt(0))|0;return AVC[Math.abs(h)%4]};
+const sb=()=>ACC().sb();
+const hasTrace=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return false}};
+const isMem=()=>{const A=ACC(),p=A&&A.prof();return!!(p&&(p.role==='teacher'||A.ready()))};
+
+/* ---------- 스타일(W3 토큰만) ---------- */
+if(!$('#board-css')){const st=document.createElement('style');st.id='board-css';st.textContent=`
+#bdWrap{max-width:720px;margin:0 auto;padding-bottom:96px}
+.bdChips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 14px;margin:-8px -10px 0;scrollbar-width:none}.bdChips::-webkit-scrollbar{display:none}
+.bdChips button{flex:none;min-height:44px;min-width:44px;padding:0 14px;font-size:14px;white-space:nowrap}
+.bdChips button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bdChips .cnt{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:var(--onc);font-size:12px;line-height:20px;text-align:center;padding:0 5px;margin-left:4px}
+.bdPost{background:var(--card);border-radius:22px;padding:14px 14px 12px;box-shadow:var(--shadow);margin:0 0 12px}
+.bdPost.hid{outline:2px dashed var(--red);outline-offset:-2px}
+.bdStage{background:linear-gradient(160deg,var(--soft) 0%,var(--card) 70%);border:2px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:26px;padding:12px 10px 2px;margin:0 0 16px}
+.bdShC{display:block;width:216px;height:384px;margin:10px auto 6px;border-radius:16px;box-shadow:var(--shadow)}
+#bdShSt{display:block;width:100%;height:44px;margin:0;accent-color:var(--acc)}
+.bdShProg{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:10px 0}.bdShProg i{display:block;height:100%;width:0;background:var(--acc)}
+#bdShOut video{display:block;width:180px;margin:10px auto;border-radius:14px;background:var(--ink)}
+.bdStage>p{margin:0 4px 10px;font-weight:700;color:var(--ink);font-size:15px}
+.bdStage .bdPost{margin:0 0 10px}.bdStage .bdSong{font-size:24px}
+.bdWho{display:flex;align-items:center;gap:10px}.bdAv{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:var(--onc);font-size:17px}
+.bdAv.acc{background:var(--acc)}.bdAv.teal{background:var(--teal)}.bdAv.ink{background:var(--ink);color:var(--paper)}.bdAv.red{background:var(--red)}
+.bdWho b{display:block;font-size:15px;overflow-wrap:anywhere}.bdWho small{color:var(--mut);font-size:12px}
+.bdG{margin-left:auto;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;background:var(--soft);color:var(--ink);white-space:nowrap}
+.bdT{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;background:var(--acc);color:var(--onc);vertical-align:2px}
+.bdSong{margin:10px 0 2px;font-size:17px;font-weight:700;overflow-wrap:anywhere}.bdMemo{margin:0 0 8px;font-size:14px;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere}
+.bdPl{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:18px;padding:6px 12px 6px 6px}
+.bdPl .pb{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;background:var(--acc);color:var(--onc);flex:none;font-size:15px;display:grid;place-items:center}
+.bdPl input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:44px;margin:0}
+.bdPl .tm{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bdRx{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.bdRx button{min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;background:var(--bg);box-shadow:none;display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--ink)}
+.bdRx button[aria-pressed=true]{background:var(--soft);outline:2px solid var(--acc);outline-offset:-2px}
+.bdRx button em{font-style:normal;font-size:19px;line-height:1}
+.bdRx button:disabled{opacity:.55}
+.bdCh{margin:10px 0 0;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.bdCh p{margin:4px 0;overflow-wrap:anywhere}.bdCh p b{color:var(--acc)}
+.bdAct{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.bdAct button{min-height:44px;padding:0 14px;font-size:13px}
+.bdBox{background:var(--soft);border-radius:16px;padding:10px 12px;margin:10px 0 0;font-size:14px}
+.bdBox .bdOpts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.bdBox .bdOpts button{min-height:44px;padding:0 12px;font-size:13px}
+.bdBox .bdOpts button[aria-pressed=true]{background:var(--acc);color:var(--onc)}
+.bdFab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;min-height:52px;border-radius:28px;padding:0 22px;font-size:15px;background:var(--acc);color:var(--onc);box-shadow:var(--shadow)}
+.bdFab[hidden]{display:none}
+.bdCard{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow);margin:0 0 12px}
+.bdCard h3{margin:0 0 8px;font-size:18px}.bdCard ul{margin:0 0 10px;padding-left:1.2em}.bdCard li{margin:0 0 6px}
+.bdCard label.f{display:block;margin:12px 0 4px;font-size:14px;color:var(--mut)}
+.bdCard input[type=text],.bdCard textarea{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;box-sizing:border-box}
+.bdCard textarea{min-height:72px;resize:vertical}
+.bdCard .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:6px 0;font-size:15px;cursor:pointer}.bdCard .chk input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.bdCard .gsel{display:flex;flex-wrap:wrap;gap:6px}.bdCard .gsel button{min-height:44px;padding:0 12px;font-size:14px}.bdCard .gsel button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bdRecRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bdRecRow button{min-height:44px}.bdRecRow .tm{font-variant-numeric:tabular-nums;color:var(--mut);min-width:4em}
+.bdCard audio{width:100%;margin-top:8px;min-height:44px}
+.bdCopy{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;margin:12px 0 0}
+.bdBtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.bdBtns button{min-height:44px}
+.bdBtns .pri,.bdCard .pri{background:var(--acc);color:var(--onc)}.bdCard .pri:disabled{opacity:.5}
+.bdMsg{min-height:1.4em;margin:8px 0;font-size:14px;color:var(--mut)}.bdMsg.err{color:var(--red);font-weight:700}.bdMsg.ok{color:var(--teal);font-weight:700}
+.bdMeta{font-size:13px;color:var(--mut)}.bdPill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;background:var(--red);color:var(--onc);margin:6px 6px 0 0}
+.bdMore{display:block;margin:8px auto 0;min-height:44px}
+`;document.head.appendChild(st)}
+
+/* ---------- 들어오기·나가기 ---------- */
+function wrap(){return $('#bdWrap')}
+function msg(x,err){B.msg=x||'';B.msgErr=err;const m=$('#bdMsgTop');if(m){m.textContent=B.msg;m.className='bdMsg'+(B.msgErr===1?' err':B.msgErr===2?' ok':'')}}
+async function enter(){const w=wrap();if(!w)return;const tok=++B.tok;
+ if(!ACC()||(!hasTrace()&&!ACC().user())){return gateV(false)}
+ w.innerHTML=`<p class="bdMsg">${t('loading')}</p>`;
+ try{await ACC().load()}catch(e){if(tok===B.tok)w.innerHTML=`<div class="bdCard"><p class="bdMsg err">${t('loadFail')}</p><div class="bdBtns"><button type="button" id="bdRetry">${t('retry')}</button></div></div>`,$('#bdRetry').onclick=enter;return}
+ if(tok!==B.tok)return;
+ if(!ACC().user()||!isMem())return gateV(!!ACC().user());
+ await loadMe();if(tok!==B.tok)return;render()}
+function leave(){B.tok++;stopAudio();recStop(true);shStop();document.querySelectorAll('#bdWrap audio').forEach(a=>{try{a.pause()}catch(e){}});if(B.src&&B.src.url)URL.revokeObjectURL(B.src.url);B.src=null;B.view='feed';const f=$('#bdFab');if(f)f.remove()}
+function gateV(loggedIn){const w=wrap();fab(false);w.innerHTML=`<div class="bdCard"><h3>${t('gateH')}</h3><p>${t('gateP')}</p><div class="bdBtns"><button type="button" class="pri" id="bdGate">${loggedIn?t('gateC'):t('gateGo')}</button></div></div>`;
+ $('#bdGate').onclick=()=>ACC()?ACC().open():($('#accBtn')&&$('#accBtn').click())}
+async function loadMe(){try{const{data,error}=await sb().rpc('board_me');if(error)throw error;B.me=data||{};
+  const ex=B.me.expired||[];if(ex.length&&!B.cleaning){B.cleaning=true;(async()=>{for(const id of ex){try{await delPost(id)}catch(e){}}B.cleaning=false})()}/* 6개월 지난 내 노래: 열 때 파일·행 정리 */
+ }catch(e){B.me=B.me||{};msg(errT(e),1)}}
+
+/* ---------- 목록 ---------- */
+function fab(on){let f=$('#bdFab');if(!on){if(f)f.remove();return}if(!f){f=document.createElement('button');f.type='button';f.id='bdFab';f.className='bdFab';document.body.appendChild(f);f.onclick=()=>go('post')}f.textContent=t('post');f.hidden=false}
+function go(v){B.view=v;msg('');render();window.scrollTo(0,0)}
+function chips(){const T=B.me&&B.me.teacher,modN=B.mod?B.mod.filter(x=>x.reports.length||x.hidden||x.expired).length:0;
+ const list=[['all',t('all')],...GEN.map(g=>['g:'+g,t('g_'+g)]),['mine',t('mine')]].concat(T?[['mod',t('mod')]]:[]);
+ return`<div class="bdChips" role="group" aria-label="${esc(t('title'))}" id="bdChips">${list.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${B.filter===k}">${esc(l)}${k==='mod'&&modN?`<span class="cnt">${modN}</span>`:''}</button>`).join('')}</div>`}
+function render(){const w=wrap();if(!w)return;stopAudio();
+ if(B.view==='join')return joinV(w);if(B.view==='post')return postV(w);if(B.view==='share')return shareV(w);
+ fab(true);
+ w.innerHTML=`${chips()}<p class="bdMsg" id="bdMsgTop" role="status" aria-live="polite"></p><div id="bdList"><p class="bdMsg">${t('loading')}</p></div>`;msg(B.msg,B.msgErr);
+ $('#bdChips').onclick=e=>{const x=e.target.closest('button');if(!x)return;B.filter=x.dataset.k;msg('');render()};
+ const c=$('#bdChips [aria-pressed=true]');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(B.filter==='mod')return modV();
+ feed(false);if(B.me&&B.me.teacher&&!B.mod)loadMod().then(()=>{if(B.view==='feed'&&B.filter!=='mod'){const ch=$('#bdChips');if(ch)ch.outerHTML=chips(),$('#bdChips').onclick=e=>{const x=e.target.closest('button');if(!x)return;B.filter=x.dataset.k;msg('');render()}}})}
+async function feed(more){const tok=B.tok,f=B.filter,last=more&&B.items[B.items.length-1];
+ const args={p_genre:f.startsWith('g:')?f.slice(2):null,p_mine:f==='mine',p_limit:PAGE,p_before:last?last.created_at:null,p_before_id:last?last.id:null};
+ try{const{data,error}=await sb().rpc('board_feed',args);if(error)throw error;if(tok!==B.tok||f!==B.filter||B.view!=='feed')return;
+  B.items=more?B.items.concat(data||[]):(data||[]);B.more=(data||[]).length===PAGE;list()}
+ catch(e){if(tok!==B.tok)return;const l=$('#bdList');if(l)l.innerHTML=`<p class="bdMsg err">${esc(errT(e))}</p>`}}
+function itemOf(id){return B.items.find(x=>x.id===id)||(B.me&&B.me.stage&&B.me.stage.id===id?B.me.stage:null)}
+function stageItem(){const st=B.me&&B.me.stage;return st?(B.items.find(x=>x.id===st.id)||st):null}/* 같은 글이 목록에도 있으면 같은 객체를 써서 반응 수가 어긋나지 않게 */
+function stageBox(){const st=B.filter==='all'&&stageItem();return st?`<section class="bdStage" aria-label="${esc(t('stageL'))}"><p>${esc(t('stageL'))}</p>${card(st)}</section>`:''}
+function list(){const l=$('#bdList');if(!l)return;const f=B.filter;
+ if(!B.items.length){l.innerHTML=`<div class="bdCard"><p>${f==='mine'?t('emptyMine'):f.startsWith('g:')?t('emptyG'):t('empty')}</p></div>${f==='mine'?mineFoot():''}`;bindMineFoot();return}
+ l.innerHTML=stageBox()+B.items.map(card).join('')+(B.more?`<button type="button" class="bdMore" id="bdMore">${t('more')}</button>`:'')+(f==='mine'?mineFoot():'');
+ if(B.more)$('#bdMore').onclick=()=>{$('#bdMore').disabled=true;feed(true)};bindMineFoot();prefetch()}
+function mineFoot(){const m=B.me||{};return m.nick?`<div class="bdCard"><p class="bdMeta">${esc(t('nickNow',{n:m.nick}))}${SEP}${esc(t('limit',{n:m.active||0}))}</p><div class="bdBtns"><button type="button" id="bdLeave">${t('leave')}</button></div></div>`:''}
+function bindMineFoot(){const b=$('#bdLeave');if(b)b.onclick=leaveBoard}
+function card(p){const nick=p.nick||'?',C=p.counts||{},my=new Set(p.my||[]),op=B.open[p.id]||'',T=B.me&&B.me.teacher,cs=p.cheers||[],showAll=op==='cheers';
+ const ch=cs.length?`<div class="bdCh">${(showAll?cs:cs.slice(-3)).map(c=>`<p><b>${esc(c.nick)}</b>${c.tch?`<span class="bdT">${t('tchB')}</span>`:''}${SEP}${esc(t(c.k))}</p>`).join('')}${!showAll&&cs.length>3?`<button type="button" class="sm" data-a="cheers">${t('cheerMore',{n:cs.length-3})}</button>`:''}</div>`:'';
+ const hid=p.hidden?`<span class="bdPill">${p.hidden_reason==='reports'?t('hiddenR'):t('hiddenT')}</span><span class="bdMeta">${t('hiddenNote')}</span>`:'';
+ const acts=[];if(!p.hidden)acts.push(`<button type="button" data-a="cheer" aria-expanded="${op==='cheer'}">${t('cheer')}</button>`);
+ if(p.mine||T)acts.push(`<button type="button" data-a="who" aria-expanded="${op==='who'}">${t('who')}</button>`);
+ if(T&&!p.hidden){const on=B.me.stage&&B.me.stage.id===p.id;acts.push(`<button type="button" data-a="stage" aria-pressed="${!!on}">${on?t('stageOff'):t('stageOn')}</button>`)}
+ if(T)acts.push(`<button type="button" data-a="hide">${p.hidden?t('unhide'):t('hide')}</button>`);
+ if(p.mine&&!p.hidden)acts.push(`<button type="button" data-a="share">${t('share')}</button>`);/* 인스타 공유: 내 노래만(다른 회원 목소리는 밖으로 안 나가게) */
+ if(p.mine||T)acts.push(`<button type="button" data-a="del">${t('del')}</button>`);
+ if(!p.mine&&!p.hidden)acts.push(p.reported?`<button type="button" disabled>${t('reportedB')}</button>`:`<button type="button" data-a="report" aria-expanded="${op==='report'}">${t('report')}</button>`);
+ return`<article class="bdPost${p.hidden?' hid':''}" data-id="${esc(p.id)}"><div class="bdWho"><span class="bdAv ${avc(nick)}" aria-hidden="true">${esc([...nick][0]||'?')}</span><div><b>${esc(nick)}${p.tch?`<span class="bdT">${t('tchB')}</span>`:''}</b><small>${esc(ago(p.created_at))}${T&&p.reports?SEP+esc(t('reportsN',{n:p.reports})):''}</small></div><span class="bdG">${esc(t('g_'+p.genre))}</span></div>
+ ${hid}<div class="bdSong">${esc(p.title)}</div>${p.memo?`<p class="bdMemo">${esc(p.memo)}</p>`:''}
+ <div class="bdPl"><button type="button" class="pb" data-a="play" aria-label="${esc(t('play')+SEP+p.title)}">▶</button><input type="range" min="0" max="${Math.max(1,Math.round(+p.duration_s||1))}" step="0.1" value="0" aria-label="${esc(t('seek'))}" data-a="seek"><span class="tm">${fmtDur(p.duration_s)}</span></div>
+ <div class="bdRx" role="group">${RX.map(([k,e])=>`<button type="button" data-rx="${k}" aria-pressed="${my.has(k)}" aria-label="${esc(t('r_'+k))} ${C[k]||0}"${p.hidden?' disabled':''}><em aria-hidden="true">${e}</em>${C[k]||0}</button>`).join('')}</div>
+ ${ch}<div class="bdAct">${acts.join('')}</div>${box(p,op)}${p.mine?`<p class="bdMeta" style="margin:8px 0 0">${esc(t('expires',{d:dateS(p.expires_at)}))}</p>`:''}</article>`}
+function box(p,op){if(op==='cheer'){const mine=new Set((p.cheers||[]).filter(c=>c.mine).map(c=>c.k));return`<div class="bdBox"><div>${t('cheerH')}</div><div class="bdOpts">${CH.map(k=>`<button type="button" data-ch="${k}" aria-pressed="${mine.has(k)}">${esc(t(k))}</button>`).join('')}</div></div>`}
+ if(op==='report')return`<div class="bdBox"><div>${t('reportH')}</div><div class="bdOpts" data-rp>${RP.map(k=>`<button type="button" data-rp="${k}" aria-pressed="false">${esc(t('rp_'+k))}</button>`).join('')}</div><div class="bdBtns"><button type="button" class="pri" data-a="reportGo" disabled>${t('reportGo')}</button></div></div>`;
+ if(op==='who')return`<div class="bdBox" data-who><p class="bdMsg">${t('loading')}</p></div>`;return''}
+
+/* 목록 안 누르기(위임) */
+document.addEventListener('click',e=>{const post=e.target.closest('#bdList .bdPost');if(!post)return;const id=post.dataset.id,p=itemOf(id);if(!p)return;
+ const rx=e.target.closest('[data-rx]');if(rx)return react(p,rx.dataset.rx,rx);
+ const ch=e.target.closest('[data-ch]');if(ch)return cheer(p,ch.dataset.ch);
+ const rp=e.target.closest('[data-rp]');if(rp&&rp.tagName==='BUTTON'){post.querySelectorAll('button[data-rp]').forEach(y=>y.setAttribute('aria-pressed',y===rp));post.querySelector('[data-a=reportGo]').disabled=false;return}
+ const a=e.target.closest('[data-a]');if(!a||a.tagName==='INPUT')return;const k=a.dataset.a;
+ if(k==='play')return toggle(p,post);
+ if(k==='cheers'){B.open[id]='cheers';return redraw(p)}
+ if(k==='cheer'){if(!B.me||!B.me.nick){B.after='feed';return go('join')}B.open[id]=B.open[id]==='cheer'?'':'cheer';return redraw(p)}
+ if(k==='report'){B.open[id]=B.open[id]==='report'?'':'report';return redraw(p)}
+ if(k==='who'){B.open[id]=B.open[id]==='who'?'':'who';redraw(p);if(B.open[id]==='who')who(p);return}
+ if(k==='reportGo'){const s=post.querySelector('button[data-rp][aria-pressed=true]');if(s)report(p,s.dataset.rp);return}
+ if(k==='share'){B.shareP=p;B.sh=null;return go('share')}if(k==='stage')return stage(p,a);if(k==='hide')return hide(p);if(k==='del')return del(p)});
+document.addEventListener('input',e=>{const r=e.target.closest('#bdList input[data-a=seek]');if(!r)return;const id=r.closest('.bdPost').dataset.id;if(B.cur===id&&B.au){B.au.currentTime=+r.value}});
+function redraw(p){const els=document.querySelectorAll(`#bdList .bdPost[data-id="${CSS.escape(p.id)}"]`);if(!els.length)return;els.forEach(el=>{el.outerHTML=card(p)});if(B.cur===p.id)syncPl()}/* 무대와 목록에 같은 글이 둘 있을 수 있음 */
+async function stage(p,btn){btn.disabled=true;const on=B.me.stage&&B.me.stage.id===p.id;
+ try{const{error}=await sb().rpc('board_stage_set',{p_post:on?null:p.id});if(error)throw error;await loadMe();list();msg(t(on?'stageCl':'stageSet'),2);if(!on)window.scrollTo(0,0)}catch(e){btn.disabled=false;msg(errT(e),1)}}
+async function react(p,k,btn){if(btn.disabled)return;btn.disabled=true;
+ try{const{data,error}=await sb().rpc('board_react',{p_post:p.id,p_kind:k});if(error)throw error;p.counts=p.counts||{};p.my=p.my||[];
+  if(data){p.my.push(k);p.counts[k]=(p.counts[k]||0)+1}else{p.my=p.my.filter(x=>x!==k);p.counts[k]=Math.max(0,(p.counts[k]||1)-1)}redraw(p)}
+ catch(e){msg(errT(e),1);btn.disabled=false}}
+async function cheer(p,k){try{const{data,error}=await sb().rpc('board_cheer',{p_post:p.id,p_phrase:k});if(error)throw error;p.cheers=p.cheers||[];
+  if(data)p.cheers.push({k,nick:B.me.nick,mine:true});else{const i=p.cheers.findIndex(c=>c.mine&&c.k===k);if(i>=0)p.cheers.splice(i,1)}redraw(p)}catch(e){msg(errT(e),1)}}
+async function who(p){try{const{data,error}=await sb().rpc('board_who',{p_post:p.id});if(error)throw error;const by={};(data||[]).forEach(r=>{const n=r.nick||t('noNick');(by[n]=by[n]||[]).push(r.kind)});
+  const boxes=document.querySelectorAll(`#bdList .bdPost[data-id="${CSS.escape(p.id)}"] [data-who]`);if(!boxes.length)return;const ks=Object.keys(by);
+  const h=ks.length?ks.map(n=>`<p style="margin:4px 0"><b>${esc(n)}</b> ${by[n].map(k=>`<span role="img" aria-label="${esc(t('r_'+k))}">${(RX.find(r=>r[0]===k)||[0,'·'])[1]}</span>`).join(' ')}</p>`).join(''):`<p>${t('whoNone')}</p>`;boxes.forEach(b=>{b.innerHTML=h})}
+ catch(e){msg(errT(e),1)}}
+async function report(p,r){if(!confirm(t('reportGo')+(ZH?'——':' — ')+t('rp_'+r)+QM))return;try{const{error}=await sb().rpc('board_report',{p_post:p.id,p_reason:r});if(error)throw error;p.reported=true;B.open[p.id]='';redraw(p);msg(t('reported'),2)}catch(e){msg(errT(e),1)}}
+async function hide(p){try{const{error}=await sb().rpc('board_hide',{p_post:p.id,p_hide:!p.hidden});if(error)throw error;p.hidden=!p.hidden;p.hidden_reason=p.hidden?'teacher':null;if(!p.hidden)p.reports=0;B.mod=null;redraw(p);if(p.hidden&&B.me.stage&&B.me.stage.id===p.id){await loadMe();list()}}catch(e){msg(errT(e),1)}}
+async function del(p){if(!confirm(t('delAsk')))return;try{await delPost(p.id);B.items=B.items.filter(x=>x.id!==p.id);if(B.cur===p.id)stopAudio();list();msg(t('deleted'),2);loadMe().then(()=>{if(B.view==='feed'&&B.filter!=='mod')list()})}catch(e){msg(errT(e),1)}}
+async function delPost(id){const{data:path,error}=await sb().rpc('board_delete',{p_post:id});if(error)throw error;if(path)await sb().storage.from('board').remove([path]);delete B.urls[path]}
+
+/* ---------- 재생(한 번에 한 곡) ---------- */
+function syncPl(){document.querySelectorAll('#bdList .bdPost').forEach(el=>{const on=el.dataset.id===B.cur,pb=el.querySelector('.pb'),r=el.querySelector('input[data-a=seek]'),tm=el.querySelector('.bdPl .tm'),p=itemOf(el.dataset.id);if(!pb||!p)return;
+ const pl=on&&B.au&&!B.au.paused;pb.textContent=pl?'❚❚':'▶';pb.setAttribute('aria-label',(pl?t('pause'):t('play'))+SEP+p.title);
+ if(on&&B.au){r.value=B.au.currentTime;tm.textContent=fmtDur(B.au.currentTime)+' / '+fmtDur(p.duration_s)}else{r.value=0;tm.textContent=fmtDur(p.duration_s)}})}
+function stopAudio(){if(B.au){B.au.pause();B.au.removeAttribute('src');try{B.au.load()}catch(e){}}B.cur=null;syncPl()}
+const URLS=600;/* 서명 주소 10분(자료실과 같음) — 주소가 밖으로 새도 오래 못 씀 */
+async function url(path){const u=B.urls[path];if(u&&u.exp>Date.now())return u.u;const{data,error}=await sb().storage.from('board').createSignedUrl(path,URLS);if(error)throw error;B.urls[path]={u:data.signedUrl,exp:Date.now()+(URLS-90)*1e3};return data.signedUrl}
+async function prefetch(){const st=stageItem(),need=(st?[st]:[]).concat(B.items).filter(p=>!p.hidden||p.mine||(B.me&&B.me.teacher)).map(p=>p.path).filter(x=>!(B.urls[x]&&B.urls[x].exp>Date.now()+60e3));if(!need.length)return;
+ try{const{data}=await sb().storage.from('board').createSignedUrls(need,URLS);(data||[]).forEach(d=>{if(d&&d.signedUrl&&d.path)B.urls[d.path]={u:d.signedUrl,exp:Date.now()+(URLS-90)*1e3}})}catch(e){}}
+async function toggle(p){if(!B.au){B.au=new Audio();B.au.preload='auto';B.au.addEventListener('timeupdate',syncPl);B.au.addEventListener('play',syncPl);B.au.addEventListener('pause',syncPl);B.au.addEventListener('ended',()=>{B.au.currentTime=0;syncPl()})}
+ if(B.cur===p.id){if(B.au.paused)B.au.play().catch(e=>msg(errT(e),1));else B.au.pause();return}
+ try{if(window.KW&&KW.stopLive)KW.stopLive();document.querySelectorAll('#bdWrap audio').forEach(a=>a.pause());const id=p.id;B.cur=id;syncPl();const c=B.urls[p.path],u=c&&c.exp>Date.now()?c.u:await url(p.path);if(B.cur!==id)return;B.au.src=u;await B.au.play()}/* 미리 받은 주소면 await 없이 바로 play() — iOS가 탭과 끊긴 재생을 막지 않게 */catch(e){if(e&&e.name==='AbortError')return;msg(errT(e),1);B.cur=null;syncPl()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&B.au&&!B.au.paused)B.au.pause()});
+
+/* ---------- 게시판 동의 ---------- */
+function joinV(w){fab(false);const m=B.me||{},minor=/^(u13|13_17)$/.test(m.age||'');
+ w.innerHTML=`<button type="button" class="bdMore" style="margin:0 0 10px" id="bdBack">${t('back')}</button><div class="bdCard"><h3>${t('joinH')}</h3>${t('joinP')}
+ ${m.post_ok?'':`<div class="bdCopy"><b>${t('proH')}</b><br>${t('proP')}</div>`}
+ <label class="f" for="bdNick">${t('nickL')}</label><input type="text" id="bdNick" maxlength="20" autocomplete="nickname" value="${esc(m.nick||'')}">
+ ${minor?`<label class="chk"><input type="checkbox" id="bdGuard"><span>${t('guard')}</span></label>`:''}
+ <label class="chk"><input type="checkbox" id="bdAgree"><span>${t('agreeJ')}</span></label>
+ <p class="bdMsg" id="bdMsgTop" role="status" aria-live="polite"></p><div class="bdBtns"><button type="button" class="pri" id="bdJoin">${t('joinGo')}</button></div></div>`;
+ $('#bdBack').onclick=()=>go('feed');
+ $('#bdJoin').onclick=async()=>{const n=$('#bdNick').value.trim();if(!n)return msg(t('nickNeed'),1);if(minor&&!$('#bdGuard').checked)return msg(t('guardNeed'),1);if(!$('#bdAgree').checked)return msg(t('agreeNeed'),1);
+  $('#bdJoin').disabled=true;try{const{error}=await sb().rpc('board_join',{p_nick:n,p_guardian:minor?true:false});if(error)throw error;await loadMe();go(B.after==='post'&&B.me.can_post?'post':'feed')}
+  catch(e){$('#bdJoin').disabled=false;msg(errT(e),1)}}}
+async function leaveBoard(){if(!confirm(t('leaveAsk')))return;try{
+  const{data:paths,error}=await sb().rpc('board_leave');if(error)throw error;/* 기간 지난 것까지 내 노래 경로 전부 — 행은 이미 지워짐, 본인 폴더 파일은 행 없이도 지울 수 있음 */
+  if(paths&&paths.length){const{error:e2}=await sb().storage.from('board').remove(paths);if(e2)console.warn(e2)}stopAudio();await loadMe();B.filter='all';msg(t('leftOk'),2);render()}catch(e){msg(errT(e),1)}}
+
+/* ---------- 인스타 공유(Kim 선택 2026-12-08: 시안 B '게시판 카드 그대로') ----------
+   내 노래만 9:16 영상(720×1280, 카드 + 움직이는 재생 막대)으로 이 기기에서 만들어 공유 창(navigator.share) → Instagram 스토리·릴스·DM.
+   공유 창이 없거나 파일 공유가 안 되면 '영상 저장'. iPhone Safari는 mp4, 오래된 Chrome은 webm(인스타가 안 받을 수 있음 → 안내).
+   색은 W3 라이트 토큰 값을 그대로 씀(다크 모드여도 영상은 밝게 — 인스타에서 같은 모양). 소리는 스피커로 안 나가고 영상에만 들어감. */
+const SHC={bg:'#f1ece3',card:'#ffffff',ink:'#3d3354',mut:'#6f6488',soft:'#efe9ff',acc:'#7c63d4',bar:'#d9d0f5',teal:'#1b7459',red:'#b8432c',on:'#ffffff'};
+function shMime(){if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return'';const L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return L.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||''}
+function shAddr(){return(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')}
+function shWrap(cx,txt,max){const out=[];let line='';for(const ch of [...txt]){const tr=line+ch;if(cx.measureText(tr).width>max&&line){out.push(line);line=ch}else line=tr}if(line)out.push(line);return out}
+function shRR(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function shDraw(cx,p,prog,el,playing){const W=720,H=1280,C=SHC,BF='"LXGW WenKai TC","Noto Serif TC",serif',F='"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif',S=B.sh||{};
+ cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);cx.textBaseline='alphabetic';
+ cx.textAlign='center';cx.fillStyle=C.ink;cx.font=`700 44px ${BF}`;cx.fillText('金仁馨工作坊',W/2,170);cx.font=`30px ${F}`;cx.fillStyle=C.mut;cx.fillText(t('title'),W/2,222);
+ const x=48,cw=W-96;let y=0;const lines=(cx.font=`700 54px ${F}`,shWrap(cx,p.title,cw-64).slice(0,3));
+ const counts=RX.map(([k,e])=>[e,(p.counts||{})[k]||0]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ const ch=40+(S.nick!==false&&p.nick?84:44)+lines.length*68+24+100+(counts.length?86:24);const y0=Math.max(300,(H-ch)/2-30);y=y0;
+ cx.save();cx.shadowColor='rgba(61,51,84,.16)';cx.shadowBlur=44;cx.shadowOffsetY=14;shRR(cx,x,y,cw,ch,40);cx.fillStyle=C.card;cx.fill();cx.restore();
+ y+=40;cx.textAlign='left';
+ const g=t('g_'+p.genre);cx.font=`700 26px ${F}`;const gw=cx.measureText(g).width+36;
+ if(S.nick!==false&&p.nick){const n=p.nick,av={acc:C.acc,teal:C.teal,ink:C.ink,red:C.red}[avc(n)]||C.acc;cx.fillStyle=av;cx.beginPath();cx.arc(x+32+30,y+30,30,0,7);cx.fill();
+  cx.fillStyle=C.on;cx.textAlign='center';cx.font=`700 30px ${F}`;cx.fillText([...n][0]||'?',x+62,y+41);cx.textAlign='left';cx.fillStyle=C.ink;cx.font=`700 32px ${F}`;cx.fillText(n,x+108,y+42);y+=84}else y+=44;
+ shRR(cx,x+cw-32-gw,y0+(S.nick!==false&&p.nick?52:28),gw,44,22);cx.fillStyle=C.soft;cx.fill();cx.fillStyle=C.ink;cx.font=`700 26px ${F}`;cx.fillText(g,x+cw-32-gw+18,y0+(S.nick!==false&&p.nick?52:28)+31);
+ cx.fillStyle=C.ink;cx.font=`700 54px ${F}`;lines.forEach(l=>{y+=60;cx.fillText(l,x+32,y);y+=8});y+=24;
+ shRR(cx,x+24,y,cw-48,100,32);cx.fillStyle=C.soft;cx.fill();cx.fillStyle=C.acc;cx.beginPath();cx.arc(x+24+52,y+50,32,0,7);cx.fill();
+ cx.fillStyle=C.on;if(playing){cx.fillRect(x+64,y+36,8,28);cx.fillRect(x+80,y+36,8,28)}else{cx.beginPath();cx.moveTo(x+68,y+34);cx.lineTo(x+92,y+50);cx.lineTo(x+68,y+66);cx.closePath();cx.fill()}
+ const bx=x+24+104,bw=cw-48-104-120;shRR(cx,bx,y+44,bw,12,6);cx.fillStyle=C.bar;cx.fill();if(prog>0){shRR(cx,bx,y+44,Math.max(12,bw*Math.min(1,prog)),12,6);cx.fillStyle=C.acc;cx.fill()}
+ cx.fillStyle=C.mut;cx.font=`28px ${F}`;cx.textAlign='right';cx.fillText(fmtDur(el),x+cw-48,y+60);cx.textAlign='left';y+=100;
+ if(counts.length){y+=22;let cxp=x+32;cx.font=`28px ${F}`;counts.forEach(([e,n])=>{const s2=e+' '+n,w2=cx.measureText(s2).width+32;shRR(cx,cxp,y,w2,48,24);cx.fillStyle=C.bg;cx.fill();cx.fillStyle=C.ink;cx.fillText(s2,cxp+16,y+34);cxp+=w2+12})}
+ cx.textAlign='center';cx.fillStyle=C.ink;cx.font=`700 40px ${BF}`;cx.fillText('金仁馨工作坊',W/2,H-190);cx.fillStyle=C.mut;cx.font=`26px ${F}`;cx.fillText(t('shFoot'),W/2,H-142);cx.font=`24px ${F}`;cx.fillText(shAddr(),W/2,H-100)}
+function shLen(){const d=+B.shareP.duration_s||0,S=B.sh;return S.len==='full'?d:Math.min(S.len,d)}
+function shPrev(){const c=$('#bdShC');if(!c)return;shDraw(c.getContext('2d'),B.shareP,0,B.sh.start,false)}
+function shareV(w){fab(false);const p=B.shareP;if(!p)return go('feed');const d=+p.duration_s||0;
+ if(!B.sh)B.sh={len:d<=30?'full':30,start:0,nick:true};const S=B.sh,opts=[15,30,60].filter(x=>x<d).map(x=>[x,t('shSec',{n:x})]).concat([['full',t('shFull',{d:fmtDur(d)})]]);
+ w.innerHTML=`<button type="button" class="bdMore" style="margin:0 0 10px" id="bdBack">${t('back')}</button><div class="bdCard"><h3>${t('shH')}</h3><p class="bdMeta">${t('shP')}</p>
+ <canvas id="bdShC" class="bdShC" width="720" height="1280" role="img" aria-label="${esc(p.title)}"></canvas>
+ <label class="f" id="bdShLL">${t('shLen')}</label><div class="gsel" role="group" aria-labelledby="bdShLL" id="bdShLen">${opts.map(([k,l])=>`<button type="button" data-l="${k}" aria-pressed="${String(S.len)===String(k)}">${esc(l)}</button>`).join('')}</div>
+ <label class="f" for="bdShSt">${t('shStart')} <span id="bdShStT">${fmtDur(S.start)}</span></label><input type="range" id="bdShSt" min="0" step="1" value="${S.start}">
+ <label class="chk"><input type="checkbox" id="bdShNick"${S.nick?' checked':''}><span>${t('shNick')}</span></label>
+ <div class="bdCopy">${t('shCopy')}</div>
+ <p class="bdMsg" id="bdMsgTop" role="status" aria-live="polite"></p><div class="bdShProg" id="bdShProg" hidden><i></i></div>
+ <div class="bdBtns"><button type="button" class="pri" id="bdShGo">${t('shGo')}</button></div><div id="bdShOut"></div></div>`;
+ const st=$('#bdShSt'),fix=()=>{const mx=Math.max(0,Math.floor(d-shLen()));st.max=mx;st.disabled=mx<=0;if(S.start>mx)S.start=mx;st.value=S.start;$('#bdShStT').textContent=fmtDur(S.start)};fix();
+ $('#bdBack').onclick=()=>{shStop();go('feed')};
+ $('#bdShLen').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.len=b.dataset.l==='full'?'full':+b.dataset.l;$('#bdShLen').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b));fix();shPrev()};
+ st.oninput=()=>{S.start=+st.value;$('#bdShStT').textContent=fmtDur(S.start);shPrev()};
+ $('#bdShNick').onchange=e=>{S.nick=e.target.checked;shPrev()};
+ $('#bdShGo').onclick=shMake;shPrev();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(B.view==='share')shPrev()})}
+function shStop(){const R=B.shRun;if(R){R.stop=true;try{R.src.stop()}catch(e){}try{R.mr.state!=='inactive'&&R.mr.stop()}catch(e){}try{R.ac.close()}catch(e){}B.shRun=null}if(B.shOut){URL.revokeObjectURL(B.shOut.url);B.shOut=null}}
+async function shMake(){const p=B.shareP,S=B.sh,tok=B.tok,btn=$('#bdShGo'),mime=shMime();if(!mime)return msg(t('shNo'),1);
+ shStop();btn.disabled=true;$('#bdShOut').innerHTML='';msg(t('loading'));
+ /* iOS: 탭한 순간(await 전)에 만들고 깨워야 소리 시계가 돎 */
+ const ac=new(window.AudioContext||window.webkitAudioContext)();try{const q=ac.resume&&ac.resume();q&&q.catch&&q.catch(()=>{})}catch(e){}
+ const R=B.shRun={mr:null,ac,src:null,stop:false},live=()=>!R.stop&&tok===B.tok&&B.view==='share'&&B.shRun===R;
+ const kill=()=>{R.stop=true;try{R.src&&R.src.stop()}catch(e){}try{R.mr&&R.mr.state!=='inactive'&&R.mr.stop()}catch(e){}try{ac.state!=='closed'&&ac.close()}catch(e){}if(B.shRun===R)B.shRun=null};
+ const fail=k=>{kill();if(B.view!=='share'||tok!==B.tok)return;const pr=$('#bdShProg');if(pr)pr.hidden=true;const b=$('#bdShGo');if(b)b.disabled=false;msg(k,1)};
+ try{if(window.KW&&KW.stopLive)KW.stopLive();stopAudio();
+  const ab=await(await fetch(await url(p.path))).arrayBuffer();if(!live())return kill();
+  const buf=await ac.decodeAudioData(ab);if(!live())return kill();
+  const start=Math.min(S.start,Math.max(0,buf.duration-1)),len=Math.max(1,Math.min(shLen(),buf.duration-start));
+  const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const cx=cv.getContext('2d');shDraw(cx,p,0,start,true);
+  const vs=cv.captureStream(30),dst=ac.createMediaStreamDestination(),src=R.src=ac.createBufferSource();src.buffer=buf;src.connect(dst);
+  const mr=R.mr=new MediaRecorder(new MediaStream([...vs.getVideoTracks(),...dst.stream.getAudioTracks()]),{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000});
+  const parts=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};const end=new Promise(r=>mr.onstop=r);
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  mr.start(1000);const t0=ac.currentTime+.08;src.start(t0,start,len);const pr=$('#bdShProg');pr.hidden=false;
+  let lastT=-1,lastW=performance.now(),lastS=-1,stall=false;
+  await new Promise(res=>{const step=()=>{if(!live())return res();const now=performance.now();
+    if(ac.currentTime!==lastT){lastT=ac.currentTime;lastW=now}else if(now-lastW>3000){stall=true;return res()}/* 소리 시계가 3초 멈춤 → 끝없이 녹화하지 않게 */
+    const el=Math.max(0,ac.currentTime-t0);shDraw(cx,p,el/len,start+el,true);pr.firstChild.style.width=Math.min(100,el/len*100)+'%';
+    const left=Math.max(0,Math.ceil(len-el));if(left!==lastS){lastS=left;msg(t('shMaking',{s:left}))}if(el>=len+.15)return res();setTimeout(step,33)};step()});
+  if(stall)return fail(t('shStall'));if(!live())return kill();
+  shDraw(cx,p,1,start+len,false);await new Promise(r=>setTimeout(r,120));if(!live())return kill();mr.stop();await end;try{ac.close()}catch(e){}B.shRun=null;
+  if(tok!==B.tok||B.view!=='share')return;
+  const type=mime.split(';')[0],ext=type.includes('mp4')?'mp4':'webm',blob=new Blob(parts,{type});
+  const name=('kim-voice-lab-'+p.title).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,60)+'.'+ext,file=new File([blob],name,{type}),u=URL.createObjectURL(blob);B.shOut={file,url:u};
+  const canSh=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
+  pr.hidden=true;btn.disabled=false;btn.textContent=t('shAgain');btn.classList.remove('pri');msg(t('shDone'),2);
+  $('#bdShOut').innerHTML=`<video src="${u}" controls playsinline preload="metadata"></video><div class="bdBtns">${canSh?`<button type="button" class="pri" id="bdShShare">${t('shShare')}</button>`:''}<a class="bdMore" id="bdShSave" href="${u}" download="${esc(name)}" style="text-align:center;text-decoration:none">${t('shSave')}</a></div><p class="bdMeta">${t('shTip')}</p>${ext==='webm'?`<p class="bdMsg err">${t('shWebm')}</p>`:''}`;
+  const sb2=$('#bdShShare');if(sb2)sb2.onclick=()=>navigator.share({files:[file],title:p.title}).catch(e=>{if(e&&e.name!=='AbortError')msg(t('shFail'),1)})}
+ catch(e){fail(errT(e))}}
+
+/* ---------- 올리기 ---------- */
+function postV(w){fab(false);const m=B.me||{};
+ if(!m.nick){B.after='post';B.view='join';return joinV(w)}
+ if(!m.can_post){w.innerHTML=`<button type="button" class="bdMore" style="margin:0 0 10px" id="bdBack">${t('back')}</button><div class="bdCard"><h3>${t('proH')}</h3><p>${t('proP')}</p></div>`;$('#bdBack').onclick=()=>go('feed');return}
+ const full=(m.active||0)>=5;B.pg=B.pg||GEN[0];
+ w.innerHTML=`<button type="button" class="bdMore" style="margin:0 0 10px" id="bdBack">${t('back')}</button><div class="bdCard"><h3>${t('postH')}</h3><p class="bdMeta">${esc(t('nickNow',{n:m.nick}))}${SEP}${esc(t('limit',{n:m.active||0}))}</p>
+ ${full?`<p class="bdMsg err">${t('limitFull')}</p>`:`
+ <label class="f" id="bdGL">${t('genreL')}</label><div class="gsel" role="group" aria-labelledby="bdGL" id="bdGen">${GEN.map(g=>`<button type="button" data-g="${g}" aria-pressed="${B.pg===g}">${esc(t('g_'+g))}</button>`).join('')}</div>
+ <label class="f" for="bdTitle">${t('titleL')}</label><input type="text" id="bdTitle" maxlength="80">
+ <label class="f" for="bdMemo">${t('memoL')}</label><textarea id="bdMemo" maxlength="200" placeholder="${esc(t('memoPh'))}"></textarea>
+ <label class="f">${t('srcL')}</label><div class="bdRecRow"><button type="button" id="bdRec">${t('recB')}</button><span class="tm" id="bdRecT"></span><input type="file" id="bdFile" accept="audio/*,.m4a,.mp3,.wav" hidden><button type="button" id="bdPick">${t('fileB')}</button></div>
+ <p class="bdMeta">${t('recNote')}</p><div id="bdPrev"></div>
+ <div class="bdCopy">${t('copyP')}<label class="chk"><input type="checkbox" id="bdCopy"><span>${t('copyOk')}</span></label></div>`}
+ <p class="bdMsg" id="bdMsgTop" role="status" aria-live="polite"></p>${full?'':`<div class="bdBtns"><button type="button" class="pri" id="bdUp">${t('upGo')}</button></div>`}</div>`;
+ $('#bdBack').onclick=()=>{recStop(true);go('feed')};if(full)return;
+ $('#bdGen').onclick=e=>{const x=e.target.closest('button');if(!x)return;B.pg=x.dataset.g;$('#bdGen').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x))};
+ $('#bdRec').onclick=()=>{if(B.recP)return;B.rec?recStop():recStart()};/* 마이크 켜는 중(권한 창·getUserMedia 대기) 두 번째 탭은 무시 — 스트림이 둘 생겨 하나가 안 꺼지던 문제(검토 2차) */
+ $('#bdPick').onclick=()=>$('#bdFile').click();
+ $('#bdFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;recStop(true);
+  if(f.size>MAXB)return msg(t('tooBig'),1);msg(t('loading'));try{const d=await durOf(f);if(d>MAXS+.5)return setSrc(null),msg(t('tooLong',{d:fmtDur(d)}),1);setSrc(f,d,f.name);msg('')}catch(x){setSrc(null);msg(t('badFile'),1)}};
+ if(B.src)prev();
+ $('#bdCopy').onchange=()=>msg('');$('#bdUp').onclick=upload}
+function setSrc(blob,d,name){if(B.src&&B.src.url)URL.revokeObjectURL(B.src.url);B.src=blob?{blob,d,name,url:URL.createObjectURL(blob)}:null;B.srcErr=null;prev()}
+function prev(){const p=$('#bdPrev');if(!p)return;p.innerHTML=B.src?`<audio controls preload="metadata" src="${B.src.url}"></audio><p class="bdMeta">${B.src.name?esc(B.src.name)+SEP:''}${fmtDur(B.src.d)}</p>`:''}
+async function durOf(f){const u=URL.createObjectURL(f);try{const d=await new Promise((ok,no)=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>ok(a.duration);a.onerror=()=>no(new Error('bad'));a.src=u;setTimeout(()=>no(new Error('bad')),8000)}).catch(()=>NaN);
+  if(Number.isFinite(d)&&d>0)return d;const C=window.AudioContext||window.webkitAudioContext,c=new C();try{const b=await c.decodeAudioData(await f.arrayBuffer());return b.duration}finally{c.close&&c.close()}}finally{URL.revokeObjectURL(u)}}
+async function recStart(){if(window.KW&&KW.stopLive)KW.stopLive();stopAudio();setSrc(null);msg('');const tok=B.tok;B.recP=true;
+ try{if(window.KW&&KW.soundRec)KW.soundRec();const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});B.recP=false;
+  if(tok!==B.tok||B.view!=='post'||!$('#bdRec')){stream.getTracks().forEach(x=>x.stop());return}/* 권한 창이 떠 있는 동안 다른 화면으로 갔으면 녹음하지 않음 */
+  const mt=MIMES.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m)),mr=new MediaRecorder(stream,mt?{mimeType:mt}:undefined),ch=[],t0=performance.now();
+  let done;const R=B.rec={mr,stream,t0,iv:0,cancel:false,end:new Promise(r=>done=r)};mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  mr.onstop=()=>{stream.getTracks().forEach(x=>x.stop());clearInterval(R.iv);if(B.rec===R)B.rec=null;const b=$('#bdRec');if(b)b.textContent=t('recAgain');if(R.cancel)return done();
+   const d=Math.min(MAXS,(performance.now()-t0)/1000),blob=new Blob(ch,{type:(mr.mimeType||mt||'audio/webm').split(';')[0]});if(blob.size>MAXB){B.srcErr='tooBig';msg(t('tooBig'),1);return done()}setSrc(blob,d,'');done()};
+  mr.start(1000);$('#bdRec').textContent=t('recStop');
+  R.iv=setInterval(()=>{const s=(performance.now()-t0)/1000,e=$('#bdRecT');if(e)e.textContent=fmtDur(s)+' / 3:00';if(s>=MAXS)recStop()},250)}
+ catch(e){B.recP=false;B.rec=null;msg(t('micFail'),1)}}
+function recStop(cancel){const R=B.rec;if(!R)return Promise.resolve();R.cancel=!!cancel;try{R.mr.state!=='inactive'?R.mr.stop():R.stream.getTracks().forEach(x=>x.stop())}catch(e){}clearInterval(R.iv);if(cancel)B.rec=null;return cancel?Promise.resolve():R.end}
+function ext(b){const ty=(b.type||'').toLowerCase(),n=(b.name||'').toLowerCase();if(/mpeg|mp3/.test(ty)||n.endsWith('.mp3'))return['mp3','audio/mpeg'];if(/wav/.test(ty)||n.endsWith('.wav'))return['wav','audio/wav'];
+ if(/webm/.test(ty))return['webm','audio/webm'];if(/ogg/.test(ty))return['ogg','audio/ogg'];return['m4a',/^audio\//.test(ty)?ty:'audio/mp4']}
+async function upload(){if(B.busy)return;const title=$('#bdTitle').value.trim(),memo=$('#bdMemo').value.trim();
+ if(!title)return msg(t('titleNeed'),1);if(B.rec)await recStop();if(!B.src)return msg(t(B.srcErr||'srcNeed'),1);if(B.src.d>MAXS+.5)return msg(t('tooLong',{d:fmtDur(B.src.d)}),1);if(!$('#bdCopy').checked)return msg(t('copyNeed'),1);
+ B.busy=true;const up=$('#bdUp');up.disabled=true;msg(t('uploading'));const uid=ACC().user().id,[x,ct]=ext(B.src.blob),path=`${uid}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${x}`;
+ try{const{error:e1}=await sb().storage.from('board').upload(path,B.src.blob,{contentType:ct});if(e1)throw e1;
+  const{error}=await sb().rpc('board_post',{p_path:path,p_genre:B.pg,p_title:title,p_memo:memo||null,p_duration:Math.min(MAXS,Math.round(B.src.d*10)/10)});
+  if(error){await sb().storage.from('board').remove([path]).catch(()=>{});throw error}
+  setSrc(null);await loadMe();B.filter='all';B.busy=false;msg(t('posted'),2);B.view='feed';render();window.scrollTo(0,0)}
+ catch(e){B.busy=false;up.disabled=false;msg(errT(e),1)}}
+
+/* ---------- 선생님 관리 ---------- */
+async function loadMod(){try{const{data,error}=await sb().rpc('board_mod_list');if(error)throw error;B.mod=data||[]}catch(e){B.mod=[]}}
+async function modV(){fab(false);const l=$('#bdList');await loadMod();if(B.filter!=='mod'||!$('#bdList'))return;const ex=B.mod.filter(x=>x.expired);
+ l.innerHTML=`<div class="bdCard"><h3>${t('modH')}</h3>${ex.length?`<div class="bdBtns"><button type="button" id="bdPurge">${t('purge',{n:ex.length})}</button></div>`:''}</div>`+
+ (B.mod.length?B.mod.map(m=>`<div class="bdCard" data-mid="${esc(m.id)}"><div class="bdWho"><div><b>${esc(m.title)}</b><small>${esc(m.nick||'?')} (${esc(m.name||'')}) · ${esc(t('g_'+m.genre))} · ${esc(dateS(m.created_at))}</small></div></div>
+  ${m.hidden?`<span class="bdPill">${m.hidden_reason==='reports'?t('hiddenR'):t('hiddenT')}</span>`:''}${m.expired?`<span class="bdPill">${t('expired')}</span>`:''}${m.reports.length?`<p class="bdMeta">${esc(t('reportsN',{n:m.reports.length}))}: ${m.reports.map(r=>esc(t('rp_'+r.reason))).join(', ')}</p>`:''}
+  <audio controls preload="none" data-p="${esc(m.path)}"></audio><div class="bdBtns">${m.expired?'':`<button type="button" data-m="hide">${m.hidden?t('unhide'):t('hide')}</button>`}<button type="button" data-m="del">${t('del')}</button></div></div>`).join(''):`<div class="bdCard"><p>${t('modNone')}</p></div>`);
+ l.querySelectorAll('audio[data-p]').forEach(a=>a.addEventListener('play',async()=>{if(!a.src){try{a.src=await url(a.dataset.p);a.play()}catch(e){msg(errT(e),1)}}},{once:true}));
+ const pg=$('#bdPurge');if(pg)pg.onclick=async()=>{pg.disabled=true;let n=0;for(const m of ex){try{await delPost(m.id);n++}catch(e){}}msg(t('purged',{n}),2);modV()};
+ l.onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;const id=b.closest('[data-mid]').dataset.mid,m=B.mod.find(x=>x.id===id);
+  try{if(b.dataset.m==='hide'){const{error}=await sb().rpc('board_hide',{p_post:id,p_hide:!m.hidden});if(error)throw error}else{if(!confirm(t('delAsk')))return;await delPost(id)}modV()}catch(x){msg(errT(x),1)}}}
+
+/* 로그인·동의가 바뀌면 다시 그림 */
+document.addEventListener('kw:auth',()=>{if(document.body.dataset.cat==='board'){leave();B.me=null;B.mod=null;enter()}});
+window.KW_BOARD={enter,leave,_s:B,BL};
+})();
