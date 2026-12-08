@@ -2659,7 +2659,8 @@ window.KW={soundRec,stats,quality,aiSum,nName,mmss,say,fit,drawTrace,loadBlob,fr
 "aiE_daily_limit":"오늘 쓸 수 있는 30번을 다 썼어요. 내일 다시 해 주세요.",
 "aiE_refusal":"AI가 이 요약으로는 리포트를 쓰지 않았어요. 다른 기록으로 해 보세요.",
 "aiE_too_big":"기록이 너무 커요. 더 짧은 녹음으로 해 주세요.",
-"aiE_any":"AI 분석에 실패했어요. 잠시 뒤 다시 해 주세요."
+"aiE_any":"AI 분석에 실패했어요. 잠시 뒤 다시 해 주세요.",
+"aiE_off":"AI 분석은 지금 서버에서 꺼져 있어요."
 };/*}L*/
 const SB_URL='https://ikcmituewpvtefpxkeps.supabase.co',SB_KEY='sb_publishable_1vmxW0gx-_5Yt2mLRjVD-g_2NF1rbrL';
 const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js',SB_SRI='sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ';
@@ -2751,9 +2752,10 @@ function infoBind(p){$('#'+p+'Pur').onclick=e=>{const x=e.target.closest('button
 function infoRead(p){const purposes=[...$('#'+p+'Pur').querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.v),age_band=$('#'+p+'Age').value||null,sx=$('#'+p+'Sex').querySelector('[aria-pressed=true]'),sex=sx?sx.dataset.v:null;
  return{v:{purposes,age_band,sex},err:!purposes.length?'needPur':!age_band?'needAge':!sex?'needSex':null}}
 /* AI 심층 분석 버튼(v1.14, Kim 선택 '선생님만 먼저') — 서버(ai-report)도 선생님인지 다시 확인 */
+const AI_ON=false;/* 2026-12-08 Kim: 동의서와 맞출 때까지 꺼 둠(서버도 AI_REPORT_ON 없으면 off). 켜려면 true + Secrets AI_REPORT_ON=1 */
 const AI_URL=SB_URL+'/functions/v1/ai-report';
 function aiFmt(txt){let h='',ul=0;for(const raw of String(txt).split('\n')){const l=raw.trim();if(!l){if(ul){h+='</ul>';ul=0}continue}if(l.startsWith('■')){if(ul){h+='</ul>';ul=0}h+=`<h3>${esc(l.replace(/^■\s*/,''))}</h3>`}else if(/^[-•]\s/.test(l)){if(!ul){h+='<ul>';ul=1}h+=`<li>${esc(l.replace(/^[-•]\s*/,''))}</li>`}else{if(ul){h+='</ul>';ul=0}h+=`<p>${esc(l)}</p>`}}return h+(ul?'</ul>':'')}
-function aiUI(){const box=document.getElementById('aiBox');if(!box)return;const on=!!(A.prof&&A.prof.role==='teacher');box.hidden=!on;if(!on){box.innerHTML='';delete box.dataset.on;return}if(box.dataset.on)return;box.dataset.on='1';
+function aiUI(){const box=document.getElementById('aiBox');if(!box)return;const on=AI_ON&&!!(A.prof&&A.prof.role==='teacher');box.hidden=!on;if(!on){box.innerHTML='';delete box.dataset.on;return}if(box.dataset.on)return;box.dataset.on='1';
  box.innerHTML=`<div class="report aiRep"><h3>${t('aiH')}</h3><p class="note">${t('aiP')}</p><div class="earBtns"><button type="button" id="aiGo" class="pri">${t('aiGo')}</button><button type="button" id="aiCopy" hidden>${t('aiCopy')}</button></div><p class="note" id="aiMsg" aria-live="polite"></p><div id="aiOut"></div></div>`;
  let last='';const m=(x,bad)=>{const e=$('#aiMsg');e.textContent=x;e.style.color=bad?'var(--red)':''};
  $('#aiGo').onclick=async()=>{const sum=KW.aiSum();if(!sum)return m(t('aiNone'),1);const b=$('#aiGo');b.disabled=true;m(t('aiWait'));$('#aiOut').innerHTML='';$('#aiCopy').hidden=true;
