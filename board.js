@@ -10,6 +10,7 @@
 (function(){
 'use strict';
 const ZH=document.documentElement.lang.startsWith('zh');
+const ME_SRC=(document.currentScript&&document.currentScript.src)||location.href;/* 앱 아이콘(K 로고) 주소 — 번체판도 board.js 옆 icons/ */
 const SEP=ZH?'・':' · ',QM=ZH?'？':'?',PO=ZH?'（':' (',PC=ZH?'）':')';/* 코드에서 이어 붙이는 문장부호도 번체는 전각 */
 /*BL{*/const BL={
 ko:{title:"노래 게시판",all:"전체",mine:"내 노래",mod:"관리",post:"＋ 내 노래 올리기",more:"더 보기",loading:"불러오는 중…",empty:"아직 올라온 노래가 없어요. 첫 노래를 올려 볼까요?",emptyG:"이 장르에는 아직 노래가 없어요.",emptyMine:"아직 올린 노래가 없어요.",
@@ -266,22 +267,24 @@ async function leaveBoard(){if(!confirm(t('leaveAsk')))return;try{
    내 노래만 9:16 영상(720×1280, 카드 + 움직이는 재생 막대)으로 이 기기에서 만들어 공유 창(navigator.share) → Instagram 스토리·릴스·DM.
    공유 창이 없거나 파일 공유가 안 되면 '영상 저장'. iPhone Safari는 mp4, 오래된 Chrome은 webm(인스타가 안 받을 수 있음 → 안내).
    색은 W3 라이트 토큰 값을 그대로 씀(다크 모드여도 영상은 밝게 — 인스타에서 같은 모양). 소리는 스피커로 안 나가고 영상에만 들어감. */
+const SHB=[[120,180,230,'rgba(124,99,212,.20)'],[620,330,200,'rgba(27,116,89,.13)'],[90,1080,240,'rgba(184,67,44,.12)'],[640,1150,200,'rgba(185,122,18,.14)'],[560,80,120,'rgba(184,67,44,.10)']];
 const SHC={bg:'#f1ece3',card:'#ffffff',ink:'#3d3354',mut:'#6f6488',soft:'#efe9ff',acc:'#7c63d4',bar:'#d9d0f5',teal:'#1b7459',red:'#b8432c',on:'#ffffff'};
 function shMime(){if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return'';const L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return L.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||''}
 function shAddr(){return(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')}
-function shWrap(cx,txt,max){const out=[];let line='';for(const ch of [...txt]){const tr=line+ch;if(cx.measureText(tr).width>max&&line){out.push(line);line=ch}else line=tr}if(line)out.push(line);return out}
+function shWrap(cx,txt,max){const out=[];let line='';for(const tk of txt.match(/[A-Za-z0-9'’\-.,!?&]+\s*|\s+|./gu)||[]){const tr=line+tk;if(cx.measureText(tr.trimEnd()).width<=max){line=tr;continue}if(line.trim())out.push(line.trimEnd());line=tk.trimStart();
+  while(cx.measureText(line).width>max){let k=[...line].length-1;while(k>1&&cx.measureText([...line].slice(0,k).join('')).width>max)k--;out.push([...line].slice(0,k).join(''));line=[...line].slice(k).join('')}}if(line.trim())out.push(line.trimEnd());return out}
+function shFit(cx,txt,max,force){let a=[...txt];if(!force&&cx.measureText(txt).width<=max)return txt;while(a.length&&cx.measureText(a.join('')+'…').width>max)a.pop();return a.join('').trimEnd()+'…'}
 function shRR(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 function shDraw(cx,p,prog,el,playing){const W=720,H=1280,C=SHC,BF='"LXGW WenKai TC","Noto Serif TC",serif',F='"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif',S=B.sh||{};
- cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);cx.textBaseline='alphabetic';
- cx.textAlign='center';cx.fillStyle=C.ink;cx.font=`700 44px ${BF}`;cx.fillText('金仁馨工作坊',W/2,170);cx.font=`30px ${F}`;cx.fillStyle=C.mut;cx.fillText(t('title'),W/2,222);
- const x=48,cw=W-96;let y=0;const lines=(cx.font=`700 54px ${F}`,shWrap(cx,p.title,cw-64).slice(0,3));
+ cx.drawImage(shBack(W,H,C,F,BF),0,0);cx.textBaseline='alphabetic';
+ const x=48,cw=W-96;let y=0;const lines=(cx.font=`700 54px ${F}`,(w=>w.length>3?[w[0],w[1],shFit(cx,w.slice(2).join(' '),cw-64,1)]:w)(shWrap(cx,p.title,cw-64)));
  const counts=RX.map(([k,e])=>[e,(p.counts||{})[k]||0]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4);
- const ch=40+(S.nick!==false&&p.nick?84:44)+lines.length*68+24+100+(counts.length?86:24);const y0=Math.max(300,(H-ch)/2-30);y=y0;
+ const ch=40+(S.nick!==false&&p.nick?84:44)+lines.length*68+24+100+(counts.length?86:24);const y0=Math.max(436,(H-ch)/2-20);y=y0;
  cx.save();cx.shadowColor='rgba(61,51,84,.16)';cx.shadowBlur=44;cx.shadowOffsetY=14;shRR(cx,x,y,cw,ch,40);cx.fillStyle=C.card;cx.fill();cx.restore();
  y+=40;cx.textAlign='left';
  const g=t('g_'+p.genre);cx.font=`700 26px ${F}`;const gw=cx.measureText(g).width+36;
  if(S.nick!==false&&p.nick){const n=p.nick,av={acc:C.acc,teal:C.teal,ink:C.ink,red:C.red}[avc(n)]||C.acc;cx.fillStyle=av;cx.beginPath();cx.arc(x+32+30,y+30,30,0,7);cx.fill();
-  cx.fillStyle=C.on;cx.textAlign='center';cx.font=`700 30px ${F}`;cx.fillText([...n][0]||'?',x+62,y+41);cx.textAlign='left';cx.fillStyle=C.ink;cx.font=`700 32px ${F}`;cx.fillText(n,x+108,y+42);y+=84}else y+=44;
+  cx.fillStyle=C.on;cx.textAlign='center';cx.font=`700 30px ${F}`;cx.fillText([...n][0]||'?',x+62,y+41);cx.textAlign='left';cx.fillStyle=C.ink;cx.font=`700 32px ${F}`;cx.fillText(shFit(cx,n,cw-32-gw-24-108),x+108,y+42);y+=84}else y+=44;
  shRR(cx,x+cw-32-gw,y0+(S.nick!==false&&p.nick?52:28),gw,44,22);cx.fillStyle=C.soft;cx.fill();cx.fillStyle=C.ink;cx.font=`700 26px ${F}`;cx.fillText(g,x+cw-32-gw+18,y0+(S.nick!==false&&p.nick?52:28)+31);
  cx.fillStyle=C.ink;cx.font=`700 54px ${F}`;lines.forEach(l=>{y+=60;cx.fillText(l,x+32,y);y+=8});y+=24;
  shRR(cx,x+24,y,cw-48,100,32);cx.fillStyle=C.soft;cx.fill();cx.fillStyle=C.acc;cx.beginPath();cx.arc(x+24+52,y+50,32,0,7);cx.fill();
@@ -289,7 +292,16 @@ function shDraw(cx,p,prog,el,playing){const W=720,H=1280,C=SHC,BF='"LXGW WenKai 
  const bx=x+24+104,bw=cw-48-104-120;shRR(cx,bx,y+44,bw,12,6);cx.fillStyle=C.bar;cx.fill();if(prog>0){shRR(cx,bx,y+44,Math.max(12,bw*Math.min(1,prog)),12,6);cx.fillStyle=C.acc;cx.fill()}
  cx.fillStyle=C.mut;cx.font=`28px ${F}`;cx.textAlign='right';cx.fillText(fmtDur(el),x+cw-48,y+60);cx.textAlign='left';y+=100;
  if(counts.length){y+=22;let cxp=x+32;cx.font=`28px ${F}`;counts.forEach(([e,n])=>{const s2=e+' '+n,w2=cx.measureText(s2).width+32;shRR(cx,cxp,y,w2,48,24);cx.fillStyle=C.bg;cx.fill();cx.fillStyle=C.ink;cx.fillText(s2,cxp+16,y+34);cxp+=w2+12})}
- cx.textAlign='center';cx.fillStyle=C.ink;cx.font=`700 40px ${BF}`;cx.fillText('金仁馨工作坊',W/2,H-190);cx.fillStyle=C.mut;cx.font=`26px ${F}`;cx.fillText(t('shFoot'),W/2,H-142);cx.font=`24px ${F}`;cx.fillText(shAddr(),W/2,H-100)}
+ cx.textAlign='center';cx.fillStyle=C.ink;cx.font=`700 22px ${BF}`;cx.fillText('金仁馨工作坊',W/2,H-246);cx.fillStyle=C.mut;cx.font=`24px ${F}`;cx.fillText(t('shFoot'),W/2,H-208);cx.font=`22px ${F}`;cx.fillText(shAddr(),W/2,H-174)}
+function shLogo(){if(!B.logo){const im=new Image();B.logoP=new Promise(r=>{im.onload=()=>{r();if(B.view==='share')shPrev()};im.onerror=()=>{r();if(B.logo===im)B.logo=null}});im.src=new URL('icons/icon-512.png',ME_SRC).href;B.logo=im}return B.logo.complete&&B.logo.naturalWidth?B.logo:null}
+/* Kim 선택 2026-12-08 'K 빛망울': 베이지 바탕에 라벤더·민트·코랄·호박 빛 동그라미, 위에 K 로고 + 노래 게시판 — 한 번 그려 두고 프레임마다 붙임 */
+function shBack(W,H,C,F,BF){const lg=shLogo(),key=(lg?'L':'-')+t('title');if(B.shBg&&B.shBgK===key)return B.shBg;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const cx=c.getContext('2d');cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);
+ SHB.forEach(([bx,by,r,col])=>{const g=cx.createRadialGradient(bx,by,0,bx,by,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(241,236,227,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)});
+ const ls=116,ly=200;if(lg){cx.save();cx.shadowColor='rgba(61,51,84,.22)';cx.shadowBlur=26;cx.shadowOffsetY=8;shRR(cx,W/2-ls/2,ly,ls,ls,28);cx.fillStyle=C.acc;cx.fill();cx.restore();
+  cx.save();shRR(cx,W/2-ls/2,ly,ls,ls,28);cx.clip();cx.drawImage(lg,W/2-ls/2,ly,ls,ls);cx.restore()}
+ cx.textAlign='center';cx.textBaseline='alphabetic';cx.font=`700 26px ${F}`;const tw=cx.measureText(t('title')).width+48;shRR(cx,(W-tw)/2,ly+ls+22,tw,50,25);cx.fillStyle='rgba(255,255,255,.78)';cx.fill();cx.fillStyle=C.ink;cx.fillText(t('title'),W/2,ly+ls+56);
+ B.shBg=c;B.shBgK=key;return c}
 function shLen(){const d=+B.shareP.duration_s||0,S=B.sh;return S.len==='full'?d:Math.min(S.len,d)}
 function shPrev(){const c=$('#bdShC');if(!c)return;shDraw(c.getContext('2d'),B.shareP,0,B.sh.start,false)}
 function shareV(w){fab(false);const p=B.shareP;if(!p)return go('feed');const d=+p.duration_s||0;
@@ -319,6 +331,7 @@ async function shMake(){const p=B.shareP,S=B.sh,tok=B.tok,btn=$('#bdShGo'),mime=
  try{if(window.KW&&KW.stopLive)KW.stopLive();stopAudio();
   const ab=await(await fetch(await url(p.path))).arrayBuffer();if(!live())return kill();
   const buf=await ac.decodeAudioData(ab);if(!live())return kill();
+  if(!shLogo()&&B.logoP){await Promise.race([B.logoP,new Promise(r=>setTimeout(r,1500))]);if(!live())return kill()}
   const start=Math.min(S.start,Math.max(0,buf.duration-1)),len=Math.max(1,Math.min(shLen(),buf.duration-start));
   const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const cx=cv.getContext('2d');shDraw(cx,p,0,start,true);
   const vs=cv.captureStream(30),dst=ac.createMediaStreamDestination(),src=R.src=ac.createBufferSource();src.buffer=buf;src.connect(dst);

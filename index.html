@@ -75,11 +75,11 @@ body[data-cat=ana] #quote,body[data-cat=home] #status.def{display:none!important
 .homeCard{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);color:var(--ink);text-decoration:none;min-height:80px}
 .homeCard b{display:block;font-size:19px;line-height:1.3}.homeCard small{display:block;color:var(--mut);font-size:13px;margin-top:3px;line-height:1.4}
 .homeCard:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.homeBand{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--red) 30%,var(--line));border-radius:18px;padding:10px 14px;box-shadow:var(--shadow);color:var(--ink);text-decoration:none;min-height:64px}
-.homeBand .hic{width:44px;height:44px;border-radius:14px}.homeBand .hic svg{width:24px;height:24px}
-.homeBand b{display:block;font-size:17px;line-height:1.3}.homeBand small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
-.homeBand i{margin-left:auto;font-style:normal;font-size:26px;color:var(--red);line-height:1}
-.homeBand:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.homeQ{display:flex;align-items:center;gap:14px;border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);color:var(--ink);text-decoration:none;min-height:80px;background:linear-gradient(135deg,color-mix(in srgb,var(--amb) 20%,var(--card)),color-mix(in srgb,var(--red) 14%,var(--card)) 50%,color-mix(in srgb,var(--acc) 24%,var(--card)))}
+.homeQ b{display:block;font-size:19px;line-height:1.3}.homeQ small{display:block;color:var(--mut);font-size:13px;margin-top:3px;line-height:1.4}
+.homeQ .hic{background:var(--card);color:var(--red)}
+.homeQ i{margin-left:auto;font-style:normal;font-size:26px;color:var(--red);line-height:1}
+.homeQ:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hic{flex:none;width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--soft)}
 .hic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hic.acc{color:var(--acc)}.hic.teal{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,var(--card))}
@@ -2430,7 +2430,7 @@ const CAT={ana:{ic:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3
  sty:{ic:'<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M6 3l5 6M18 3l-5 6"/>',c:'acc'},
  scat:{ic:'<path d="M4 5h16v10H10l-5 4v-4H4z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/>',c:'teal'},
  voc:{ic:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8M8 13v6M12 13v6M16 13v6"/>',c:'red'},
- board:{ic:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path d="M18.5 3.5l1 1M20 7h1.5"/>',c:'red'}};/* v1.12 노래 게시판(board.js) — Kim 2026-12-07 선택 ⓓ 마이크+반짝·코랄 */
+ board:{ic:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M17 5v7"/><circle cx="15.5" cy="12.2" r="1.5"/><path d="M17 5l2.5 1"/>',c:'red'}};/* v1.12 노래 게시판(board.js) — Kim 2026-12-07 선택 ⓓ 마이크+반짝·코랄 */
 {const n=document.createElement('p');n.className='how memNote';n.id='memNote';n.innerHTML=lr('memNote')+` <button type="button" class="sm" id="memGo">${lr('gateGo')}</button>`;$('#homeGrid').after(n);$('#memGo').onclick=()=>$('#accBtn').click()}
 $('#s-home').appendChild($('#quote'));/* 첫 화면: 메뉴 카드가 먼저, 오늘의 한마디는 그 아래 */
 /* ── 오늘의 5분 워밍업(v1.11, Kim 2026-12-07): ① 발성 스케일 Mia → ② 음정 연습 초급 '음 따라 부르기' → ③ 리듬 4/4 쉬움. 방문자도 됨(FREE.voc에 mia).
@@ -2543,9 +2543,9 @@ function wuBarUi(){const e=$('#wuBar');if(!e)return;const cat=document.body.data
  if(!WU.on||i<0||today()!==WU.d){e.hidden=true;return}e.hidden=false;const nx=wuNext();
  e.innerHTML=`<span class="wuBadge">5 MIN</span><span class="wuBT">${WU.done.includes(n)?lr('wuStepOk',{s:lr(S[i].k)}):lr('wuNow',{s:lr(S[i].k)})}</span>${WU.done.includes(n)&&nx?`<button type="button" class="pri" id="wuNx">${lr('wuNextB',{s:lr(S[nx-1].k)})}</button>`:''}${WU.done.length===3?`<b class="wuDoneT">${lr('wuAllS')}</b>`:''}`;
  const b=$('#wuNx');if(b)b.onclick=()=>wuGo(nx)}
-function bdBand(){const v=CAT.board;return `<a class="homeBand" href="#board" data-c="board"><span class="hic ${v.c}"><svg viewBox="0 0 24 24" aria-hidden="true">${v.ic}</svg></span><span><b>${lr('cat_board')}</b><small>${lr('cat_board_d')}</small></span><i aria-hidden="true">›</i></a>`}/* v1.12 노래 게시판: 카드 위 가로 띠(Kim 선택 ③) */
+function bdCard(){const v=CAT.board;return `<a class="homeQ" href="#board" data-c="board"><span class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${v.ic}</svg></span><span><b>${lr('cat_board')}</b><small>${lr('cat_board_d')}</small></span><i aria-hidden="true">›</i></a>`}/* v1.12a 노래 게시판: 첫 화면 맨 뒤 '노을 카드'(Kim 2026-12-08 — 띠였다가 맨 뒤로, 시안 Q). .homeCard가 아니라 다른 화면 카드 수(7)는 그대로 */
 const HOME_ORDER=['voc','ana','ear','read','rhy','sty','scat'];/* 첫 화면 카드 순서(Kim 요청 2026-12-06: 발성 스케일을 맨 앞) */
-$('#homeGrid').innerHTML=`<p class="homeHi">${lr('homeHi')}</p>`+wuBanner()+bdBand()+HOME_ORDER.map(k=>[k,CAT[k]]).map(([k,v])=>`<a class="homeCard" href="#${k}" data-c="${k}"><span class="hic ${v.c}"><svg viewBox="0 0 24 24" aria-hidden="true">${v.ic}</svg></span><span><b>${lr('cat_'+k)}</b><small>${lr('cat_'+k+'_d')}</small></span></a>`).join('');wuBind();
+$('#homeGrid').innerHTML=`<p class="homeHi">${lr('homeHi')}</p>`+wuBanner()+HOME_ORDER.map(k=>[k,CAT[k]]).map(([k,v])=>`<a class="homeCard" href="#${k}" data-c="${k}"><span class="hic ${v.c}"><svg viewBox="0 0 24 24" aria-hidden="true">${v.ic}</svg></span><span><b>${lr('cat_'+k)}</b><small>${lr('cat_'+k+'_d')}</small></span></a>`).join('')+bdCard();wuBind();
 $('#homeBtn').textContent=lr('homeBack');let prevCat=null,fromHome=false;/* 첫 화면에서 카드로 들어왔을 때만 '처음으로'=뒤로 가기(기록이 쌓이지 않게), 그 밖(주소로 바로 옴·다른 화면 거침)은 첫 화면으로 이동 */
 $('#homeBtn').onclick=()=>{if(fromHome)history.back();else location.hash=''};
 function route(){const h=(location.hash||'').slice(1),cat=CAT[h]?h:'home';if(cat!==prevCat)pcReset();if(cat!=='read')$('#rdWrap').innerHTML='';if(cat!=='scat')$('#scWrap').innerHTML='';/* ⑤ 모드 단원(악보)과 스캣이 같은 id를 써서 한쪽만 남김 */fromHome=prevCat==='home'&&cat!=='home';prevCat=cat;document.body.dataset.cat=cat;$('#catT').textContent=cat==='home'?'':lr('cat_'+cat);$('#crumb').hidden=cat==='home';
@@ -2666,7 +2666,7 @@ const PAYMENTS=false; /* 결제(이용권·입금)·녹음 코멘트 화면: Kim
 window.KW_PAYMENTS=PAYMENTS;
 const GOOGLE_LOGIN=false; /* Google 로그인 버튼: Google Cloud OAuth 설정 뒤 true로 (Kim 요청 2026-12-05 당분간 숨김) */
 const TEACHER_JS='teacher.js?v=10';
-const BOARD_JS='board.js?v=4'; /* v1.12 노래 게시판: 게시판 화면(#board)에 들어갈 때만 받음 */
+const BOARD_JS='board.js?v=5'; /* v1.12 노래 게시판: 게시판 화면(#board)에 들어갈 때만 받음 */
 const $=s=>document.querySelector(s),KW=window.KW;
 const SEP=L.sep;
 const t=(k,o)=>{let v=L[k]??k;if(o)for(const n in o)v=v.split('{'+n+'}').join(o[n]);return v};
