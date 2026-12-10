@@ -516,19 +516,19 @@ function shRR(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y
 const shG=s=>{try{if(window.Intl&&Intl.Segmenter){if(!B.seg)B.seg=new Intl.Segmenter(undefined,{granularity:'grapheme'});return[...B.seg.segment(s)].map(x=>x.segment)}}catch(e){}return[...s]};/* 이모지·국기·피부색이 쪼개지지 않게 글자 묶음 단위(검토자) */
 const shSW=(cx,s,sp)=>{const a=shG(s);return cx.measureText(s).width+sp*Math.max(0,a.length-1)};
 function shSp(cx,s,x,y,sp){if(sp&&shSW(cx,s,sp)>560)sp=0;if(!sp){cx.textAlign='center';cx.fillText(s,x,y);return cx.measureText(s).width}const a=shG(s),w=a.reduce((n,c)=>n+cx.measureText(c).width,0)+sp*Math.max(0,a.length-1);let q=x-w/2;cx.textAlign='left';a.forEach(c=>{cx.fillText(c,q,y);q+=cx.measureText(c).width+sp});cx.textAlign='center';return w}
-function shDraw(cx,p,prog,el,playing){const W=720,H=1280,S=B.sh||{},th=S.sty==='C'?'C':'A',T=SHT[th],BF='"LXGW WenKai TC","Noto Serif TC",serif',F='"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif';
+function shDraw(cx,p,prog,el,playing){const W=720,H=1280,S=B.sh||{},th=S.sty==='C'?'C':'A',T=SHT[th],BF='"LXGW WenKai TC","Noto Serif TC",serif',TF='"Gowun Dodum","LXGW WenKai TC","Noto Sans KR","Noto Sans TC",sans-serif',F='"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif';
  const E=S.ml!==false&&ML[p.id],M=E&&E.st==='ok'?E.M:null;
  cx.drawImage(shBack(th),0,0);cx.textBaseline='alphabetic';cx.textAlign='center';
  const nk=S.nick!==false&&p.nick,meta=(nk?p.nick+'  ·  ':'')+t('g_'+p.genre);
  const counts=RX.map(([k,e])=>[e,(p.counts||{})[k]||0]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4);
- cx.font=`700 38px ${BF}`;let lines,mx=470;do{lines=(w=>w.length>2?[w[0],shFit(cx,w.slice(1).join(' '),mx,1)]:w)(shWrap(cx,p.title,mx));mx-=20}while(mx>=300&&lines.some(l=>shSW(cx,l,4)>470));/* 글자 간격까지 넣어 470px 안(C 카드 안쪽) */
+ cx.font=`700 38px ${TF}`;let lines,mx=470;do{lines=(w=>w.length>2?[w[0],shFit(cx,w.slice(1).join(' '),mx,1)]:w)(shWrap(cx,p.title,mx));mx-=20}while(mx>=300&&lines.some(l=>shSW(cx,l,4)>470));/* 글자 간격까지 넣어 470px 안(C 카드 안쪽) */
  /* 세로 배치: 위 로고(~300) 아래부터 1000 위까지(인스타 가림 피함), 남는 자리만큼 악보 */
  const top=th==='A'?356:336,bot=978,pad=th==='C'?30:0,fixed=34+lines.length*50+22+52+(counts.length?44:0);
  const mh=M?Math.max(250,Math.min(430,bot-top-fixed-28-2*pad)):0,blk=fixed+(M?mh+28:0),y0=top+pad+Math.max(0,(bot-top-2*pad-blk)/2);let y=y0;
  if(th==='C'){cx.save();cx.shadowColor='rgba(20,10,40,.35)';cx.shadowBlur=50;cx.shadowOffsetY=18;shRR(cx,72,y0-pad,576,blk+2*pad,36);cx.fillStyle='rgba(255,255,255,.10)';cx.fill();cx.restore();
   shRR(cx,72.5,y0-pad+.5,575,blk+2*pad-1,36);cx.strokeStyle='rgba(255,255,255,.3)';cx.lineWidth=1.2;cx.stroke()}
  cx.fillStyle=T.mut;cx.font=`20px ${F}`;shSp(cx,meta,W/2,y+22,2);y+=34;
- cx.fillStyle=th==='A'?T.ink:'#fff';cx.font=`700 38px ${BF}`;lines.forEach(l=>{y+=50;const sp=shSW(cx,l,4)<=470?4:0;if(!sp&&cx.measureText(l).width>470){cx.save();cx.translate(W/2,0);cx.scale(470/cx.measureText(l).width,1);shSp(cx,l,0,y-10,0);cx.restore()}else shSp(cx,l,W/2,y-10,sp)});y+=22;
+ cx.fillStyle=th==='A'?T.ink:'#fff';cx.font=`700 38px ${TF}`;lines.forEach(l=>{y+=50;const sp=shSW(cx,l,4)<=470?4:0;if(!sp&&cx.measureText(l).width>470){cx.save();cx.translate(W/2,0);cx.scale(470/cx.measureText(l).width,1);shSp(cx,l,0,y-10,0);cx.restore()}else shSp(cx,l,W/2,y-10,sp)});y+=22;
  if(M){mlDraw(cx,96,y,528,mh,M,el,T.ml,2,5);y+=mh+28}
  const d=+p.duration_s||0,fr=d?Math.min(1,el/d):Math.min(1,prog||0),by=y+24;cx.font=`${th==='A'?'600 20px Georgia,serif':'20px '+F}`;
  if(th==='A'){cx.fillStyle=T.mut;cx.textAlign='left';cx.fillText(fmtDur(el),96,by+7);cx.textAlign='right';cx.fillText(fmtDur(d),624,by+7);cx.textAlign='center';
@@ -540,6 +540,12 @@ function shDraw(cx,p,prog,el,playing){const W=720,H=1280,S=B.sh||{},th=S.sty==='
  /* 아래: 이름 + 주소(Kim: 로고는 위, 이름·홈페이지는 아래) */
  if(th==='C'){cx.shadowColor='rgba(31,20,56,.75)';cx.shadowBlur=10}cx.fillStyle=th==='A'?T.gold:'#fff';cx.font=`700 22px ${BF}`;shSp(cx,'金仁馨工作坊',W/2,1030,th==='A'?10:8);
  cx.fillStyle=th==='A'?T.mut:'#fff';cx.font=th==='A'?'600 17px Georgia,serif':`17px ${F}`;const ad=shAddr(),k0=ad.indexOf('/');shSp(cx,th==='A'?(k0<0?ad.toUpperCase():ad.slice(0,k0).toUpperCase()+ad.slice(k0)):ad,W/2,1064,th==='A'?5:2);cx.shadowBlur=0;cx.shadowColor='transparent'}
+/* v1.12h(Kim 2026-12-10 '한글 글씨체가 못생겨서 나와'): 영상 글자를 앱과 같은 글꼴로 — 한글 Gowun Dodum·한자 LXGW WenKai TC.
+   번체판은 Gowun Dodum을 안 받으므로 한글이 있으면 그때 받음. 캔버스는 글꼴이 오기 전에 그리면 기본 글꼴이 되므로 load()로 기다림 */
+const HANG=/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/;
+function shFonts(p){try{if(!document.fonts||!document.fonts.load||!p)return Promise.resolve();const s=(p.title||'')+(p.nick||'')+t('g_'+p.genre)+'金仁馨工作坊';
+ if(HANG.test(s)&&!(window.KW_DIAG&&KW_DIAG.nofont)&&!document.querySelector('link[data-kwgd]')&&!document.querySelector('link[href*="Gowun"]')){const l=document.createElement('link');l.rel='stylesheet';l.dataset.kwgd=1;l.href='https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';document.head.appendChild(l);B.gdP=new Promise(r=>{l.onload=l.onerror=r})}
+ const k=s+'0123456789:';return(B.gdP||Promise.resolve()).then(()=>Promise.all(['700 38px "Gowun Dodum"','20px "Gowun Dodum"','700 38px "LXGW WenKai TC"','700 22px "LXGW WenKai TC"'].map(f=>document.fonts.load(f,k).catch(()=>0)))).catch(()=>0)}catch(e){return Promise.resolve()}}
 function shLogo(){if(B.logoNo)return null;if(!B.logo){const im=new Image();B.logoP=new Promise(r=>{im.onload=()=>{r();if(B.view==='share')shPrev()};im.onerror=()=>{r();B.logoNo=1}});im.src=new URL('icons/icon-512.png',ME_SRC).href;B.logo=im}return B.logo.complete&&B.logo.naturalWidth?B.logo:null}
 /* 바탕은 스타일마다 한 번 그려 두고 프레임마다 붙임(로고 + 빛 + 고운 입자) */
 function shNoise(){if(B.shNz)return B.shNz;const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);
@@ -578,7 +584,7 @@ function shareV(w){fab(false);const p=B.shareP;if(!p)return go('feed');const d=+
  $('#bdShNick').onchange=e=>{S.nick=e.target.checked;shPrev()};
  $('#bdShSty').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sty=b.dataset.s==='C'?'C':'A';try{localStorage.setItem('kw-bd-shsty',S.sty)}catch(x){}$('#bdShSty').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b));shPrev()};
  $('#bdShMl').onchange=e=>{S.ml=e.target.checked;if(S.ml)mlGet(p);else mlAbort();shPrev()};if(S.ml!==false)mlGet(p);
- $('#bdShGo').onclick=shMake;shPrev();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(B.view==='share')shPrev()})}
+ $('#bdShGo').onclick=shMake;shPrev();{const sp=B.shareP;shFonts(sp).then(()=>{if(B.view==='share'&&B.shareP===sp&&!B.shRun)shPrev()})}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(B.view==='share')shPrev()})}
 /* 인스타 링크 스티커용 주소(v1.12f): 공유·저장 누를 때 복사(누른 순간, share 전) */
 const SITE=ZH?'https://kdollmusical.com/zh-TW/':'https://kdollmusical.com/';
 function stMsg(sel,x,err){const m=$(sel);if(m){m.textContent=x||'';m.className='bdMsg'+(err===1?' err':err===2?' ok':'')}}
@@ -602,6 +608,7 @@ async function shMake(){const p=B.shareP,S=B.sh,tok=B.tok,btn=$('#bdShGo'),mime=
   const buf=await ac.decodeAudioData(ab);if(!live())return kill();
   if(S.ml!==false){const E=ML[p.id];if(!E||E.st==='busy'){const w=setInterval(()=>{const e2=ML[p.id];if(live()&&e2&&e2.st==='busy')msg(t('shMlWait',{p:e2.pct||0}))},300);try{await mlGet(p)}finally{clearInterval(w)}if(!live())return kill();msg(t('loading'))}}
   if(!shLogo()&&B.logoP){await Promise.race([B.logoP,new Promise(r=>setTimeout(r,1500))]);if(!live())return kill()}
+  await Promise.race([shFonts(p),new Promise(r=>setTimeout(r,2500))]);if(!live())return kill();
   const start=Math.min(S.start,Math.max(0,buf.duration-1)),len=Math.max(1,Math.min(shLen(),buf.duration-start));
   const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const cx=cv.getContext('2d');shDraw(cx,p,0,start,true);
   const vs=cv.captureStream(30),dst=ac.createMediaStreamDestination(),src=R.src=ac.createBufferSource();src.buffer=buf;src.connect(dst);
