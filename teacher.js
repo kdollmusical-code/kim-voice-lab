@@ -446,7 +446,7 @@ async function vMoney(v){loading(v);const[{data:rev,error},{data:ms}]=await Prom
    서버 RPC enroll_admin/assign/set_status/confirm/set_returning/set_plan/term_save(setup/enroll_migration.sql) */
 const EN_DAY=['월','화','수','목','금','토','일'],EN_DAYZ=['一','二','三','四','五','六','日'];
 const EN_PL={dx:'頂溪역 근처',cks:'中正紀念堂역 근처',online:'화상',any:'어디든'},EN_PLZ={dx:'頂溪站附近',cks:'中正紀念堂站附近',online:'視訊'};
-const EN_PLAN={old:'기존생 재수강',new:'신규생 통합',single:'한 번 레슨'},EN_LV={l1:'Level 1',l2:'Level 2',teacher:'선생님께 맡김'};
+const EN_PLAN={old:'기존생 재수강',new:'신규생 통합',single:'한 번 레슨'};
 const EN_ST={applied:'배정 대기',waitlist:'대기 명단',assigned:'입금 기다림',paid_reported:'입금 확인 필요',confirmed:'확정',cancelled:'취소'};
 const EN_ACT=['assigned','paid_reported','confirmed'];
 const EN_ADDR='【정확한 주소를 적어 주세요】',EN_ADDRZ='【請填寫詳細地址】';
@@ -519,8 +519,8 @@ async function vEnroll(v){loading(v);
  if($('#enCellX'))$('#enCellX').onclick=()=>{T.enCell=null;render()};
  if($('#enTerm'))$('#enTerm').onchange=e=>{T.enT=e.target.value;T.enCell=null;render()};
  $('#enSet').onclick=()=>{T.enEdit='cur';render()};$('#enNew').onclick=()=>{T.enEdit='new';render()};
- $('#enCsv').onclick=()=>{const q=x=>{let v=String(x??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},/* 학생이 쓴 칸이 =·+·-·@로 시작하면 엑셀이 수식으로 실행 → 앞에 ' */hd=['신청일','이름','LINE','화면','방안','금액','기존생','상태','단계','선호 장소','가능한 시간','배정','끝 5자리','고치고 싶은 점','배경','영상'];
-  const rows=R.slice().sort((a,b)=>enRet(b)-enRet(a)||String(a.created_at).localeCompare(String(b.created_at))).map(r=>[fmtD(r.created_at),r.name,r.line_id,r.locale==='zh-TW'?'번체':'한국어',EN_PLAN[r.plan],r.price,r.ret==='verified'?'확인':r.ret==='self'?'본인 표시':'',EN_ST[r.status],EN_LV[r.level]||'',EN_PL[r.place_pref]||'',(r.slots||[]).slice().sort((a,b)=>a-b).map(enSlot).join(' / '),enAs(r),r.pay_last5||'',r.improve,r.background,r.video_url]);
+ $('#enCsv').onclick=()=>{const q=x=>{let v=String(x??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},/* 학생이 쓴 칸이 =·+·-·@로 시작하면 엑셀이 수식으로 실행 → 앞에 ' */hd=['신청일','이름','LINE','화면','방안','금액','기존생','상태','선호 장소','가능한 시간','배정','끝 5자리','고치고 싶은 점','배경','영상'];
+  const rows=R.slice().sort((a,b)=>enRet(b)-enRet(a)||String(a.created_at).localeCompare(String(b.created_at))).map(r=>[fmtD(r.created_at),r.name,r.line_id,r.locale==='zh-TW'?'번체':'한국어',EN_PLAN[r.plan],r.price,r.ret==='verified'?'확인':r.ret==='self'?'본인 표시':'',EN_ST[r.status],EN_PL[r.place_pref]||'',(r.slots||[]).slice().sort((a,b)=>a-b).map(enSlot).join(' / '),enAs(r),r.pay_last5||'',r.improve,r.background,r.video_url]);
   const csv='﻿'+[hd,...rows].map(r=>r.map(q).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`수강신청_${T0.code.replace(/[^\w#-]+/g,'')}_${enTpe(Date.now())}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}}
 
 function vEnDetail(v,e,T0){const zh=e.locale==='zh-TW',single=e.plan==='single',canAs=['applied','waitlist','assigned','paid_reported'].includes(e.status)&&!!e.user_id,H=T0.hours||[];
@@ -533,7 +533,7 @@ function vEnDetail(v,e,T0){const zh=e.locale==='zh-TW',single=e.plan==='single',
  v.innerHTML=`<div class="earBtns lft"><button type="button" class="sm" id="enBack">← 목록</button></div>
  <div class="ac"><div class="lrow"><h3 style="margin:0">${esc(e.name)}</h3><span class="pill">${EN_ST[e.status]}</span><span class="acMeta">${zh?'번체판':'한국어판'}</span></div>
  <dl class="enKv"><dt>방안</dt><dd>${EN_PLAN[e.plan]} ${won(e.price)}</dd><dt>기존생</dt><dd>${e.ret==='verified'?'확인됨':e.ret==='self'?'학생이 기존생이라고 표시 — 확인해 주세요':'아님(앱 판단)'}${e.ret_mark===true?' · 선생님 표시: 기존생':e.ret_mark===false?' · 선생님 표시: 아님':''}${e.old_used&&e.plan==='old'?' · ⚠ 재수강 할인을 이미 쓴 학생':''}</dd>
- <dt>LINE ID</dt><dd>${esc(e.line_id)}</dd>${e.prof_name&&e.prof_name!==e.name?`<dt>계정 이름</dt><dd>${esc(e.prof_name)}</dd>`:''}<dt>단계</dt><dd>${EN_LV[e.level]||''}</dd><dt>선호 장소</dt><dd>${EN_PL[e.place_pref]||''}</dd>
+ <dt>LINE ID</dt><dd>${esc(e.line_id)}</dd>${e.prof_name&&e.prof_name!==e.name?`<dt>계정 이름</dt><dd>${esc(e.prof_name)}</dd>`:''}<dt>선호 장소</dt><dd>${EN_PL[e.place_pref]||''}</dd>
  <dt>가능한 시간</dt><dd>${byDay.map(([d,hs])=>`${EN_DAY[d-1]} ${hs.map(h=>h+'시').join(', ')}`).join('\n')||'–'}</dd>
  <dt>고치고 싶은 점</dt><dd>${esc(e.improve)}</dd>${e.background?`<dt>배운 경험</dt><dd>${esc(e.background)}</dd>`:''}${e.video_url?`<dt>영상</dt><dd>${vid}</dd>`:''}
  <dt>결석 규정</dt><dd>${e.absence_ok?'읽었음':'–'}</dd><dt>신청</dt><dd>${esc(fmtD(e.created_at))}</dd>${e.a_place?`<dt>배정</dt><dd><b>${esc(enAs(e))}</b></dd>`:''}

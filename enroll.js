@@ -23,7 +23,6 @@ ko:{head:"1:1 보컬 레슨 수강신청",steps:["방안","시간·장소","정�
  days:["월","화","수","목","금","토","일"],dayW:"{d}요일",picked:"{n}개 골랐어요",clearAll:"모두 지우기",
  placeH:"어디서 수업받고 싶어요?",pl_dx:"頂溪역 근처",pl_cks:"中正紀念堂역 근처",pl_online:"화상 수업",pl_any:"어디든 괜찮아요",placeP:"편한 곳을 고르면 선생님이 최종으로 정해요. 정확한 주소는 배정 알림으로 알려 드려요.",
  fromAcc:"이름·LINE ID는 내 계정에서 가져왔어요",name:"이름",line:"LINE ID",req:"필수",
- levelH:"어느 단계로 듣고 싶어요?",lv_l1:"Level 1",lv_l2:"Level 2",lv_teacher:"선생님께 맡길게요",
  impRet:"지난 수업 뒤에 더 다지고 싶은 점",impNew:"스스로 고치고 싶다고 생각하는 점",
  bg:"노래를 배운 경험",bgPh:"배운 적 없어도 괜찮아요. 어떻게 연습해 왔는지 적어 주세요",
  vid:"자기소개 + 뮤지컬 자유곡(한 곡)",vidPh:"YouTube 링크 붙여 넣기",vidP:"신규생만 필요해요. 폰으로 직접 부른 영상이면 돼요.",vidOpt:"(한 번 레슨은 안 적어도 돼요)",
@@ -47,7 +46,7 @@ ko:{head:"1:1 보컬 레슨 수강신청",steps:["방안","시간·장소","정�
  loading:"불러오는 중…",loadFail:"서버에 연결하지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.",retry:"다시 시도",retTag:"기존생",
  e_closed:"신청이 마감됐어요.",e_locked:"선생님이 이미 시간을 배정해서 고칠 수 없어요. 바꾸려면 LINE으로 선생님께 연락해 주세요.",e_old_used:"재수강 할인은 한 사람에 한 번이라 이미 쓰셨어요. 신규생 방안을 골라 주세요.",e_not_returning:"재수강 방안은 기존생만 고를 수 있어요.",
  e_need_video:"신규생 방안은 영상 링크가 필요해요.",e_bad_video:"영상 링크는 https:// 로 시작해야 해요.",e_bad_slots:"시간을 하나 이상 골라 주세요.",e_bad_line:"LINE ID를 적어 주세요.",e_bad_name:"이름을 적어 주세요.",
- e_bad_improve:"고치고 싶은 점을 적어 주세요.",e_need_absence:"결석 규정에 체크해 주세요.",e_bad_level:"단계를 골라 주세요.",e_bad_place:"장소를 골라 주세요.",e_bad_plan:"방안을 골라 주세요.",e_members:"먼저 로그인하고 동의해 주세요.",e_any:"보내지 못했어요. 다시 시도해 주세요."},
+ e_bad_improve:"고치고 싶은 점을 적어 주세요.",e_need_absence:"결석 규정에 체크해 주세요.",e_bad_place:"장소를 골라 주세요.",e_bad_plan:"방안을 골라 주세요.",e_members:"먼저 로그인하고 동의해 주세요.",e_any:"보내지 못했어요. 다시 시도해 주세요."},
 zh:{head:"一對一歌唱課報名",steps:["方案","時間・地點","資料","確認"],stepAria:"第 {n} 步，共 4 步：{s}",
  termT:"一對一歌唱課",termP:"上課 {s} ～ {e}",termBr:"（{bs} ～ {be} 休息）",termD:"報名截止 {d}｜人數多時舊生優先",
  welcome:"歡迎回來！您是舊生，可享續課優惠。",
@@ -60,7 +59,6 @@ zh:{head:"一對一歌唱課報名",steps:["方案","時間・地點","資料","
  days:["一","二","三","四","五","六","日"],dayW:"週{d}",picked:"已選 {n} 個時段",clearAll:"全部清除",
  placeH:"想在哪裡上課？",pl_dx:"頂溪站附近",pl_cks:"中正紀念堂站附近",pl_online:"視訊",pl_any:"都可以",placeP:"選您比較方便的地點，最後由老師安排。詳細地址會在排課通知裡告訴您。",
  fromAcc:"姓名、LINE ID 已從您的帳號帶入",name:"姓名",line:"LINE ID",req:"必填",
- levelH:"想上哪個程度？",lv_l1:"Level 1",lv_l2:"Level 2",lv_teacher:"交給老師",
  impRet:"上過課後，還想加強什麼？",impNew:"您認為自己需要改善的部分",
  bg:"學唱歌的背景",bgPh:"沒學過也沒關係，寫您怎麼練習的",
  vid:"自我介紹＋音樂劇自選曲（一首）",vidPh:"貼上 YouTube 連結",vidP:"只有新生需要。用手機錄自己唱就可以。",vidOpt:"（單堂課可以不填）",
@@ -84,7 +82,7 @@ zh:{head:"一對一歌唱課報名",steps:["方案","時間・地點","資料","
  loading:"載入中…",loadFail:"無法連線到伺服器。請確認網路後再試一次。",retry:"再試一次",retTag:"舊生",
  e_closed:"報名已截止。",e_locked:"老師已經排課，不能再修改。需要更改請用 LINE 聯絡老師。",e_old_used:"續課優惠每人限一次，您已經使用過了，請選新生方案。",e_not_returning:"續課方案只開放給舊生。",
  e_need_video:"新生方案需要附上影片連結。",e_bad_video:"影片連結要以 https:// 開頭。",e_bad_slots:"請至少選一個時段。",e_bad_line:"請填寫 LINE ID。",e_bad_name:"請填寫姓名。",
- e_bad_improve:"請寫下想改善的部分。",e_need_absence:"請勾選請假規定。",e_bad_level:"請選擇想上的程度。",e_bad_place:"請選擇地點。",e_bad_plan:"請選擇方案。",e_members:"請先登入並完成個資同意。",e_any:"沒有送出成功，請再試一次。"}
+ e_bad_improve:"請寫下想改善的部分。",e_need_absence:"請勾選請假規定。",e_bad_place:"請選擇地點。",e_bad_plan:"請選擇方案。",e_members:"請先登入並完成個資同意。",e_any:"沒有送出成功，請再試一次。"}
 };/*}EL*/
 const L=EL[ZH?'zh':'ko'];
 const t=(k,o)=>{let v=L[k]??k;if(o)for(const n in o)v=v.split('{'+n+'}').join(o[n]);return v};
@@ -94,7 +92,7 @@ const ACC=()=>window.KW_ACC,sb=()=>ACC().sb();
 const hasTrace=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return false}};
 const isMem=()=>{const A=ACC(),p=A&&A.prof();return!!(p&&(p.role==='teacher'||A.ready()))};
 const won=n=>'NT$'+(+n||0).toLocaleString('en-US');
-const PLACES=['dx','cks','online','any'],LEVELS=['l1','l2','teacher'];
+const PLACES=['dx','cks','online','any'];
 const SEP=ZH?'・':' · ';
 
 /* 날짜: 'YYYY-MM-DD' → '1/25（一）' / '1/25(월)'. 마감(timestamptz)은 대만 날짜로 */
@@ -110,13 +108,13 @@ function asText(e){if(!e||!e.a_place)return'';return e.a_date?t('asD',{date:dS(e
 function errT(e){const m=String(e?.message||e||'');
  if(/closed/.test(m))return t('e_closed');if(/locked/.test(m))return t('e_locked');if(/old used/.test(m))return t('e_old_used');if(/not returning/.test(m))return t('e_not_returning');
  if(/need video/.test(m))return t('e_need_video');if(/bad video/.test(m))return t('e_bad_video');if(/bad slots/.test(m))return t('e_bad_slots');if(/bad line/.test(m))return t('e_bad_line');
- if(/bad name/.test(m))return t('e_bad_name');if(/bad improve/.test(m))return t('e_bad_improve');if(/need absence/.test(m))return t('e_need_absence');if(/bad level/.test(m))return t('e_bad_level');
+ if(/bad name/.test(m))return t('e_bad_name');if(/bad improve/.test(m))return t('e_bad_improve');if(/need absence/.test(m))return t('e_need_absence');
  if(/bad place/.test(m))return t('e_bad_place');if(/bad plan/.test(m))return t('e_bad_plan');if(/members only/.test(m))return t('e_members');
  if(/Failed to fetch|NetworkError|network/i.test(m))return t('loadFail');return t('e_any')}
 
 /* ---------- 상태 ---------- */
 const E={tok:0,me:null,step:1,msg:'',msgErr:0,busy:false,uid:null};
-const F={plan:null,self_old:false,slots:new Set(),place:null,name:'',line:'',level:null,improve:'',bg:'',video:'',absence:false,filled:false};
+const F={plan:null,self_old:false,slots:new Set(),place:null,name:'',line:'',improve:'',bg:'',video:'',absence:false,filled:false};
 const term=()=>(E.me&&E.me.term)||TERM0;
 const ret=()=>!!(E.me&&E.me.returning);
 const selfOld=()=>!ret()&&F.self_old&&F.plan==='old';/* 스스로 기존생 표시는 재수강 방안을 고를 때만 보냄 */
@@ -189,7 +187,7 @@ async function loadMe(){const{data,error}=await sb().rpc('enroll_me');if(error)t
 const payInfo=()=>String((E.me&&E.me.pay)||'').trim();/* 서버가 배정된 학생(assigned·paid_reported)에게만 줌 */
 /* 폼 채우기: 이전 신청(고치기) 또는 계정 정보 */
 function fillForm(e){const p=(E.me&&E.me.prof)||{};
- if(e){F.plan=e.plan;F.self_old=e.ret==='self';F.slots=new Set(e.slots||[]);F.place=e.place_pref;F.name=e.name||'';F.line=e.line_id||'';F.level=e.level;F.improve=e.improve||'';F.bg=e.background||'';F.video=e.video_url||'';F.absence=!!e.absence_ok;F.filled=true;return}
+ if(e){F.plan=e.plan;F.self_old=e.ret==='self';F.slots=new Set(e.slots||[]);F.place=e.place_pref;F.name=e.name||'';F.line=e.line_id||'';F.improve=e.improve||'';F.bg=e.background||'';F.video=e.video_url||'';F.absence=!!e.absence_ok;F.filled=true;return}
  if(F.filled)return;F.filled=true;F.name=p.name||'';F.line=p.line_id||'';
  if(!F.plan)F.plan=ret()&&!E.me.old_used?'old':null}
 
@@ -248,20 +246,19 @@ function v3(w){const R=isRetForm(),needV=!R&&F.plan==='new';
  <label class="enFld">${t('name')} <small>${t('req')}</small><input id="enName" maxlength="40" autocomplete="name" value="${esc(F.name)}"></label>
  <label class="enFld">${t('line')} <small>${t('req')}</small><input id="enLine" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(F.line)}"></label>
  ${R?'':`<label class="enFld">${t('bg')}<input id="enBg" maxlength="500" placeholder="${esc(t('bgPh'))}" value="${esc(F.bg)}"></label>`}
- <div class="enFld" id="enLvH">${t('levelH')} <small>${t('req')}</small><div class="enPills" role="radiogroup" aria-labelledby="enLvH">${LEVELS.map(l=>`<label><input type="radio" name="enLv" value="${l}"${F.level===l?' checked':''}><span>${t('lv_'+l)}</span></label>`).join('')}</div></div>
  <label class="enFld">${R?t('impRet'):t('impNew')} <small>${t('req')}</small><textarea id="enImp" maxlength="1000">${esc(F.improve)}</textarea></label></div>
  ${R?`<div class="enNote">${CHK}<span>${t('retNote')}</span></div>`:`<div class="enCard"><label class="enFld" style="margin:0">${t('vid')} <small>${needV?t('req'):t('vidOpt')}</small><input id="enVid" type="url" inputmode="url" maxlength="300" autocapitalize="off" spellcheck="false" placeholder="${esc(t('vidPh'))}" value="${esc(F.video)}"></label><p class="enMsg">${t('vidP')}</p></div>`}
  <label class="enChk"><input type="checkbox" id="enAbs"${F.absence?' checked':''}><span>${t('absence')}</span></label>
  <p class="enMsg">${t('privNote')}</p>
  <p class="enMsg" id="enMsg" role="status" aria-live="polite"></p><div class="enBar"><button type="button" class="sec" id="enPrev">${t('prev')}</button><button type="button" class="pri" id="enGo">${t('submit')}</button></div>`;
- const keep=()=>{F.name=$('#enName').value;F.line=$('#enLine').value;F.improve=$('#enImp').value;F.absence=$('#enAbs').checked;const b=$('#enBg');if(b)F.bg=b.value;const v=$('#enVid');if(v)F.video=v.value;const l=w.querySelector('input[name=enLv]:checked');if(l)F.level=l.value};
+ const keep=()=>{F.name=$('#enName').value;F.line=$('#enLine').value;F.improve=$('#enImp').value;F.absence=$('#enAbs').checked;const b=$('#enBg');if(b)F.bg=b.value;const v=$('#enVid');if(v)F.video=v.value};
  w.querySelectorAll('input,textarea').forEach(i=>i.addEventListener('input',keep));w.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(i=>i.addEventListener('change',keep));
  $('#enPrev').onclick=()=>{keep();go(2)};
  $('#enGo').onclick=async()=>{keep();if(E.busy)return;
-  const bad=!F.name.trim()?'e_bad_name':!F.line.trim()?'e_bad_line':!F.level?'e_bad_level':!F.improve.trim()?'e_bad_improve':(needV&&!F.video.trim())?'e_need_video':(F.video.trim()&&!/^https:\/\/\S+$/.test(F.video.trim())&&!R)?'e_bad_video':!F.absence?'e_need_absence':'';
+  const bad=!F.name.trim()?'e_bad_name':!F.line.trim()?'e_bad_line':!F.improve.trim()?'e_bad_improve':(needV&&!F.video.trim())?'e_need_video':(F.video.trim()&&!/^https:\/\/\S+$/.test(F.video.trim())&&!R)?'e_bad_video':!F.absence?'e_need_absence':'';
   if(bad)return msg(t(bad),1);
   E.busy=true;const b=$('#enGo');b.disabled=true;b.textContent=t('saving');const tok=E.tok;
-  try{const{data,error}=await sb().rpc('enroll_submit',{p_term:E.me.term.id,p:{plan:F.plan,self_old:selfOld(),slots:[...F.slots],place:F.place,name:F.name.trim(),line_id:F.line.trim(),level:F.level,improve:F.improve.trim(),background:R?'':F.bg.trim(),video:R?'':F.video.trim(),absence_ok:F.absence}});
+  try{const{data,error}=await sb().rpc('enroll_submit',{p_term:E.me.term.id,p:{plan:F.plan,self_old:selfOld(),slots:[...F.slots],place:F.place,name:F.name.trim(),line_id:F.line.trim(),improve:F.improve.trim(),background:R?'':F.bg.trim(),video:R?'':F.video.trim(),absence_ok:F.absence}});
    if(error)throw error;if(tok!==E.tok)return;E.me.e=data;E.busy=false;F.filled=false;go(4)}
   catch(e){E.busy=false;if(tok!==E.tok)return;b.disabled=false;b.textContent=t('submit');msg(errT(e),1);
    if(/closed|locked/.test(String(e?.message))){try{await loadMe()}catch(x){}}}}}
@@ -298,7 +295,7 @@ function v4(w){const T=term(),e=E.me.e,st=e.status,single=e.plan==='single',sl=e
  const l5=$('#enL5Go');if(l5)l5.onclick=async()=>{const v=$('#enL5').value.trim();if(!/^\d{5}$/.test(v))return msg(t('last5Bad'),1);l5.disabled=true;
   try{const{data,error}=await sb().rpc('enroll_pay',{p_id:e.id,p_last5:v});if(error)throw error;E.me.e=data;E.msg=t('last5Ok');E.msgErr=2;render()}catch(x){l5.disabled=false;msg(/bad last5/.test(String(x?.message))?t('last5Bad'):errT(x),1);if(/locked/.test(String(x?.message))){try{await loadMe();render()}catch(y){}}}}}
 
-function resetF(){Object.assign(F,{plan:null,self_old:false,slots:new Set(),place:null,name:'',line:'',level:null,improve:'',bg:'',video:'',absence:false,filled:false})}
+function resetF(){Object.assign(F,{plan:null,self_old:false,slots:new Set(),place:null,name:'',line:'',improve:'',bg:'',video:'',absence:false,filled:false})}
 document.addEventListener('kw:auth',()=>{const u=ACC()&&ACC().user(),id=u?u.id:null;if(id!==E.uid){resetF();E.uid=id;E.me=null}/* 같은 기기에서 다른 사람이 로그인하면 앞사람이 쓰던 신청서를 비움 */
  if(document.body.dataset.cat==='enroll'){leave();F.filled=false;enter()}});
 window.KW_ENROLL={enter,leave,_E:E,_F:F};
