@@ -24,17 +24,22 @@ const st=document.createElement('style');st.id='tch-css';st.textContent=`
 .stuPick{max-height:240px;overflow:auto;background:var(--soft);border-radius:14px;padding:4px 12px;margin:-6px 0 14px}
 .nprev{border-left:4px solid var(--acc);padding:4px 0 4px 12px}
 .nopay [data-pay]{display:none!important}
+.enHeat{border-collapse:separate;border-spacing:3px;font-size:12px;width:100%;table-layout:fixed}.enHeat th{color:var(--mut);font-weight:400;text-align:center}.enHeat th.h{text-align:right;width:44px;padding-right:4px}
+.enHeat td{padding:0}.enHeat button{width:100%;min-height:44px;padding:0;border:0;border-radius:6px;box-shadow:none;justify-content:center;color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums;background:var(--soft)}
+.enHeat button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px}.enHeat button.tk{box-shadow:inset 0 -3px 0 var(--teal)}
+.enDays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 10px;text-align:center;font-size:12px}.enDays div{background:var(--card);border-radius:10px;padding:6px 2px;box-shadow:var(--shadow)}.enDays b{display:block;font-size:15px}.enDays .full b{color:var(--red)}
+.enKv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:0}.enKv dt{color:var(--mut)}.enKv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .tAvt{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none;display:inline-block;vertical-align:middle}.tAvt.big{width:96px;height:96px}.lrow .tAvt{margin-right:2px}.tHead{display:flex;align-items:center;gap:14px}.tHead h3{margin:0}
 `;document.head.appendChild(st);
 
 const P=document.createElement('div');P.className='panel sheet';P.id='tchPanel';P.hidden=true;
 P.innerHTML=`<div class="pcard" role="dialog" aria-modal="true" aria-labelledby="tchH"><div class="shd"><h2 id="tchH">선생님 대시보드</h2><button type="button" class="pclose" id="tClose">닫기</button></div>
-<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue" data-pay>녹음 대기열</button><button type="button" data-v="pay" data-pay>입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="les">레슨 기록</button><button type="button" data-v="lib">자료실</button><button type="button" data-v="ntc">공지</button><button type="button" data-v="money">${PAY?'매출·설정':'설정'}</button></div><div id="tView"></div></div>`;
+<div class="seg" role="group" id="tTabs"><button type="button" data-v="queue" data-pay>녹음 대기열</button><button type="button" data-v="pay" data-pay>입금 확인</button><button type="button" data-v="stu">학생</button><button type="button" data-v="les">레슨 기록</button><button type="button" data-v="lib">자료실</button><button type="button" data-v="ntc">공지</button><button type="button" data-v="en">수강신청</button><button type="button" data-v="money">${PAY?'매출·설정':'설정'}</button></div><div id="tView"></div></div>`;
 P.classList.toggle('nopay',!PAY);document.body.appendChild(P);
 P.addEventListener('click',e=>{if(e.target===P||e.target.closest('#tClose'))P.hidden=true});
 new MutationObserver(()=>{if(P.hidden)cleanup()}).observe(P,{attributes:true,attributeFilter:['hidden']});
 function cleanup(){if(T.burl){URL.revokeObjectURL(T.burl);T.burl=null}cancelAnimationFrame(T.raf);T.raf=0;if(T.stopRec){T.stopRec();T.stopRec=null}P.querySelectorAll('audio').forEach(a=>a.pause())}
-$('#tTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.view=b.dataset.v;T.sel=null;T.stu=null;T.ntc=null;T.les=null;T.mat=null;render()};
+$('#tTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.view=b.dataset.v;T.sel=null;T.stu=null;T.ntc=null;T.les=null;T.mat=null;T.enSel=null;T.enEdit=null;render()};
 const msg=(x,err)=>KA.msg(x,err,'tMsg');
 const errT=KA.errT;
 const loading=v=>{v.innerHTML='<p class="amsg">불러오는 중…</p>'};
@@ -46,7 +51,7 @@ const nm=id=>esc(T.names[id]?.name||'(이름 없음)');
 function render(){cleanup();$('#tView').onclick=null;P.querySelectorAll('#tTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.view));const v=$('#tView');
  if(KA.prof()?.role!=='teacher'){v.innerHTML='<p class="amsg err">선생님 계정으로 로그인해야 볼 수 있어요.</p>';return}
  if(T.sel)return vDetail(v,T.sel);if(T.les)return vLesEdit(v,T.les);if(T.stu)return vStudent(v,T.stu);
- ({queue:vQueue,pay:vPay,stu:vStudents,les:vLes,lib:vLib,ntc:vNtc,money:vMoney})[T.view](v);
+ ({queue:vQueue,pay:vPay,stu:vStudents,les:vLes,lib:vLib,ntc:vNtc,money:vMoney,en:vEnroll})[T.view](v);
  const del=Object.values(T.names).filter(p=>p.deletion_requested_at);if(del.length){const b=document.createElement('p');b.className='warnT';b.textContent=`계정 삭제 요청 ${del.length}건 (${del.map(p=>p.name||'').join(', ')}) — 요청일로부터 30일 안에 처리해 주세요. ‘학생’ 탭에서 방법을 볼 수 있어요.`;v.before(b);T.banner&&T.banner.remove();T.banner=b}else if(T.banner){T.banner.remove();T.banner=null}}
 
 /* ---------- 녹음 대기열 ---------- */
@@ -164,7 +169,7 @@ async function vStudent(v,id){loading(v);
  v.innerHTML=`<div class="earBtns lft"><button type="button" id="tBack">← 학생 목록</button></div>
  <div class="ac"><div class="tHead">${avt(U[s.avatar_path],1)}<h3>${esc(s.name||'(이름 없음)')}</h3></div><p class="acMeta">${s.line_id?'LINE '+esc(s.line_id)+' · ':''}가입 ${s.created_at?fmtD(s.created_at):'–'} · 동의 ${s.privacy_consent_at?fmtD(s.privacy_consent_at):'아직'}${s.guardian_consent?' · 미성년(보호자 동의)':''}</p>${infoLine(pf)}
  ${s.deletion_requested_at?`<p class="warnT">계정 삭제 요청 (${fmtD(s.deletion_requested_at)}) · 30일 안에 처리: Supabase 대시보드 → Authentication → Users에서 이 학생을 삭제하면 연습·녹음·코멘트 기록이 지워지고, 입금 기록(금액·송금자 이름)은 세무용으로 계정 연결 없이 남아요. 녹음·사진 파일은 먼저 Storage의 recordings·replies·avatars·board(노래 게시판) 버킷에서 ${esc(id)} 폴더를 지우세요.</p>`:''}
- <div class="earBtns lft" style="margin-top:8px"><select id="tLesSt" aria-label="1:1 레슨 여부"><option value="1"${s.lesson_student===true?' selected':''}>1:1 레슨생</option><option value="0"${s.lesson_student===false?' selected':''}>레슨생 아님</option><option value=""${s.lesson_student==null?' selected':''}>모름(학생이 안 고름)</option></select><button type="button" id="tLesStGo">레슨 여부 저장</button></div><p class="acMeta">학생이 가입할 때 고른 값이에요. 틀렸으면 여기서 바꿔요.</p><p class="amsg" id="lsMsg"></p></div>
+ <div class="earBtns lft" style="margin-top:8px"><select id="tLesSt" aria-label="1:1 레슨 여부"><option value="1"${s.lesson_student===true?' selected':''}>1:1 레슨생</option><option value="0"${s.lesson_student===false?' selected':''}>레슨생 아님</option><option value=""${s.lesson_student==null?' selected':''}>모름(학생이 안 고름)</option></select><button type="button" id="tLesStGo">레슨 여부 저장</button></div><p class="acMeta">학생이 가입할 때 고른 값이에요. 틀렸으면 여기서 바꿔요.</p><p class="amsg" id="lsMsg"></p><div class="earBtns lft" style="margin-top:8px"><select id="tRet" aria-label="수강신청 기존생 여부" disabled><option value="1">기존생(재수강 할인 가능)</option><option value="0">기존생 아님</option><option value="" selected>모름(앱이 판단)</option></select><button type="button" id="tRetGo" disabled>기존생 저장</button></div><p class="acMeta">수강신청 재수강 할인(한 사람 한 번)용. ‘모름’이면 앱이 레슨 기록·지난 기수 확정으로 판단해요. 앱에 레슨 기록이 없는 오래된 학생은 여기서 ‘기존생’으로 해 두면 신청 화면에 할인이 바로 보여요.</p><p class="amsg" id="rtMsg"></p></div>
  <div class="ac" data-pay><h3>이용권</h3><p class="big2">${bal??0}회</p><div class="earBtns lft"><input type="number" id="tAdj" step="1" value="1" aria-label="더하거나 뺄 횟수" style="max-width:120px"><input type="text" id="tAdjMemo" maxlength="200" placeholder="사유 (예: 레슨 보너스, 길이 차이 조정)"></div>
  <div class="earBtns lft" style="margin-top:8px"><button type="button" class="pri" id="tAdjGo">이용권 조정</button></div><p class="acMeta">양수는 더하기, 음수는 빼기. 입금 확인은 ‘입금 확인’ 탭에서 하세요(매출에 잡혀요).</p><p class="amsg" id="tMsg"></p></div>
  <div class="ac"><h3>레벨</h3><div class="earBtns lft"><select id="tLv" aria-label="레벨">${[...Array(10)].map((_,i)=>`<option value="${i+1}"${i+1===(lvR?.level||1)?' selected':''}>Lv.${i+1} ${esc(lvNm(i+1))}</option>`).join('')}</select><button type="button" class="pri" id="tLvGo">레벨 저장</button></div>
@@ -175,6 +180,8 @@ async function vStudent(v,id){loading(v);
  <h3 class="h3">연습 기록</h3><div id="tPrac"></div>`;
  KA.practiceView($('#tPrac'),prac||[]);
  $('#tBack').onclick=()=>{T.stu=null;render()};
+ sb().from('profiles').select('returning_student').eq('id',id).maybeSingle().then(({data})=>{const r=$('#tRet');if(!r)return;r.value=data?.returning_student===true?'1':data?.returning_student===false?'0':'';r.disabled=false;$('#tRetGo').disabled=false});
+ $('#tRetGo').onclick=async()=>{const v=$('#tRet').value;$('#tRetGo').disabled=true;const{error}=await sb().rpc('enroll_set_returning',{p_user:id,p_val:v===''?null:v==='1'});$('#tRetGo').disabled=false;if(error)return KA.msg(errT(error),1,'rtMsg');KA.msg(v==='0'?'저장했어요. 배정 전 재수강 할인 신청이 있었다면 신규생 통합으로 바뀌었어요(학생에게 LINE으로 알려 주세요).':'저장했어요.',2,'rtMsg')};
  $('#tLesStGo').onclick=async()=>{const v=$('#tLesSt').value,val=v===''?null:v==='1';$('#tLesStGo').disabled=true;const{error}=await sb().rpc('set_lesson_student',{p_user:id,p_val:val});$('#tLesStGo').disabled=false;if(error)return KA.msg(errT(error),1,'lsMsg');KA.msg('저장했어요.',2,'lsMsg')};
  $('#tLvGo').onclick=async()=>{const n=+$('#tLv').value;if(!confirm(`Lv.${n}(${lvNm(n)})${ro(n)} 저장할까요? 학생 화면에 바로 보여요.`))return;$('#tLvGo').disabled=true;try{await setLevel(id,n);KA.msg('저장했어요.',2,'lvMsg')}catch(e){KA.msg(errT(e),1,'lvMsg')}$('#tLvGo').disabled=false};
  $('#tLesNew').onclick=()=>{T.les='new';T.lesStu=id;T.lesBack='stu';render()};bindLes($('#tLes'),'stu');
@@ -350,7 +357,7 @@ async function vNtc(v){if(T.ntc)return vNtcEdit(v,T.ntc);loading(v);
  const[{data:ns,error},{data:rd},{data:tg},{data:ov}]=await Promise.all([sb().from('notices').select('*').order('created_at',{ascending:false}).limit(200),sb().from('notice_reads').select('notice_id,user_id'),sb().from('notice_targets').select('notice_id,user_id'),sb().rpc('student_overview')]);
  if(error){v.innerHTML=`<p class="amsg err">${esc(errT(error))}</p>`;return}T.stuList=ov||[];
  const pub=ns.filter(n=>n.status==='published').length;
- v.innerHTML=`<div class="earBtns lft"><button type="button" class="pri" id="nNew">새 공지 쓰기</button></div><p class="acMeta">게시한 공지 ${pub}개 · 읽은 학생 수 / 받는 학생 수(동의를 마친 학생 기준)가 옆에 보여요.</p>
+ v.innerHTML=`<div class="earBtns lft"><button type="button" class="pri" id="nNew">새 공지 쓰기</button></div><p class="acMeta">게시한 공지 ${pub}개 · 읽은 학생 수 / 받는 학생 수(동의를 마친 학생 기준)가 옆에 보여요.</p><p class="amsg" id="tMsg" role="status"></p>
  ${ns.length?`<ul class="acList">${ns.map(n=>{const[st,c]=ntcState(n),aud=audienceIds(n,tg||[]),r=(rd||[]).filter(x=>x.notice_id===n.id&&aud.has(x.user_id)).length;
   return`<li class="go" tabindex="0" role="button" data-id="${esc(n.id)}"><div class="lrow"><span class="pill${n.kind==='important'?' no':n.kind==='practice'?' ok':''}">${KIND[n.kind]||n.kind}</span><b>${esc(n.title)}</b><span class="pill${c}">${st}</span></div>
   <div class="acMeta">${n.status==='published'?`게시 ${fmtD(n.published_at)} · 읽음 ${r}/${aud.size}명`:`저장 ${fmtD(n.updated_at)}`}${n.audience==='some'?' · 고른 학생':' · 전체'}${n.lang==='zh'?' · 번체판만':n.lang==='ko'?' · 한국어판만':''}${n.visible_until?` · ${tpeDate(n.visible_until)}까지`:''}</div></li>`}).join('')}</ul>`:'<p class="acMeta">아직 공지가 없어요.</p>'}`;
@@ -373,6 +380,8 @@ async function vNtcEdit(v,id){loading(v);
  <label class="fld" id="nDW"${n.visible_until?'':' hidden'}>이 날까지 보여요(대만 시간)<input type="date" id="nD" value="${n.visible_until?tpeDate(n.visible_until):''}"></label>
  <label class="fld">보이는 화면<select id="nL"><option value="all">모든 학생 (한국어판·번체판)</option><option value="zh"${n.lang==='zh'?' selected':''}>번체판 학생만</option><option value="ko"${n.lang==='ko'?' selected':''}>한국어판 학생만</option></select></label>
  <p class="acMeta">자동 번역은 안 돼요. 번체판 학생에게 보낼 공지는 번체로 써 주세요.${n.status==='published'?' 고쳐서 다시 게시해도 이미 읽은 학생에게는 ‘안 읽음’으로 다시 뜨지 않아요. 꼭 알려야 하는 변경이면 새 공지로 올려 주세요.':''}</p>
+ <label class="chk"><input type="checkbox" id="nPush"${n.status==='published'?'':' checked'}><span>게시할 때 학생 폰에도 알림 보내기 (알림을 켠 학생만)</span></label>
+ ${T.settings?.notify_email_on===true?'<label class="chk"><input type="checkbox" id="nMail"><span>이메일로도 보내기 (꼭 알려야 할 때만 — 무료로 하루 100통까지)</span></label>':''}${n.status==='published'?'<p class="acMeta">이미 게시한 공지예요. 폰 알림은 공지마다 한 번만 가요 — 처음 알리는 것이면 체크하세요.</p>':''}
  <div class="earBtns lft"><button type="button" class="pri" id="nPub">${n.status==='published'?'고쳐서 게시':'게시하기'}</button><button type="button" id="nDraft">${n.status==='published'?'게시 내리고 임시 저장':'임시 저장'}</button>${id!=='new'?'<button type="button" class="sm" id="nDel">지우기</button>':''}</div><p class="amsg" id="tMsg"></p></div>
  <div class="ac"><h3>학생 화면 미리보기</h3><div class="nprev" id="nPrev"></div><p class="acMeta">제목·내용을 바꾸면 바로 바뀌어요.</p></div>`;
  const prev=()=>{$('#nPrev').innerHTML=`<div class="lrow"><span class="pill${K==='important'?' new':K==='practice'?' ok':''}">${KIND[K]}</span><span class="acMeta">오늘</span></div><p><b>${esc($('#nT').value||'(제목)')}</b></p><p class="pre">${esc($('#nB').value)}</p><p class="acMeta">— 金仁馨</p>`};prev();
@@ -393,7 +402,8 @@ async function vNtcEdit(v,id){loading(v);
    const{error:e1}=await sb().from('notice_targets').delete().eq('notice_id',nid);if(e1)throw e1;
    if(aud==='some'){const{error:e2}=await sb().from('notice_targets').insert(ids.map(u=>({notice_id:nid,user_id:u})));if(e2)throw e2}
    const{error:e3}=await sb().from('notices').update({...row,status}).eq('id',nid);if(e3)throw e3;
-   T.ntc=null;render()}catch(e){v.querySelectorAll('button').forEach(b=>b.disabled=false);msg(errT(e),1)}};
+   const o={push:$('#nPush').checked,email:!!($('#nMail')&&$('#nMail').checked)};let nx='';if(status==='published'&&(o.push||o.email))nx=await ntfSend(nid,o);
+   T.ntc=null;render();if(status==='published')setTimeout(()=>msg('게시했어요.'+nx,2),400)}catch(e){v.querySelectorAll('button').forEach(b=>b.disabled=false);msg(errT(e),1)}};
  $('#nPub').onclick=()=>save('published');$('#nDraft').onclick=()=>save('draft');
  if($('#nDel'))$('#nDel').onclick=async()=>{if(!confirm('이 공지를 지울까요? 학생 화면에서도 사라지고 되돌릴 수 없어요.'))return;const{error}=await sb().from('notices').delete().eq('id',id);if(error)return msg(errT(error),1);T.ntc=null;render()}}
 
@@ -430,6 +440,163 @@ async function vMoney(v){loading(v);const[{data:rev,error},{data:ms}]=await Prom
  $('#sSave').onclick=async()=>{const p=Math.round(+$('#sP').value),a=Math.round(+$('#sA').value);if(!(p>0))return msg('가격을 확인해 주세요.',1);
   const ups=[['price_per_credit_twd',p],['credit_unit_seconds',+$('#sU').value],['business_tax_alert_twd',a>0?a:50000],['payment_instructions',$('#sI').value.trim()]];
   for(const[k,val]of ups){const{error}=await sb().from('settings').update({value:val}).eq('key',k);if(error)return msg(errT(error),1)}await loadNames();msg('저장했어요.',2)}}
+
+/* ---------- 수강신청 (v1.15, 2026-12-09 — CLAUDE.md 30절) ----------
+   목록(기존생 먼저) · 요일×시간 희망 지도 · 요일별 배정 수/하루 최대 · 학생 상세에서 ① 시간·장소 배정 ② 입금 확인 → 학생에게 맞춤 공지(주소는 여기서만 적음).
+   서버 RPC enroll_admin/assign/set_status/confirm/set_returning/set_plan/term_save(setup/enroll_migration.sql) */
+const EN_DAY=['월','화','수','목','금','토','일'],EN_DAYZ=['一','二','三','四','五','六','日'];
+const EN_PL={dx:'頂溪역 근처',cks:'中正紀念堂역 근처',online:'화상',any:'어디든'},EN_PLZ={dx:'頂溪站附近',cks:'中正紀念堂站附近',online:'視訊'};
+const EN_PLAN={old:'기존생 재수강',new:'신규생 통합',single:'한 번 레슨'},EN_LV={l1:'Level 1',l2:'Level 2',teacher:'선생님께 맡김'};
+const EN_ST={applied:'배정 대기',waitlist:'대기 명단',assigned:'입금 기다림',paid_reported:'입금 확인 필요',confirmed:'확정',cancelled:'취소'};
+const EN_ACT=['assigned','paid_reported','confirmed'];
+const EN_ADDR='【정확한 주소를 적어 주세요】',EN_ADDRZ='【請填寫詳細地址】';
+const enMD=s=>{const[y,m,d]=String(s).slice(0,10).split('-').map(Number);return{m,d,w:(new Date(Date.UTC(y,m-1,d)).getUTCDay()+6)%7}};
+const enD=(s,zh)=>{if(!s)return'';const q=enMD(s);return zh?`${q.m}/${q.d}（${EN_DAYZ[q.w]}）`:`${q.m}/${q.d}(${EN_DAY[q.w]})`};
+const enDs=s=>{const q=enMD(s);return`${q.m}/${q.d}`};
+const enTpe=ts=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date(ts));
+const enSlot=k=>`${EN_DAY[Math.floor(k/100)-1]} ${k%100}:00`;
+const enAs=e=>!e.a_place?'':(e.a_date?`${enD(e.a_date)} ${e.a_hour}:00`:`매주 ${EN_DAY[e.a_dow-1]} ${e.a_hour}:00`)+' · '+EN_PL[e.a_place];
+const enRet=e=>e.ret==='verified'?2:e.ret==='self'?1:0;
+function enErr(e){const m=String(e?.message||e||'');
+ if(/slot taken/.test(m))return'그 시간에는 이미 다른 학생이 배정돼 있어요.';if(/day full/.test(m))return'그 요일(날)은 이미 하루 최대 인원이 찼어요. 기수 설정에서 하루 최대를 늘리거나 다른 요일로 배정해 주세요.';
+ if(/bad hour/.test(m))return'수업 시간을 골라 주세요.';if(/need date/.test(m))return'한 번 레슨은 날짜를 골라 주세요.';if(/bad place/.test(m))return'장소를 골라 주세요.';
+ if(/not ready/.test(m))return'시간·장소를 먼저 배정해야 입금 확인을 할 수 있어요.';if(/unassign first/.test(m))return'한 번 레슨 ↔ 6회 과정으로 바꾸려면 먼저 배정을 취소해 주세요.';
+ if(/locked/.test(m))return'확정됐거나 취소된 신청은 바꿀 수 없어요.';if(/other active/.test(m))return'이 학생에게 이미 진행 중인 다른 신청이 있어요.';if(/bad status/.test(m))return'확정된 신청은 취소할 수 없어요. 환불이 필요하면 Supabase에서 직접 처리해 주세요.';
+ if(/duplicate key|course_terms_code/.test(m))return'같은 이름의 기수가 이미 있어요.';return errT(e)}
+async function enNotice(e,title,body){/* 그 학생 한 명에게만 보이는 '중요' 공지(60일). 언어판 상관없이 보이게 lang=all */
+ const{data,error}=await sb().from('notices').insert({title,body,kind:'important',audience:'some',lang:'all',status:'draft',visible_until:new Date(Date.now()+60*864e5).toISOString()}).select('id').single();if(error)throw error;
+ const{error:e2}=await sb().from('notice_targets').insert({notice_id:data.id,user_id:e.user_id});if(e2){await sb().from('notices').delete().eq('id',data.id);throw e2}/* 받는 사람을 못 넣으면 임시 공지를 남기지 않음 */
+ const{error:e3}=await sb().from('notices').update({status:'published'}).eq('id',data.id);if(e3)throw e3;return data.id}
+/* v1.16 폰 알림(웹 푸시)·이메일 — Edge Function 'notify'. 실패해도 공지는 이미 올라가 있음(앱 안 알림함) */
+async function ntfSend(nid,o){try{const{data,error}=await sb().functions.invoke('notify',{body:{action:'notice',notice:nid,push:o.push!==false,email:!!o.email,hash:o.hash||'home'}});if(error)throw error;return ntfTxt(data,o)}
+ catch(e){console.warn(e);return' (폰·이메일 알림은 보내지 못했어요 — 앱 안 알림함에는 올라갔어요)'}}
+function ntfTxt(d,o){if(!d)return'';if(d.already)return' (이 공지는 이미 폰·이메일 알림을 보냈어요)';let s='';
+ if(o.push!==false)s+=` · 폰 알림 ${d.push_sent}대${d.people&&!d.push_sent?'(알림을 켠 학생이 없어요)':''}`;
+ if(o.email)s+=d.email_note==='off'?' · 이메일 알림은 꺼져 있어요(동의서 결정 전)':d.email_note==='no_key'?' · 이메일은 아직 설정 전이라 못 보냈어요':` · 이메일 ${d.email_sent}명`+(d.email_note==='too_many'?'(한 번에 80명까지)':/^send_fail/.test(d.email_note||'')?'(보내기 실패 — 잠시 뒤 다시)':'');return s}
+function enFirst(T0,dow){/* 6회 과정 첫 수업 날짜 = 개강일부터 그 요일 첫날(쉬는 기간이면 건너뜀) */
+ const s=new Date(T0.class_start+'T00:00:00Z');for(let i=0;i<60;i++){const d=new Date(s.getTime()+i*864e5),k=d.toISOString().slice(0,10),w=(d.getUTCDay()+6)%7+1;
+  if(w===dow&&!(T0.break_start&&k>=T0.break_start&&k<=T0.break_end))return k}return T0.class_start}
+function enTplAssign(e,T0,a){const zh=e.locale==='zh-TW',pl=a.place,addr=pl==='online'?(zh?'（視訊連結會在上課前傳給您）':'(화상 링크는 수업 전에 보내 드려요)'):(zh?'－'+EN_ADDRZ:' — '+EN_ADDR);
+ const per=zh?`（${enDs(T0.class_start)} ～ ${enDs(T0.class_end)}${T0.break_start?`，${enDs(T0.break_start)} ～ ${enDs(T0.break_end)} 休息`:''}）`:` (${enDs(T0.class_start)} ~ ${enDs(T0.class_end)}${T0.break_start?`, ${enDs(T0.break_start)} ~ ${enDs(T0.break_end)} 쉼`:''})`;
+ const when=e.plan==='single'?(zh?`${enD(a.date,1)} ${a.hour}:00（單堂 50 分鐘）`:`${enD(a.date)} ${a.hour}:00 (한 번 레슨 50분)`):(zh?`每週${EN_DAYZ[a.dow-1]} ${a.hour}:00${per}`:`매주 ${EN_DAY[a.dow-1]}요일 ${a.hour}:00${per}`);
+ const pay=String(T0.pay_info||'').trim();
+ return zh?{title:'排課通知｜一對一歌唱課',body:`${e.name} 您好，您的上課時間排好了。\n\n・上課：${when}\n・地點：${EN_PLZ[pl]}${addr}\n・金額：NT$${(+e.price).toLocaleString('en-US')}\n\n請匯款（轉帳・LINE PAY・信用卡）後，到 App「一對一歌唱課報名」頁面輸入帳號後五碼。${pay?'\n\n'+pay:''}\n\n有任何問題請用 LINE 聯絡：musiclynn`}
+ :{title:'1:1 보컬 레슨 배정 안내',body:`${e.name}님, 수업 시간이 정해졌어요.\n\n· 수업: ${when}\n· 장소: ${EN_PL[pl]}${addr}\n· 금액: NT$${(+e.price).toLocaleString('en-US')}\n\n입금(계좌이체·LINE PAY·카드) 후 앱 '1:1 보컬 레슨 수강신청' 화면에 계좌 끝 5자리를 적어 주세요.${pay?'\n\n'+pay:''}\n\n문제가 있으면 LINE musiclynn으로 연락해 주세요.`}}
+function enTplConfirm(e,T0,r){const zh=e.locale==='zh-TW',single=e.plan==='single';
+ const when=single?(zh?`${enD(e.a_date,1)} ${e.a_hour}:00・${EN_PLZ[e.a_place]}`:`${enD(e.a_date)} ${e.a_hour}:00 · ${EN_PL[e.a_place]}`):(zh?`每週${EN_DAYZ[e.a_dow-1]} ${e.a_hour}:00・${EN_PLZ[e.a_place]}`:`매주 ${EN_DAY[e.a_dow-1]}요일 ${e.a_hour}:00 · ${EN_PL[e.a_place]}`);
+ const first=single?'':(zh?`\n・第一堂：${enD(enFirst(T0,e.a_dow),1)}`:`\n· 첫 수업: ${enD(enFirst(T0,e.a_dow))}`);
+ const app=r.app_until?(zh?`\n・App 聲音訓練：可以用到 ${enD(r.app_until,1)}`:`\n· 앱 발성 훈련: ${enD(r.app_until)}까지`):'';
+ return zh?{title:'報名完成｜一對一歌唱課',body:`${e.name} 您好，已確認收到匯款，報名完成！\n\n・上課：${when}${first}${app}\n\n有任何問題請用 LINE 聯絡：musiclynn`}
+ :{title:'1:1 보컬 레슨 신청 완료',body:`${e.name}님, 입금을 확인했어요. 신청이 끝났어요!\n\n· 수업: ${when}${first}${app}\n\n문제가 있으면 LINE musiclynn으로 연락해 주세요.`}}
+
+async function vEnroll(v){loading(v);
+ const{data:D,error}=await sb().rpc('enroll_admin',{p_term:T.enT||null});if(error){v.innerHTML=`<p class="amsg err">${esc(enErr(error))}</p>`;return}
+ T.enD=D;const T0=D.term;if(T.enEdit)return vEnTerm(v,T.enEdit==='new'?null:T0);
+ if(!T0){v.innerHTML=`<p class="amsg">아직 기수가 없어요.</p><div class="earBtns lft"><button type="button" class="pri" id="enNew">새 기수 만들기</button></div>`;$('#enNew').onclick=()=>{T.enEdit='new';render()};return}
+ T.enT=T0.id;if(T.enSel){const e=D.rows.find(r=>r.id===T.enSel);if(e)return vEnDetail(v,e,T0);T.enSel=null}
+ const R=D.rows,act=R.filter(r=>r.status!=='cancelled'),F=T.enF||'all',cell=T.enCell||null,H=T0.hours||[];
+ const cnt={};act.filter(r=>r.status!=='confirmed').forEach(r=>(r.slots||[]).forEach(k=>cnt[k]=(cnt[k]||0)+1));
+ const taken={};act.filter(r=>EN_ACT.includes(r.status)&&r.plan!=='single'&&r.a_dow).forEach(r=>taken[r.a_dow*100+r.a_hour]=r);
+ const perDay=[1,2,3,4,5,6,7].map(d=>act.filter(r=>EN_ACT.includes(r.status)&&r.plan!=='single'&&r.a_dow===d).length),mx=Math.max(1,...Object.values(cnt));
+ let list=R.filter(r=>F==='all'?r.status!=='cancelled':r.status===F);if(cell)list=list.filter(r=>(r.slots||[]).includes(cell));
+ list.sort((a,b)=>enRet(b)-enRet(a)||String(a.created_at).localeCompare(String(b.created_at)));
+ const dl=enTpe(T0.deadline),open=T0.accepting;
+ v.innerHTML=`<div class="ac"><div class="lrow"><b>${esc(T0.code)}</b><span class="pill${open?' ok':''}">${open?'신청 받는 중':'신청 닫힘'}</span>${D.terms.length>1?`<select id="enTerm" aria-label="기수 고르기">${D.terms.map(x=>`<option value="${esc(x.id)}"${x.id===T0.id?' selected':''}>${esc(x.code)}</option>`).join('')}</select>`:''}</div>
+ <p class="acMeta">수업 ${enD(T0.class_start)} ~ ${enD(T0.class_end)}${T0.break_start?` · 쉼 ${enD(T0.break_start)} ~ ${enD(T0.break_end)}`:''} · 마감 ${enD(dl)} 23:59(대만) · 하루 최대 ${T0.cap_per_day}명 · 재수강 ${won(T0.price_old)} / 신규 ${won(T0.price_new)} / 한 번 ${won(T0.price_single)}</p>
+ <div class="earBtns lft"><button type="button" class="sm" id="enSet">기수 설정</button><button type="button" class="sm" id="enNew">새 기수</button><button type="button" class="sm" id="enCsv">CSV 내보내기</button></div></div>
+ <div class="tgrid"><div><span>신청</span><b>${act.length}명</b></div><div><span>기존생(확인·본인 표시)</span><b>${act.filter(r=>r.ret==='verified').length} · ${act.filter(r=>r.ret==='self').length}</b></div><div><span>한 번 레슨</span><b>${act.filter(r=>r.plan==='single').length}명</b></div><div><span>입금 확인 필요</span><b class="${act.some(r=>r.status==='paid_reported')?'amb':''}">${act.filter(r=>r.status==='paid_reported').length}명</b></div><div><span>확정</span><b>${act.filter(r=>r.status==='confirmed').length}명</b></div></div>
+ <h4 class="h4">요일별 배정 (6회 과정, 하루 최대 ${T0.cap_per_day}명)</h4><div class="enDays">${perDay.map((n,i)=>`<div class="${n>=T0.cap_per_day?'full':''}"><span>${EN_DAY[i]}</span><b>${n}/${T0.cap_per_day}</b></div>`).join('')}</div>
+ <h4 class="h4">희망 시간 지도 <small class="acMeta">숫자 = 그 시간이 된다는 학생 수(확정 제외) · 아래 민트 줄 = 이미 배정 · 누르면 그 시간 학생만</small></h4>
+ <table class="enHeat"><thead><tr><th class="h"></th>${EN_DAY.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${H.map(h=>`<tr><th class="h">${h}:00</th>${[1,2,3,4,5,6,7].map(d=>{const k=d*100+h,n=cnt[k]||0,tk=taken[k];return`<td><button type="button" data-k="${k}" class="${tk?'tk':''}" aria-pressed="${cell===k}" aria-label="${EN_DAY[d-1]} ${h}:00 희망 ${n}명${tk?', 배정 '+esc(tk.name):''}" style="background:${n?`color-mix(in srgb,var(--acc) ${Math.round(12+43*n/mx)}%,var(--card))`:'var(--soft)'}">${n||''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>
+ ${cell?`<p class="acMeta">${enSlot(cell)}이 되는 학생 ${list.length}명 <button type="button" class="sm" id="enCellX">전체 보기</button></p>`:''}
+ <div class="seg" role="group" id="enF">${[['all','전체'],['applied','배정 대기'],['waitlist','대기 명단'],['assigned','입금 기다림'],['paid_reported','입금 확인 필요'],['confirmed','확정'],['cancelled','취소']].map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${F===k}">${l}</button>`).join('')}</div>
+ ${list.length?`<ul class="acList">${list.map(r=>`<li class="go" tabindex="0" role="button" data-id="${esc(r.id)}"><div class="lrow"><b>${esc(r.name)}</b>${r.ret==='verified'?'<span class="pill ok">기존생</span>':r.ret==='self'?'<span class="pill new">기존생? 확인 필요</span>':''}<span class="pill">${EN_PLAN[r.plan]}</span><span class="pill${r.status==='paid_reported'?' new':r.status==='confirmed'?' ok':''}">${EN_ST[r.status]}</span></div>
+  <p class="acMeta">${r.a_place?esc(enAs(r)):`희망 ${(r.slots||[]).length}칸 · ${EN_PL[r.place_pref]||''}`} · ${r.locale==='zh-TW'?'번체판':'한국어판'} · 신청 ${esc(fmtD(r.created_at))}${r.user_id?'':' · 계정 삭제됨'}</p></li>`).join('')}</ul>`:'<p class="acMeta">해당하는 신청이 없어요.</p>'}`;
+ const op=id=>{T.enSel=id;render()};
+ v.querySelectorAll('.acList li').forEach(li=>{li.onclick=()=>op(li.dataset.id);li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op(li.dataset.id)}}});
+ $('#enF').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.enF=b.dataset.f;render()};
+ v.querySelector('.enHeat').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=+b.dataset.k;T.enCell=T.enCell===k?null:k;render()};
+ if($('#enCellX'))$('#enCellX').onclick=()=>{T.enCell=null;render()};
+ if($('#enTerm'))$('#enTerm').onchange=e=>{T.enT=e.target.value;T.enCell=null;render()};
+ $('#enSet').onclick=()=>{T.enEdit='cur';render()};$('#enNew').onclick=()=>{T.enEdit='new';render()};
+ $('#enCsv').onclick=()=>{const q=x=>{let v=String(x??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},/* 학생이 쓴 칸이 =·+·-·@로 시작하면 엑셀이 수식으로 실행 → 앞에 ' */hd=['신청일','이름','LINE','화면','방안','금액','기존생','상태','단계','선호 장소','가능한 시간','배정','끝 5자리','고치고 싶은 점','배경','영상'];
+  const rows=R.slice().sort((a,b)=>enRet(b)-enRet(a)||String(a.created_at).localeCompare(String(b.created_at))).map(r=>[fmtD(r.created_at),r.name,r.line_id,r.locale==='zh-TW'?'번체':'한국어',EN_PLAN[r.plan],r.price,r.ret==='verified'?'확인':r.ret==='self'?'본인 표시':'',EN_ST[r.status],EN_LV[r.level]||'',EN_PL[r.place_pref]||'',(r.slots||[]).slice().sort((a,b)=>a-b).map(enSlot).join(' / '),enAs(r),r.pay_last5||'',r.improve,r.background,r.video_url]);
+  const csv='﻿'+[hd,...rows].map(r=>r.map(q).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`수강신청_${T0.code.replace(/[^\w#-]+/g,'')}_${enTpe(Date.now())}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}}
+
+function vEnDetail(v,e,T0){const zh=e.locale==='zh-TW',single=e.plan==='single',canAs=['applied','waitlist','assigned','paid_reported'].includes(e.status)&&!!e.user_id,H=T0.hours||[];
+ const rows=T.enD.rows.filter(r=>r.id!==e.id&&EN_ACT.includes(r.status));
+ const dayN=d=>rows.filter(r=>r.plan!=='single'&&r.a_dow===d).length,wish=new Set(e.slots||[]);
+ const byDay=[1,2,3,4,5,6,7].map(d=>[d,(e.slots||[]).filter(k=>Math.floor(k/100)===d).map(k=>k%100).sort((a,b)=>a-b)]).filter(x=>x[1].length);
+ const w0=(e.slots||[]).slice().sort((a,b)=>a-b).find(k=>!rows.some(r=>r.plan!=='single'&&r.a_dow*100+r.a_hour===k)&&dayN(Math.floor(k/100))<T0.cap_per_day)||(e.slots||[])[0]||110;
+ const A={dow:e.a_dow||Math.floor(w0/100),hour:e.a_hour||w0%100,date:e.a_date||'',place:e.a_place||(e.place_pref&&e.place_pref!=='any'?e.place_pref:'')};
+ const vid=/^https:\/\/\S+$/.test(e.video_url||'')?`<a href="${esc(e.video_url)}" target="_blank" rel="noopener noreferrer">${esc(e.video_url)}</a>`:esc(e.video_url||'');
+ v.innerHTML=`<div class="earBtns lft"><button type="button" class="sm" id="enBack">← 목록</button></div>
+ <div class="ac"><div class="lrow"><h3 style="margin:0">${esc(e.name)}</h3><span class="pill">${EN_ST[e.status]}</span><span class="acMeta">${zh?'번체판':'한국어판'}</span></div>
+ <dl class="enKv"><dt>방안</dt><dd>${EN_PLAN[e.plan]} ${won(e.price)}</dd><dt>기존생</dt><dd>${e.ret==='verified'?'확인됨':e.ret==='self'?'학생이 기존생이라고 표시 — 확인해 주세요':'아님(앱 판단)'}${e.ret_mark===true?' · 선생님 표시: 기존생':e.ret_mark===false?' · 선생님 표시: 아님':''}${e.old_used&&e.plan==='old'?' · ⚠ 재수강 할인을 이미 쓴 학생':''}</dd>
+ <dt>LINE ID</dt><dd>${esc(e.line_id)}</dd>${e.prof_name&&e.prof_name!==e.name?`<dt>계정 이름</dt><dd>${esc(e.prof_name)}</dd>`:''}<dt>단계</dt><dd>${EN_LV[e.level]||''}</dd><dt>선호 장소</dt><dd>${EN_PL[e.place_pref]||''}</dd>
+ <dt>가능한 시간</dt><dd>${byDay.map(([d,hs])=>`${EN_DAY[d-1]} ${hs.map(h=>h+'시').join(', ')}`).join('\n')||'–'}</dd>
+ <dt>고치고 싶은 점</dt><dd>${esc(e.improve)}</dd>${e.background?`<dt>배운 경험</dt><dd>${esc(e.background)}</dd>`:''}${e.video_url?`<dt>영상</dt><dd>${vid}</dd>`:''}
+ <dt>결석 규정</dt><dd>${e.absence_ok?'읽었음':'–'}</dd><dt>신청</dt><dd>${esc(fmtD(e.created_at))}</dd>${e.a_place?`<dt>배정</dt><dd><b>${esc(enAs(e))}</b></dd>`:''}
+ ${e.pay_last5?`<dt>계좌 끝 5자리</dt><dd><b>${esc(e.pay_last5)}</b> (${esc(fmtD(e.pay_reported_at))})</dd>`:''}${e.app_until?`<dt>앱 이용</dt><dd>${enD(e.app_until)}까지</dd>`:''}</dl>
+ ${e.user_id?`<div class="earBtns lft"><span class="acMeta">기존생인가요?</span><button type="button" class="sm" data-rt="1" aria-pressed="${e.ret_mark===true}">맞음</button><button type="button" class="sm" data-rt="0" aria-pressed="${e.ret_mark===false}">아님</button><button type="button" class="sm" data-rt="" aria-pressed="${e.ret_mark==null}">모름(앱이 판단)</button></div>`:''}
+ ${!['confirmed','cancelled'].includes(e.status)?`<label class="fld">방안 바꾸기<select id="enPlan">${Object.entries(EN_PLAN).map(([k,l])=>`<option value="${k}"${e.plan===k?' selected':''}>${l} ${won(T0['price_'+k])}</option>`).join('')}</select></label>`:''}
+ <p class="amsg" id="tMsg"></p></div>
+ ${canAs?`<div class="ac"><h3>${e.a_place?'배정 바꾸기':'시간·장소 배정'}</h3>
+ ${single?`<label class="fld">날짜<input type="date" id="enDt" value="${esc(A.date)}"></label>`:`<label class="fld">요일<select id="enDw">${[1,2,3,4,5,6,7].map(d=>`<option value="${d}"${A.dow===d?' selected':''}>${EN_DAY[d-1]}요일 (${dayN(d)}/${T0.cap_per_day}명)${byDay.some(x=>x[0]===d)?' · 학생 가능':''}</option>`).join('')}</select></label>`}
+ <label class="fld">시간<select id="enHr">${H.map(h=>`<option value="${h}"${A.hour===h?' selected':''}>${h}:00</option>`).join('')}</select></label><p class="acMeta" id="enFit"></p>
+ <label class="fld">장소<select id="enPl"><option value="">고르기…</option>${['dx','cks','online'].map(p=>`<option value="${p}"${A.place===p?' selected':''}>${EN_PL[p]}</option>`).join('')}</select></label>
+ <label class="chk"><input type="checkbox" id="enNt" checked><span>학생에게 알림 보내기 (학생 화면 종 · 이 학생만)</span></label><p class="amsg err" id="enNtOld" hidden>알림 내용을 고친 뒤 시간·장소를 바꿨어요. 알림 속 날짜·시간·장소가 맞는지 확인해 주세요. <button type="button" class="sm" id="enNtRe">초안 다시 만들기</button></p>
+ <div id="enNtW"><label class="fld">알림 제목<input type="text" id="enNtT" maxlength="120"></label><label class="fld">알림 내용 <small class="acMeta">${zh?'번체판 학생 — 번체로 보내요':'한국어판 학생'} · 정확한 주소는 여기에만 적어요(웹에는 안 올라감)</small><textarea id="enNtB" rows="11" maxlength="4000"></textarea></label></div>
+ <div class="earBtns lft"><button type="button" class="pri" id="enAs">${e.a_place?'배정 바꾸기':'배정하기'}</button></div><p class="amsg" id="enAsMsg"></p></div>`:''}
+ ${['assigned','paid_reported'].includes(e.status)&&!e.user_id?'<div class="ac"><h3>입금 확인</h3><p class="acMeta">계정이 삭제된 학생이라 앱에서 입금 확인을 할 수 없어요. 환불·정리는 Supabase에서 직접 해 주세요.</p></div>':''}
+ ${['assigned','paid_reported'].includes(e.status)&&e.user_id?`<div class="ac"><h3>입금 확인</h3>${e.plan==='old'&&e.ret!=='verified'?'<p class="amsg err">⚠ 재수강 할인(13,800)인데 기존생 확인이 아직 안 됐어요. 위에서 기존생 여부·방안을 먼저 확인해 주세요.</p>':''}<p class="acMeta">${e.pay_last5?`학생이 보낸 계좌 끝 5자리: <b>${esc(e.pay_last5)}</b>. 통장·LINE PAY 내역과 맞는지 확인해 주세요.`:'학생이 아직 끝 5자리를 안 보냈어요. 다른 방법으로 입금을 확인했다면 그대로 눌러도 돼요.'} ${single?'한 번 레슨은 앱 이용이 열리지 않아요.':'누르면 개강일(오늘이 개강일보다 늦으면 오늘)부터 3개월 동안 앱(회원 기능)을 쓸 수 있게 기록되고 1:1 레슨생으로 표시돼요.'}</p>
+ <label class="chk"><input type="checkbox" id="enCfN" checked><span>학생에게 '신청 완료' 알림 보내기 (앱 알림함 + 폰 알림${T.settings?.notify_email_on===true?' + 이메일':''})</span></label>
+ <div class="earBtns lft"><button type="button" class="pri" id="enCf">입금 확인 · ${won(e.price)}</button></div><p class="amsg" id="enCfMsg"></p></div>`:''}
+ <div class="earBtns lft">${['applied','assigned','paid_reported'].includes(e.status)?'<button type="button" class="sm" data-st="waitlist">대기 명단으로</button>':''}${['assigned','paid_reported','waitlist'].includes(e.status)?'<button type="button" class="sm" data-st="applied">배정 취소(배정 대기로)</button>':''}${e.status==='cancelled'&&e.user_id?'<button type="button" class="sm" data-st="applied">다시 살리기</button>':''}${!['confirmed','cancelled'].includes(e.status)?'<button type="button" class="sm" data-st="cancelled">신청 취소</button>':''}</div>`;
+ $('#enBack').onclick=()=>{T.enSel=null;render()};
+ const reload=async(m)=>{render();if(m)setTimeout(()=>msg(m,2),400)};
+ v.querySelectorAll('[data-rt]').forEach(b=>b.onclick=async()=>{const val=b.dataset.rt===''?null:b.dataset.rt==='1';const{error}=await sb().rpc('enroll_set_returning',{p_user:e.user_id,p_val:val});if(error)return msg(enErr(error),1);
+  reload(val===false&&e.plan==='old'?(['applied','waitlist'].includes(e.status)?'저장했어요. 재수강 할인 신청은 신규생 통합으로 바뀌었어요(학생에게 LINE으로 알려 주세요).':'저장했어요. 이미 배정된 신청이라 방안은 그대로예요 — 위 ‘방안 바꾸기’로 바꿔 주세요.'):'저장했어요.')});
+ if($('#enPlan'))$('#enPlan').onchange=async ev=>{const p=ev.target.value;if(!confirm(`${EN_PLAN[p]}(${won(T0['price_'+p])})으로 바꿀까요?`)){ev.target.value=e.plan;return}const{error}=await sb().rpc('enroll_set_plan',{p_id:e.id,p_plan:p});if(error){ev.target.value=e.plan;return msg(enErr(error),1)}reload('방안을 바꿨어요.')};
+ v.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{const s=b.dataset.st;if(s==='cancelled'&&!confirm(`${e.name}님의 신청을 취소할까요? (학생에게 자동 알림은 안 가요)`))return;
+  const{error}=await sb().rpc('enroll_set_status',{p_id:e.id,p_status:s});if(error)return msg(enErr(error),1);reload('바꿨어요. 필요하면 공지 탭이나 LINE으로 학생에게 알려 주세요.')});
+ if(canAs){let edited=false;const cur=()=>({dow:single?null:+$('#enDw').value,hour:+$('#enHr').value,date:single?$('#enDt').value:null,place:$('#enPl').value});
+  const fit=()=>{const a=cur(),k=(a.dow||0)*100+a.hour,clash=single?null:rows.find(r=>r.plan!=='single'&&r.a_dow===a.dow&&r.a_hour===a.hour);
+   $('#enFit').textContent=single?'':(clash?`⚠ 그 시간에는 ${clash.name}님이 배정돼 있어요.`:wish.has(k)?'✓ 학생이 된다고 한 시간이에요.':'학생이 고른 시간은 아니에요(LINE으로 확인해 주세요).');
+   if(edited)$('#enNtOld').hidden=false;/* 고친 초안은 덮어쓰지 않되, 바뀐 시간이 빠지지 않게 알림 */
+   if(!edited){$('#enNtOld').hidden=true;if(a.place&&(single?a.date:1)){const tp=enTplAssign(e,T0,a);$('#enNtT').value=tp.title;$('#enNtB').value=tp.body}else{$('#enNtT').value='';$('#enNtB').value=''}}};
+  fit();['#enDw','#enHr','#enPl','#enDt'].forEach(s=>{const el=$(s);if(el)el.onchange=fit});$('#enNtB').oninput=$('#enNtT').oninput=()=>{edited=true};$('#enNtRe').onclick=()=>{edited=false;fit()};
+  $('#enNt').onchange=()=>{$('#enNtW').hidden=!$('#enNt').checked};
+  $('#enAs').onclick=async()=>{const a=cur(),am=(x,err)=>KA.msg(x,err,'enAsMsg');if(!a.place)return am('장소를 골라 주세요.',1);if(single&&!a.date)return am('날짜를 골라 주세요.',1);
+   const send=$('#enNt').checked,tt=$('#enNtT').value.trim(),tb=$('#enNtB').value.trim();
+   if(send){if(!tt||!tb)return am('알림 제목·내용을 확인해 주세요.',1);if(tb.includes(EN_ADDR)||tb.includes(EN_ADDRZ))return am('알림 내용의 【 】 자리에 정확한 주소를 적어 주세요.',1);if(!$('#enNtOld').hidden&&!confirm('알림 내용을 고친 뒤 시간·장소를 바꿨어요. 알림 속 날짜·시간·장소가 맞나요?'))return}
+   $('#enAs').disabled=true;const{error}=await sb().rpc('enroll_assign',{p_id:e.id,p_dow:a.dow,p_hour:a.hour,p_date:a.date||null,p_place:a.place});
+   if(error){$('#enAs').disabled=false;return am(enErr(error),1)}
+   let nx='';if(send){let nid;try{nid=await enNotice(e,tt,tb)}catch(x){$('#enAs').disabled=false;return am('배정은 됐지만 알림을 못 보냈어요: '+errT(x)+' — 공지 탭에서 이 학생에게 따로 보내 주세요.',1)}nx=await ntfSend(nid,{email:T.settings?.notify_email_on===true,hash:'enroll'})}
+   reload(send?'배정하고 학생에게 알림을 보냈어요.'+nx:'배정했어요. (알림은 안 보냈어요)')}}
+ if($('#enCf'))$('#enCf').onclick=async()=>{const cm=(x,err)=>KA.msg(x,err,'enCfMsg');if(!confirm(`${e.name}님 ${won(e.price)} 입금을 확인할까요?${single?'':' 앱 3개월 이용이 열려요.'}`))return;
+  $('#enCf').disabled=true;const{data:r,error}=await sb().rpc('enroll_confirm',{p_id:e.id});if(error){$('#enCf').disabled=false;return cm(enErr(error),1)}
+  let nx='';if($('#enCfN').checked){const tp=enTplConfirm(e,T0,r||{});let nid;try{nid=await enNotice(e,tp.title,tp.body)}catch(x){return cm('확정은 됐지만 알림을 못 보냈어요: '+errT(x),1)}nx=await ntfSend(nid,{email:T.settings?.notify_email_on===true,hash:'enroll'})}
+  reload('입금을 확인했어요.'+(single?'':' 앱 이용이 열렸어요.')+nx)}}
+
+function vEnTerm(v,T0){const N=!T0,x=T0||{code:'',class_start:'',class_end:'',break_start:'',break_end:'',deadline:'',price_old:13800,price_new:14400,price_single:3000,cap_per_day:5,open:false};
+ const inp=(id,l,type,val,extra='')=>`<label class="fld">${l}<input type="${type}" id="${id}" value="${esc(val??'')}"${extra}></label>`;
+ v.innerHTML=`<div class="earBtns lft"><button type="button" class="sm" id="enBack">← 수강신청</button></div><div class="ac"><h3>${N?'새 기수 만들기':esc(x.code)+' 설정'}</h3>
+ ${inp('etC','기수 이름 (예: VFV #17)','text',x.code,' maxlength="40"')}${inp('etS','수업 시작','date',x.class_start)}${inp('etE','수업 끝','date',x.class_end)}
+ ${inp('etBs','쉬는 기간 시작 (없으면 비움)','date',x.break_start)}${inp('etBe','쉬는 기간 끝','date',x.break_end)}${inp('etD','신청 마감 (그날 23:59, 대만 시간)','date',x.deadline?enTpe(x.deadline):'')}
+ ${inp('etPo','기존생 재수강 가격 (NT$)','number',x.price_old,' min="0" step="100"')}${inp('etPn','신규생 가격 (NT$)','number',x.price_new,' min="0" step="100"')}${inp('etPs','한 번 레슨 가격 (NT$)','number',x.price_single,' min="0" step="100"')}${inp('etCap','하루 최대 인원','number',x.cap_per_day,' min="1" max="11"')}
+ <label class="chk"><input type="checkbox" id="etO"${x.open?' checked':''}><span>신청 받기 (켜 두면 마감일까지 학생이 신청할 수 있어요)</span></label>
+ <label class="fld">학생에게 보이는 입금 안내 (계좌·LINE PAY·카드 방법)<textarea id="etPay" rows="5" maxlength="2000" placeholder="예) 계좌이체: (은행·지점) (계좌번호) (예금주)\nLINE PAY: …\n카드: …">${esc(x.pay_info||'')}</textarea></label>
+ <p class="acMeta">입금 안내는 시간이 배정된 학생에게만 보여요(4단계 화면·배정 알림 초안). 수업 주소는 여기 적지 말고 배정 알림에만 적어 주세요. 학생 화면 첫 카드·방문자 안내의 날짜·가격(index.html ENROLL_UNTIL·cat_enroll_d, enroll.js TERM0)은 새 기수 때 코드에서 바꿔야 해요.</p>
+ <div class="earBtns lft"><button type="button" class="pri" id="etSave">저장</button></div><p class="amsg" id="tMsg"></p></div>`;
+ $('#enBack').onclick=()=>{T.enEdit=null;render()};
+ $('#etSave').onclick=async()=>{const g=id=>$('#'+id).value.trim(),n=id=>Math.round(+$('#'+id).value);
+  const p={id:N?null:x.id,code:g('etC'),class_start:g('etS'),class_end:g('etE'),break_start:g('etBs'),break_end:g('etBe'),deadline:g('etD')?g('etD')+'T23:59:59+08:00':'',price_old:n('etPo'),price_new:n('etPn'),price_single:n('etPs'),cap_per_day:n('etCap'),open:$('#etO').checked,pay_info:$('#etPay').value.trim()};
+  if(!p.code||!p.class_start||!p.class_end||!p.deadline)return msg('기수 이름·수업 시작·끝·마감을 채워 주세요.',1);if(p.class_end<p.class_start)return msg('수업 끝이 시작보다 앞이에요.',1);
+  if(!!p.break_start!==!!p.break_end||(p.break_start&&p.break_end<p.break_start))return msg('쉬는 기간은 시작·끝을 함께, 끝이 시작 뒤로 적어 주세요.',1);
+  if(!(p.cap_per_day>=1&&p.cap_per_day<=11)||[p.price_old,p.price_new,p.price_single].some(z=>!(z>=0)))return msg('가격·하루 최대 인원을 확인해 주세요.',1);
+  $('#etSave').disabled=true;const{data:id,error}=await sb().rpc('enroll_term_save',{p});if(error){$('#etSave').disabled=false;return msg(enErr(error),1)}
+  T.enT=id;T.enEdit=null;render()}}
 
 window.KWT={open:async()=>{P.hidden=false;$('#tView').innerHTML='<p class="amsg">불러오는 중…</p>';$('#tClose').focus();await loadNames();render()}};
 })();
