@@ -480,14 +480,14 @@ function enTplAssign(e,T0,a){const zh=e.locale==='zh-TW',pl=a.place,addr=pl==='o
  const per=zh?`（${enDs(T0.class_start)} ～ ${enDs(T0.class_end)}${T0.break_start?`，${enDs(T0.break_start)} ～ ${enDs(T0.break_end)} 休息`:''}）`:` (${enDs(T0.class_start)} ~ ${enDs(T0.class_end)}${T0.break_start?`, ${enDs(T0.break_start)} ~ ${enDs(T0.break_end)} 쉼`:''})`;
  const when=e.plan==='single'?(zh?`${enD(a.date,1)} ${a.hour}:00（單堂 50 分鐘）`:`${enD(a.date)} ${a.hour}:00 (한 번 레슨 50분)`):(zh?`每週${EN_DAYZ[a.dow-1]} ${a.hour}:00${per}`:`매주 ${EN_DAY[a.dow-1]}요일 ${a.hour}:00${per}`);
  const pay=String(T0.pay_info||'').trim();
- return zh?{title:'排課通知｜一對一歌唱課',body:`${e.name} 您好，您的上課時間排好了。\n\n・上課：${when}\n・地點：${EN_PLZ[pl]}${addr}\n・金額：NT$${(+e.price).toLocaleString('en-US')}\n\n請匯款（轉帳・LINE PAY・信用卡）後，到 App「一對一歌唱課報名」頁面輸入帳號後五碼。${pay?'\n\n'+pay:''}\n\n有任何問題請用 LINE 聯絡：musiclynn`}
- :{title:'1:1 보컬 레슨 배정 안내',body:`${e.name}님, 수업 시간이 정해졌어요.\n\n· 수업: ${when}\n· 장소: ${EN_PL[pl]}${addr}\n· 금액: NT$${(+e.price).toLocaleString('en-US')}\n\n입금(계좌이체·LINE PAY·카드) 후 앱 '1:1 보컬 레슨 수강신청' 화면에 계좌 끝 5자리를 적어 주세요.${pay?'\n\n'+pay:''}\n\n문제가 있으면 LINE musiclynn으로 연락해 주세요.`}}
+ return zh?{title:'排課通知｜一對一歌唱課',body:`${e.name} 您好，您的上課時間排好了。\n\n・上課：${when}\n・地點：${EN_PLZ[pl]}${addr}\n・金額：NT$${(+e.price).toLocaleString('en-US')}\n\n請匯款（轉帳・LINE PAY）後，到網站「一對一歌唱課報名」頁面輸入帳號後五碼。${pay?'\n\n'+pay:''}\n\n有任何問題請私訊老師的 Instagram：@v_for_musical`}
+ :{title:'1:1 보컬 레슨 배정 안내',body:`${e.name}님, 수업 시간이 정해졌어요.\n\n· 수업: ${when}\n· 장소: ${EN_PL[pl]}${addr}\n· 금액: NT$${(+e.price).toLocaleString('en-US')}\n\n입금(계좌이체·LINE PAY) 후 웹사이트 '1:1 보컬 레슨 수강신청' 화면에 계좌 끝 5자리를 적어 주세요.${pay?'\n\n'+pay:''}\n\n문제가 있으면 Instagram @v_for_musical 메시지로 연락해 주세요.`}}
 function enTplConfirm(e,T0,r){const zh=e.locale==='zh-TW',single=e.plan==='single';
  const when=single?(zh?`${enD(e.a_date,1)} ${e.a_hour}:00・${EN_PLZ[e.a_place]}`:`${enD(e.a_date)} ${e.a_hour}:00 · ${EN_PL[e.a_place]}`):(zh?`每週${EN_DAYZ[e.a_dow-1]} ${e.a_hour}:00・${EN_PLZ[e.a_place]}`:`매주 ${EN_DAY[e.a_dow-1]}요일 ${e.a_hour}:00 · ${EN_PL[e.a_place]}`);
  const first=single?'':(zh?`\n・第一堂：${enD(enFirst(T0,e.a_dow),1)}`:`\n· 첫 수업: ${enD(enFirst(T0,e.a_dow))}`);
- const app=r.app_until?(zh?`\n・App 聲音訓練：可以用到 ${enD(r.app_until,1)}`:`\n· 앱 발성 훈련: ${enD(r.app_until)}까지`):'';
- return zh?{title:'報名完成｜一對一歌唱課',body:`${e.name} 您好，已確認收到匯款，報名完成！\n\n・上課：${when}${first}${app}\n\n有任何問題請用 LINE 聯絡：musiclynn`}
- :{title:'1:1 보컬 레슨 신청 완료',body:`${e.name}님, 입금을 확인했어요. 신청이 끝났어요!\n\n· 수업: ${when}${first}${app}\n\n문제가 있으면 LINE musiclynn으로 연락해 주세요.`}}
+ const app=r.app_until?(zh?`\n・自主訓練網站：可以免費使用到 ${enD(r.app_until,1)}`:`\n· 자율 훈련 웹사이트: ${enD(r.app_until)}까지 무료 이용`):'';
+ return zh?{title:'報名完成｜一對一歌唱課',body:`${e.name} 您好，已確認收到匯款，報名完成！\n\n・上課：${when}${first}${app}\n\n有任何問題請私訊老師的 Instagram：@v_for_musical`}
+ :{title:'1:1 보컬 레슨 신청 완료',body:`${e.name}님, 입금을 확인했어요. 신청이 끝났어요!\n\n· 수업: ${when}${first}${app}\n\n문제가 있으면 Instagram @v_for_musical 메시지로 연락해 주세요.`}}
 
 async function vEnroll(v){loading(v);
  const{data:D,error}=await sb().rpc('enroll_admin',{p_term:T.enT||null});if(error){v.innerHTML=`<p class="amsg err">${esc(enErr(error))}</p>`;return}
@@ -586,7 +586,7 @@ function vEnTerm(v,T0){const N=!T0,x=T0||{code:'',class_start:'',class_end:'',br
  ${inp('etBs','쉬는 기간 시작 (없으면 비움)','date',x.break_start)}${inp('etBe','쉬는 기간 끝','date',x.break_end)}${inp('etD','신청 마감 (그날 23:59, 대만 시간)','date',x.deadline?enTpe(x.deadline):'')}
  ${inp('etPo','기존생 재수강 가격 (NT$)','number',x.price_old,' min="0" step="100"')}${inp('etPn','신규생 가격 (NT$)','number',x.price_new,' min="0" step="100"')}${inp('etPs','한 번 레슨 가격 (NT$)','number',x.price_single,' min="0" step="100"')}${inp('etCap','하루 최대 인원','number',x.cap_per_day,' min="1" max="11"')}
  <label class="chk"><input type="checkbox" id="etO"${x.open?' checked':''}><span>신청 받기 (켜 두면 마감일까지 학생이 신청할 수 있어요)</span></label>
- <label class="fld">학생에게 보이는 입금 안내 (계좌·LINE PAY·카드 방법)<textarea id="etPay" rows="5" maxlength="2000" placeholder="예) 계좌이체: (은행·지점) (계좌번호) (예금주)\nLINE PAY: …\n카드: …">${esc(x.pay_info||'')}</textarea></label>
+ <label class="fld">학생에게 보이는 입금 안내 (계좌·LINE PAY 방법)<textarea id="etPay" rows="5" maxlength="2000" placeholder="예) 계좌이체: (은행·지점) (계좌번호) (예금주)\nLINE PAY: …">${esc(x.pay_info||'')}</textarea></label>
  <p class="acMeta">입금 안내는 시간이 배정된 학생에게만 보여요(4단계 화면·배정 알림 초안). 수업 주소는 여기 적지 말고 배정 알림에만 적어 주세요. 학생 화면 첫 카드·방문자 안내의 날짜·가격(index.html ENROLL_UNTIL·cat_enroll_d, enroll.js TERM0)은 새 기수 때 코드에서 바꿔야 해요.</p>
  <div class="earBtns lft"><button type="button" class="pri" id="etSave">저장</button></div><p class="amsg" id="tMsg"></p></div>`;
  $('#enBack').onclick=()=>{T.enEdit=null;render()};

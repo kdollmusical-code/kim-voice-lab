@@ -9,13 +9,13 @@
 const ZH=document.documentElement.lang.startsWith('zh');
 /* 방문자에게 보여 줄 기수 안내(로그인하면 서버 값으로 바뀜). 선생님이 가격·날짜를 바꾸면 여기도 맞출 것 */
 const TERM0={code:'VFV #16',class_start:'2027-01-25',class_end:'2027-03-26',break_start:'2027-02-01',break_end:'2027-02-14',deadline:'2027-01-15T23:59:59+08:00',price_old:13800,price_new:14400,price_single:3000,hours:[10,11,12,13,14,15,16,17,18,19,20],accepting:true};
-const HELP_LINE='musiclynn';/* 계획서(Kim 2026-12-09): '문제가 있으면 LINE musiclynn으로 연락' */
+const HELP_IG='@v_for_musical';/* Kim 2026-12-11: LINE musiclynn 안내를 없애고 문의는 Instagram 메시지로 */
 /*EL{*/const EL={
 ko:{head:"1:1 보컬 레슨 수강신청",steps:["방안","시간·장소","정보","확인"],stepAria:"4단계 중 {n}단계: {s}",
  termT:"1:1 보컬 레슨",termP:"수업 {s} ~ {e}",termBr:" ({bs} ~ {be} 쉼)",termD:"신청 마감 {d} · 신청이 많으면 기존생 먼저",
  welcome:"다시 만나서 반가워요! 기존생이라 재수강 할인이 적용돼요.",
- p_old:"기존생 재수강",p_oldD:"1:1 레슨 6회 + 앱 발성 훈련 3개월 · 한 사람 한 번",p_new:"신규생 통합 과정",p_newD:"1:1 레슨 6회 + 앱 발성 훈련 3개월 · 정가 NT$18,000",
- oneQ:"한 번만 받아 보고 싶나요?",p_single:"한 번 레슨",p_singleD:"50분 1회 · 앱 이용 미포함 · 날짜는 선생님과 따로 정해요",
+ p_old:"기존생 재수강",p_oldD:"1:1 레슨 6회 + 자율 훈련 웹사이트 3개월 무료 이용 · 한 사람 한 번",p_new:"신규생 통합 과정",p_newD:"1:1 레슨 6회 + 자율 훈련 웹사이트 3개월 무료 이용 · 정가 NT$18,000",
+ oneQ:"한 번만 받아 보고 싶나요?",p_single:"한 번 레슨",p_singleD:"50분 1회 · 웹사이트 이용 미포함 · 날짜는 선생님과 따로 정해요",
  selfOld:"기존생인데 재수강 할인이 안 보여요",selfOldOn:"재수강 방안을 보여 드렸어요. 선생님이 기존생인지 확인한 뒤 적용되고, 아니면 신규생 방안으로 바뀌어요.",selfTag:"선생님 확인 필요",
  oldUsed:"재수강 할인은 한 사람에 한 번이라 이미 쓰셨어요.",
  next:"다음",nextP:"다음 · {p}",prev:"이전",
@@ -34,24 +34,24 @@ ko:{head:"1:1 보컬 레슨 수강신청",steps:["방안","시간·장소","정�
  st_applied:"시간 배정 중",st_waitlist:"대기 명단",st_assigned:"배정 완료 · 입금 기다리는 중",st_paid_reported:"입금 확인 중",st_confirmed:"신청 완료",st_cancelled:"취소됨",
  sumPlan:"방안",sumSlots:"가능한 시간",slotsSum:"{n}개 ({f} 등)",sumPlace:"선호 장소",sumPeriod:"수업 기간",sumAs:"수업 시간",
  asW:"매주 {d}요일 {h} · {p}",asD:"{date} {h} · {p}",
- nextH:"앞으로",n1:"{d} 마감 뒤 선생님이 시간과 장소를 정해 앱으로 알려 드려요. 신청이 많으면 기존생 먼저예요.",n2:"알림을 받으면 입금(계좌이체·LINE PAY·카드)하고 여기에 계좌 끝 5자리를 적어 주세요.",n3:"입금이 확인되면 개강일({s}, 그 뒤에 확인되면 확인한 날)부터 3개월 동안 앱 발성 훈련을 쓸 수 있어요.",n3s:"입금이 확인되면 신청이 끝나요(한 번 레슨은 앱 이용 미포함).",
+ nextH:"앞으로",n1:"{d} 마감 뒤 선생님이 시간과 장소를 정해 웹사이트 알림으로 알려 드려요. 신청이 많으면 기존생 먼저예요.",n2:"알림을 받으면 입금(계좌이체·LINE PAY)하고 여기에 계좌 끝 5자리를 적어 주세요.",n3:"입금이 확인되면 개강일({s}, 그 뒤에 확인되면 확인한 날)부터 3개월 동안 자율 훈련 웹사이트를 무료로 쓸 수 있어요.",n3s:"입금이 확인되면 신청이 끝나요(한 번 레슨은 웹사이트 이용 미포함).",
  payH:"입금할 금액 {p}",payNone:"입금 방법은 선생님의 배정 알림에 적혀 있어요.",
  last5:"계좌 끝 5자리",last5Ph:"계좌 끝 5자리 (배정 알림을 받은 뒤 적어요)",last5Btn:"끝 5자리 보내기",last5Ok:"받았어요! 선생님이 입금을 확인하면 알려 드려요.",last5Bad:"숫자 5개를 적어 주세요.",last5Now:"보낸 끝 5자리: {n} · 선생님이 확인 중이에요. 바꾸려면 다시 적어 보내세요.",
- confP:"신청이 끝났어요! 선생님이 입금을 확인했어요.",appUntil:"앱 발성 훈련은 {d}까지 쓸 수 있어요.",
+ confP:"신청이 끝났어요! 선생님이 입금을 확인했어요.",appUntil:"자율 훈련 웹사이트는 {d}까지 무료로 쓸 수 있어요.",
  waitP:"지금은 자리가 다 찼어요. 대기 명단에 올렸고, 자리가 나면 선생님이 알려 드려요.",cancP:"이 신청은 취소됐어요.",
  edit:"신청 내용 고치기",cancel:"신청 취소",cancelAsk:"이 신청을 취소할까요? 마감 전이면 다시 신청할 수 있어요.",cancelled:"신청을 취소했어요.",reapply:"다시 신청하기",
- home:"처음으로",help:"신청하다가 막히면 LINE으로 선생님께 연락해 주세요: {id}",
- closedH:"신청이 마감됐어요",closedP:"신청은 {d}에 마감됐어요. 수업을 원하면 LINE으로 선생님께 연락해 주세요.",noTerm:"지금 열린 수강신청이 없어요.",
+ home:"처음으로",help:"신청하다가 막히면 Instagram 메시지로 선생님께 연락해 주세요: {id}",
+ closedH:"신청이 마감됐어요",closedP:"신청은 {d}에 마감됐어요. 수업을 원하면 Instagram @v_for_musical 메시지로 선생님께 연락해 주세요.",noTerm:"지금 열린 수강신청이 없어요.",
  gateH:"로그인하면 바로 신청할 수 있어요",gateP:"신청하려면 먼저 회원 가입이 필요해요(이메일로 가입). 로그인하면 내 정보가 자동으로 채워지고, 기존생은 재수강 할인이 바로 보여요.",gateGo:"가입 · 로그인",gateC:"동의 화면 열기",
  loading:"불러오는 중…",loadFail:"서버에 연결하지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.",retry:"다시 시도",retTag:"기존생",
- e_closed:"신청이 마감됐어요.",e_locked:"선생님이 이미 시간을 배정해서 고칠 수 없어요. 바꾸려면 LINE으로 선생님께 연락해 주세요.",e_old_used:"재수강 할인은 한 사람에 한 번이라 이미 쓰셨어요. 신규생 방안을 골라 주세요.",e_not_returning:"재수강 방안은 기존생만 고를 수 있어요.",
+ e_closed:"신청이 마감됐어요.",e_locked:"선생님이 이미 시간을 배정해서 고칠 수 없어요. 바꾸려면 Instagram @v_for_musical 메시지로 선생님께 연락해 주세요.",e_old_used:"재수강 할인은 한 사람에 한 번이라 이미 쓰셨어요. 신규생 방안을 골라 주세요.",e_not_returning:"재수강 방안은 기존생만 고를 수 있어요.",
  e_need_video:"신규생 방안은 영상 링크가 필요해요.",e_bad_video:"영상 링크는 https:// 로 시작해야 해요.",e_bad_slots:"시간을 하나 이상 골라 주세요.",e_bad_line:"LINE ID를 적어 주세요.",e_bad_name:"이름을 적어 주세요.",
  e_bad_improve:"고치고 싶은 점을 적어 주세요.",e_need_absence:"결석 규정에 체크해 주세요.",e_bad_place:"장소를 골라 주세요.",e_bad_plan:"방안을 골라 주세요.",e_members:"먼저 로그인하고 동의해 주세요.",e_any:"보내지 못했어요. 다시 시도해 주세요."},
 zh:{head:"一對一歌唱課報名",steps:["方案","時間・地點","資料","確認"],stepAria:"第 {n} 步，共 4 步：{s}",
  termT:"一對一歌唱課",termP:"上課 {s} ～ {e}",termBr:"（{bs} ～ {be} 休息）",termD:"報名截止 {d}｜人數多時舊生優先",
  welcome:"歡迎回來！您是舊生，可享續課優惠。",
- p_old:"舊生續課",p_oldD:"一對一 6 堂＋App 聲音訓練 3 個月｜每人限一次",p_new:"新生整合方案",p_newD:"一對一 6 堂＋App 聲音訓練 3 個月｜原價 NT$18,000",
- oneQ:"只想上一堂？",p_single:"單堂課",p_singleD:"一堂 50 分鐘｜不含 App 權限｜時間和老師另約",
+ p_old:"舊生續課",p_oldD:"一對一 6 堂＋自主訓練網站免費使用 3 個月｜每人限一次",p_new:"新生整合方案",p_newD:"一對一 6 堂＋自主訓練網站免費使用 3 個月｜原價 NT$18,000",
+ oneQ:"只想上一堂？",p_single:"單堂課",p_singleD:"一堂 50 分鐘｜不含網站使用權限｜時間和老師另約",
  selfOld:"我是舊生，但沒有看到續課優惠",selfOldOn:"已顯示續課方案。老師確認您是舊生後才適用；如果不是，會改成新生方案。",selfTag:"待老師確認",
  oldUsed:"續課優惠每人限一次，您已經使用過了。",
  next:"下一步",nextP:"下一步｜{p}",prev:"上一步",
@@ -70,17 +70,17 @@ zh:{head:"一對一歌唱課報名",steps:["方案","時間・地點","資料","
  st_applied:"排課中",st_waitlist:"候補中",st_assigned:"排課完成・等您匯款",st_paid_reported:"確認匯款中",st_confirmed:"報名完成",st_cancelled:"已取消",
  sumPlan:"方案",sumSlots:"可上課",slotsSum:"{n} 個時段（{f} 等）",sumPlace:"地點偏好",sumPeriod:"上課期間",sumAs:"上課時間",
  asW:"每週{d} {h}・{p}",asD:"{date} {h}・{p}",
- nextH:"接下來",n1:"{d} 報名截止後，老師會排好時間和地點，在 App 通知您。人數多時舊生優先。",n2:"收到通知後匯款（轉帳・LINE PAY・信用卡），在這裡輸入帳號後五碼。",n3:"確認匯款後，從開課日（{s}；若在開課後才確認，則從確認當天）起 3 個月可以使用 App 聲音訓練。",n3s:"確認匯款後就完成報名（單堂課不含 App 權限）。",
+ nextH:"接下來",n1:"{d} 報名截止後，老師會排好時間和地點，在網站上通知您。人數多時舊生優先。",n2:"收到通知後匯款（轉帳・LINE PAY），在這裡輸入帳號後五碼。",n3:"確認匯款後，從開課日（{s}；若在開課後才確認，則從確認當天）起可以免費使用自主訓練網站 3 個月。",n3s:"確認匯款後就完成報名（單堂課不含網站使用權限）。",
  payH:"匯款金額 {p}",payNone:"匯款方式寫在老師的排課通知裡。",
  last5:"帳號後五碼",last5Ph:"帳號後五碼（收到排課通知後再填）",last5Btn:"送出後五碼",last5Ok:"收到了！老師確認匯款後會通知您。",last5Bad:"請輸入 5 個數字。",last5Now:"已送出後五碼：{n}・老師確認中。要更改的話重新輸入再送出。",
- confP:"報名完成！老師已確認收到匯款。",appUntil:"App 聲音訓練可以用到 {d}。",
+ confP:"報名完成！老師已確認收到匯款。",appUntil:"自主訓練網站可以免費使用到 {d}。",
  waitP:"目前已額滿，您在候補名單上。有空位時老師會通知您。",cancP:"這份報名已取消。",
  edit:"修改報名內容",cancel:"取消報名",cancelAsk:"要取消這份報名嗎？截止前可以再重新報名。",cancelled:"已取消報名。",reapply:"重新報名",
- home:"回到首頁",help:"報名遇到問題？請用 LINE 聯絡老師：{id}",
- closedH:"報名已截止",closedP:"報名已在 {d} 截止。想上課的話，請用 LINE 聯絡老師。",noTerm:"目前沒有開放報名的課程。",
+ home:"回到首頁",help:"報名遇到問題？請私訊老師的 Instagram：{id}",
+ closedH:"報名已截止",closedP:"報名已在 {d} 截止。想上課的話，請私訊老師的 Instagram（@v_for_musical）。",noTerm:"目前沒有開放報名的課程。",
  gateH:"登入後就能報名",gateP:"報名需要先加入會員（用電子郵件就可以）。登入後會自動帶入您的資料，舊生也會直接看到續課優惠。",gateGo:"加入・登入",gateC:"打開同意頁面",
  loading:"載入中…",loadFail:"無法連線到伺服器。請確認網路後再試一次。",retry:"再試一次",retTag:"舊生",
- e_closed:"報名已截止。",e_locked:"老師已經排課，不能再修改。需要更改請用 LINE 聯絡老師。",e_old_used:"續課優惠每人限一次，您已經使用過了，請選新生方案。",e_not_returning:"續課方案只開放給舊生。",
+ e_closed:"報名已截止。",e_locked:"老師已經排課，不能再修改。需要更改請私訊老師的 Instagram（@v_for_musical）。",e_old_used:"續課優惠每人限一次，您已經使用過了，請選新生方案。",e_not_returning:"續課方案只開放給舊生。",
  e_need_video:"新生方案需要附上影片連結。",e_bad_video:"影片連結要以 https:// 開頭。",e_bad_slots:"請至少選一個時段。",e_bad_line:"請填寫 LINE ID。",e_bad_name:"請填寫姓名。",
  e_bad_improve:"請寫下想改善的部分。",e_need_absence:"請勾選請假規定。",e_bad_place:"請選擇地點。",e_bad_plan:"請選擇方案。",e_members:"請先登入並完成個資同意。",e_any:"沒有送出成功，請再試一次。"}
 };/*}EL*/
@@ -196,7 +196,7 @@ function gateV(loggedIn){const w=wrap();if(!w)return;
  w.innerHTML=`${termBox()}${plansRO()}<div class="enCard"><h3>${t('gateH')}</h3><p>${t('gateP')}</p><div class="enBtns"><button type="button" class="pri" id="enGate">${loggedIn?t('gateC'):t('gateGo')}</button></div></div>${helpLine()}`;
  $('#enGate').onclick=()=>ACC()?ACC().open():($('#accBtn')&&$('#accBtn').click())}
 function plansRO(){const T=term();return`<div class="enCard"><p><b>${t('p_old')}</b> ${won(T.price_old)}<br><small>${t('p_oldD')}</small></p><p><b>${t('p_new')}</b> ${won(T.price_new)}<br><small>${t('p_newD')}</small></p><p><b>${t('p_single')}</b> ${won(T.price_single)}<br><small>${t('p_singleD')}</small></p></div>`}
-const helpLine=()=>`<p class="enHelp">${esc(t('help',{id:HELP_LINE}))}</p>`;
+const helpLine=()=>`<p class="enHelp">${esc(t('help',{id:HELP_IG}))}</p>`;
 function termBox(){const T=term();return`<div class="enTerm"><b>${esc(t('termT'))}</b><br><span>${esc(t('termP',{s:dShort(T.class_start),e:dShort(T.class_end)})+(T.break_start?t('termBr',{bs:dShort(T.break_start),be:dShort(T.break_end)}):''))}<br>${esc(t('termD',{d:dS(twDate(T.deadline))}))}</span></div>`}
 const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
 
