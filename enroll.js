@@ -166,6 +166,7 @@ if(!$('#enroll-css')){const st=document.createElement('style');st.id='enroll-css
 .enPay{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.55;margin:8px 0}
 .enBtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.enBtns button{min-height:44px}
 .enHelp{font-size:13px;color:var(--mut);text-align:center;margin:14px 0 0}
+.enHelp a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}.enHelp a:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
 `;document.head.appendChild(st)}
 
 /* ---------- 들어오기·나가기 ---------- */
@@ -196,7 +197,8 @@ function gateV(loggedIn){const w=wrap();if(!w)return;
  w.innerHTML=`${termBox()}${plansRO()}<div class="enCard"><h3>${t('gateH')}</h3><p>${t('gateP')}</p><div class="enBtns"><button type="button" class="pri" id="enGate">${loggedIn?t('gateC'):t('gateGo')}</button></div></div>${helpLine()}`;
  $('#enGate').onclick=()=>ACC()?ACC().open():($('#accBtn')&&$('#accBtn').click())}
 function plansRO(){const T=term();return`<div class="enCard"><p><b>${t('p_old')}</b> ${won(T.price_old)}<br><small>${t('p_oldD')}</small></p><p><b>${t('p_new')}</b> ${won(T.price_new)}<br><small>${t('p_newD')}</small></p><p><b>${t('p_single')}</b> ${won(T.price_single)}<br><small>${t('p_singleD')}</small></p></div>`}
-const helpLine=()=>`<p class="enHelp">${esc(t('help',{id:HELP_IG}))}</p>`;
+const HELP_URL='https://ig.me/m/v_for_musical';/* 레슨 문의 카드와 같은 주소 — 누르면 Instagram 메시지 창(Kim 2026-12-11) */
+const helpLine=()=>`<p class="enHelp">${esc(t('help',{id:'\u0001'})).replace('\u0001',`<a href="${HELP_URL}" target="_blank" rel="noopener">${esc(HELP_IG)}</a>`)}</p>`;
 function termBox(){const T=term();return`<div class="enTerm"><b>${esc(t('termT'))}</b><br><span>${esc(t('termP',{s:dShort(T.class_start),e:dShort(T.class_end)})+(T.break_start?t('termBr',{bs:dShort(T.break_start),be:dShort(T.break_end)}):''))}<br>${esc(t('termD',{d:dS(twDate(T.deadline))}))}</span></div>`}
 const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
 
