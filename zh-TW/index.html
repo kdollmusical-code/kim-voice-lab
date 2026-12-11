@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
+<script>(function(){var K='kw-lang',ko=document.documentElement.lang==='ko';
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('#langSw a');if(a)try{localStorage.setItem(K,a.lang==='ko'?'ko':'zh')}catch(x){}},true);
+try{var v=localStorage.getItem(K);if(!ko){if(!v)localStorage.setItem(K,'zh');return}
+if(v==='ko'||!/^https?:$/.test(location.protocol)||!/\/(index\.html)?$/.test(location.pathname))return;
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+if(v==='zh'||(!v&&/^zh/i.test(navigator.language||'')))location.replace(new URL('zh-TW/',location.origin+location.pathname).href+location.search+location.hash);else if(!v)localStorage.setItem(K,'ko')}catch(x){}})();</script>
 <title>金仁馨工作坊 發聲分析</title>
 
 
@@ -571,6 +578,7 @@ main section[hidden]{display:none}
  <label class="earHide"><input type="checkbox" id="earHide" checked> 隱藏音名・只看樂譜唱</label>
  <div class="earRange" id="earSpdW" hidden><label><span>旋律播放速度</span> <select id="earSpd"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label></div>
  <div class="earCard">
+  <div class="earHow"><b>這樣練習</b><ol id="earHow"></ol></div>
   <p class="earQ" id="earQ">按「聽題目」開始</p>
   <p class="earT" id="earT">–</p>
   <svg class="earStaff" id="earStaff" role="img" aria-label="題目樂譜" hidden></svg>
@@ -760,6 +768,8 @@ button.big{min-height:52px!important;padding:0 28px!important;font-size:17px!imp
 .earRange select,.fld input,.fld select{font:inherit;font-size:16px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;margin-left:6px}
 .earCard{background:var(--card);border-radius:24px;padding:20px;box-shadow:var(--shadow);text-align:center}
 .earQ{margin:0;color:var(--mut);font-size:15px}
+.earHow{background:var(--soft);border-radius:16px;padding:12px 16px;margin:0 auto 14px;max-width:520px;text-align:left;font-size:15px;line-height:1.6;color:var(--ink)}
+.earHow b{display:block;margin-bottom:4px}.earHow ol{margin:0;padding-left:1.4em}.earHow li{margin:2px 0}
 .earT{margin:6px 0 12px;font-size:clamp(44px,12vw,64px);font-weight:700;line-height:1.1}
 .specKey{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;color:var(--mut)}.specKey i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--paper),var(--amb),var(--red),var(--acc),var(--ink));box-shadow:inset 0 0 0 1px var(--line)}
 .earStaff{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 12px}.earStaff[hidden]{display:none}
@@ -1263,7 +1273,14 @@ function pcTip(){const C=pcCfg();if(PC.c.length<C.n)return'';const m=PC.c.reduce
 function pcHold(on){const t=performance.now();if(on){PC.hl=t;if(PC.hs==null)PC.hs=t;else if(!PC.hf&&t-PC.hs>=pcCfg().ms)PC.hf=true}else if(t-PC.hl>150){PC.hs=null;PC.hf=false}return PC.hf&&on}
 function earScore(ok){EAR.tries++;if(ok){EAR.right++;wuDone(2)}$('#earScore').textContent=`答對 ${EAR.right} / ${EAR.tries}`}
 
-function earMicUI(){const el=$('#earMicN');if(!el)return;el.hidden=EAR.mode==='listen'||EAR.mode==='chord'||mode==='live';if(mode==='live')el.querySelector('p').textContent='要開麥克風，才能知道唱得對不對'}
+
+const EHOW={match:['按「▶ 聽題目」，聽一個音。','按「● 開麥克風來評分」，並允許使用麥克風。','用「啊」把聽到的音拉長唱出來，畫面會馬上告訴您唱對了沒、偏高還是偏低。','唱對後，按「下一題」。'],
+interval:['按「▶ 聽題目」聽基準音，並看畫面上的音程名稱。','按「● 開麥克風來評分」，並允許使用麥克風。','先跟著唱基準音，再往上唱出那個音程的音。','唱對後，按「下一題」。'],
+melody:['按「▶ 聽題目」，把短旋律聽完。','按「● 開麥克風來評分」，並允許使用麥克風。','從第一個音開始依序唱，唱對一個音就會跳到下一個音。','唱完後，按「下一題」。'],
+listen:['按「▶ 聽題目」，聽兩個音。','從下方出現的答案按鈕中，選出兩個音之間的音程。不需要麥克風。','畫面會馬上告訴您對不對，按「下一題」繼續。'],
+chord:['按「▶ 聽題目」，聽和弦。','從下方出現的答案按鈕中，選出和弦的種類。不需要麥克風。','畫面會馬上告訴您對不對，按「下一題」繼續。']};
+function earHow(){const o=$('#earHow');if(o)o.innerHTML=(EHOW[EAR.mode]||EHOW.match).map((t,i)=>'<li>'+(i===1&&mode==='live'&&EAR.mode!=='listen'&&EAR.mode!=='chord'?'麥克風已開啟，直接唱就可以了。':t)+'</li>').join('')}
+function earMicUI(){earHow();const el=$('#earMicN');if(!el)return;el.hidden=EAR.mode==='listen'||EAR.mode==='chord'||mode==='live';if(mode==='live')el.querySelector('p').textContent='要開麥克風，才能知道唱得對不對'}
 $('#earMic').addEventListener('click',()=>{if(mode!=='live')startLive()});earMicUI();
 $('#earPlay').addEventListener('click',playQ);$('#earNext').addEventListener('click',()=>newQ());
 $('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(EAR.mode!==b.dataset.m)pcReset();EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));earMicUI();EAR.target=null;$('#earQ').textContent=EAR.mode==='listen'||EAR.mode==='chord'?'按「聽題目」後，下方會出現答案按鈕，選好就馬上知道對不對':'按「聽題目」開始';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen'||EAR.mode==='chord';$('#earOct').hidden=EAR.mode==='listen'||EAR.mode==='chord';$('#earSpdW').hidden=EAR.mode!=='melody';$('#earNext').classList.remove('pri');$('#rollFig').hidden=true;earStaff(null)});

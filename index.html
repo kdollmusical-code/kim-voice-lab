@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 언어 기억(2026-12-11, 학생 피드백 '번체로 쓰는데 자꾸 한국어로 바뀐다'): 주소 kdollmusical.com(한국어판)으로 들어와도 번체판을 쓰던 기기(kw-lang=zh)나 브라우저 언어가 중국어인 첫 방문은 zh-TW/로 보냄(쿼리·해시 유지 → 로그인 복귀·알림 링크도 그대로). 맨 아래 언어 전환을 누르면 그 언어를 기억. 한국어판에 머문 첫 방문은 ko로 기억(번체 주소를 한 번 열어 봐도 안 바뀜). 홈 화면 앱·file://(테스트)은 안 옮김 -->
+<script>(function(){var K='kw-lang',ko=document.documentElement.lang==='ko';
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('#langSw a');if(a)try{localStorage.setItem(K,a.lang==='ko'?'ko':'zh')}catch(x){}},true);
+try{var v=localStorage.getItem(K);if(!ko){if(!v)localStorage.setItem(K,'zh');return}
+if(v==='ko'||!/^https?:$/.test(location.protocol)||!/\/(index\.html)?$/.test(location.pathname))return;
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+if(v==='zh'||(!v&&/^zh/i.test(navigator.language||'')))location.replace(new URL('zh-TW/',location.origin+location.pathname).href+location.search+location.hash);else if(!v)localStorage.setItem(K,'ko')}catch(x){}})();</script>
 <title>金仁馨工作坊 발성 분석</title>
 <!-- 홈 화면 앱(v1.9, Kim 선택 'A 홈 화면 앱'·아이콘 'K 라벤더 바탕 흰 K'(Kim 브랜드 로고) 2026-12-07). 번체판은 빌드가 icons/ → ../icons/, 매니페스트는 zh-TW/manifest.webmanifest를 따로 만듦 -->
 <!-- 방문 수 통계(Kim 요청 2026-12-07): Cloudflare Web Analytics, 쿠키 없음·개인 식별 안 함. 토큰은 kdollmusical.com에서만 받아 주므로 그 주소에서만 불러옴(github.io·로컬 테스트에서는 요청 0). 비차단(동적으로 붙여 async, 화면을 막지 않음) -->
@@ -580,6 +587,7 @@ main section[hidden]{display:none}
  <label class="earHide"><input type="checkbox" id="earHide" checked> 음이름 숨기기 · 악보만 보고 부르기</label>
  <div class="earRange" id="earSpdW" hidden><label><span>선율 재생 속도</span> <select id="earSpd"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label></div>
  <div class="earCard">
+  <div class="earHow"><b>이렇게 해요</b><ol id="earHow"></ol></div>
   <p class="earQ" id="earQ">‘문제 듣기’를 눌러 시작해요</p>
   <p class="earT" id="earT">–</p>
   <svg class="earStaff" id="earStaff" role="img" aria-label="문제 악보" hidden></svg>
@@ -769,6 +777,8 @@ button.big{min-height:52px!important;padding:0 28px!important;font-size:17px!imp
 .earRange select,.fld input,.fld select{font:inherit;font-size:16px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;margin-left:6px}
 .earCard{background:var(--card);border-radius:24px;padding:20px;box-shadow:var(--shadow);text-align:center}
 .earQ{margin:0;color:var(--mut);font-size:15px}
+.earHow{background:var(--soft);border-radius:16px;padding:12px 16px;margin:0 auto 14px;max-width:520px;text-align:left;font-size:15px;line-height:1.6;color:var(--ink)}
+.earHow b{display:block;margin-bottom:4px}.earHow ol{margin:0;padding-left:1.4em}.earHow li{margin:2px 0}
 .earT{margin:6px 0 12px;font-size:clamp(44px,12vw,64px);font-weight:700;line-height:1.1}
 .specKey{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;color:var(--mut)}.specKey i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--paper),var(--amb),var(--red),var(--acc),var(--ink));box-shadow:inset 0 0 0 1px var(--line)}
 .earStaff{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 12px}.earStaff[hidden]{display:none}
@@ -1280,7 +1290,14 @@ function pcTip(){const C=pcCfg();if(PC.c.length<C.n)return'';const m=PC.c.reduce
 function pcHold(on){const t=performance.now();if(on){PC.hl=t;if(PC.hs==null)PC.hs=t;else if(!PC.hf&&t-PC.hs>=pcCfg().ms)PC.hf=true}else if(t-PC.hl>150){PC.hs=null;PC.hf=false}return PC.hf&&on}
 function earScore(ok){EAR.tries++;if(ok){EAR.right++;wuDone(2)}$('#earScore').textContent=`맞힌 문제 ${EAR.right} / ${EAR.tries}`}
 /* Kim 2026-12-07 '맞았는지 알 수 없잖아': 부르기 문제는 마이크가 꺼져 있으면 채점이 안 되는데 카드 안에 아무 표시가 없었음 → 카드 안에 마이크 켜기 */
-function earMicUI(){const el=$('#earMicN');if(!el)return;el.hidden=EAR.mode==='listen'||EAR.mode==='chord'||mode==='live';if(mode==='live')el.querySelector('p').textContent='마이크를 켜야 맞았는지 알려 줘요'}
+/* 단계 안내(2026-12-11, 학생 피드백 '무엇을 해야 하는지 안 알려 준다'): 문제 종류마다 할 일을 차례로 */
+const EHOW={match:['‘▶ 문제 듣기’를 눌러 음 하나를 들어요.','‘● 마이크 켜고 채점받기’를 눌러 마이크를 허용해요.','들은 음을 ‘아’로 길게 따라 불러요. 맞았는지, 높은지 낮은지 바로 알려 줘요.','맞히면 ‘다음 문제’를 눌러요.'],
+interval:['‘▶ 문제 듣기’를 눌러 기준음을 듣고, 화면에 나온 음정 이름을 봐요.','‘● 마이크 켜고 채점받기’를 눌러 마이크를 허용해요.','먼저 기준음을 따라 부르고, 이어서 그 음정만큼 위의 음을 불러요.','맞히면 ‘다음 문제’를 눌러요.'],
+melody:['‘▶ 문제 듣기’를 눌러 짧은 선율을 끝까지 들어요.','‘● 마이크 켜고 채점받기’를 눌러 마이크를 허용해요.','첫 음부터 차례로 불러요. 한 음이 맞으면 다음 음으로 넘어가요.','끝까지 부르면 ‘다음 문제’를 눌러요.'],
+listen:['‘▶ 문제 듣기’를 눌러 두 음을 들어요.','아래에 나오는 답 버튼에서 두 음 사이의 음정을 골라요. 마이크는 필요 없어요.','맞았는지 바로 알려 줘요. ‘다음 문제’를 눌러 이어 가요.'],
+chord:['‘▶ 문제 듣기’를 눌러 화음을 들어요.','아래에 나오는 답 버튼에서 화음 종류를 골라요. 마이크는 필요 없어요.','맞았는지 바로 알려 줘요. ‘다음 문제’를 눌러 이어 가요.']};
+function earHow(){const o=$('#earHow');if(o)o.innerHTML=(EHOW[EAR.mode]||EHOW.match).map((t,i)=>'<li>'+(i===1&&mode==='live'&&EAR.mode!=='listen'&&EAR.mode!=='chord'?'마이크가 켜져 있어요. 바로 부르면 돼요.':t)+'</li>').join('')}
+function earMicUI(){earHow();const el=$('#earMicN');if(!el)return;el.hidden=EAR.mode==='listen'||EAR.mode==='chord'||mode==='live';if(mode==='live')el.querySelector('p').textContent='마이크를 켜야 맞았는지 알려 줘요'}
 $('#earMic').addEventListener('click',()=>{if(mode!=='live')startLive()});earMicUI();
 $('#earPlay').addEventListener('click',playQ);$('#earNext').addEventListener('click',()=>newQ());
 $('#earMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(EAR.mode!==b.dataset.m)pcReset();EAR.mode=b.dataset.m;document.querySelectorAll('#earMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));earMicUI();EAR.target=null;$('#earQ').textContent=EAR.mode==='listen'||EAR.mode==='chord'?'‘문제 듣기’를 누르면 아래에 답 버튼이 나와요. 고르면 맞았는지 바로 알려 줘요':'‘문제 듣기’를 눌러 시작해요';$('#earT').textContent='–';$('#earChoices').innerHTML='';$('#earRes').textContent='';$('#earMeter').hidden=EAR.mode==='listen'||EAR.mode==='chord';$('#earOct').hidden=EAR.mode==='listen'||EAR.mode==='chord';$('#earSpdW').hidden=EAR.mode!=='melody';$('#earNext').classList.remove('pri');$('#rollFig').hidden=true;earStaff(null)});
