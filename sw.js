@@ -3,7 +3,7 @@
    drums.js·piano.js·music_config.js(?v=버전)·글꼴 파일: 저장본 먼저(정상 응답만 저장), 글꼴 CSS: 인터넷 먼저(버전이 바뀌면 주소가 달라져 새로 받음). 로그인·서버(Supabase·jsDelivr)는 건드리지 않음. */
 /* v1.16 알림(웹 푸시): '알림 받기'만 켠 기기는 sw.js?push로 등록 → 저장(캐시) 없이 알림만 받음(PUSH). 오프라인을 켜면 sw.js(전체) — 알림도 같이 받음 */
 const PUSH=new URL(self.location.href).searchParams.has('push');
-const C='kw-off-v3',CORE=['./','./zh-TW/','./drums.js?v=1','./piano.js?v=1','./music_config.js?v=1'];/* v3(v1.11): 발성기관 그림이 화면 안 SVG가 되어 예전 그림 파일은 안 받음(옛 저장본에서도 옮기지 않음), 음악 설정 music_config.js 추가 */
+const C='kw-off-v4',CORE=['./','./zh-TW/','./drums.js?v=1','./piano.js?v=2','./music_config.js?v=1'];/* v4(v1.24): 피아노를 원본 녹음으로 다시 만들어 piano.js?v=2. v3(v1.11): 발성기관 그림이 화면 안 SVG가 되어 예전 그림 파일은 안 받음(옛 저장본에서도 옮기지 않음), 음악 설정 music_config.js 추가 */
 self.addEventListener('install',()=>self.skipWaiting());
 /* 새 버전으로 넘어갈 때(C 숫자를 올렸을 때): 옛 저장본을 새 저장본으로 옮기고(버전이 바뀐 소리·그림 파일은 빼고), 빠진 CORE만 받은 뒤 옛것을 지움.
    이 sw는 '오프라인에서도 쓰기'를 켠 기기에서만 등록되므로 여기서 받는 것은 켠 기기뿐. 받기 실패는 넘어감(다음에 인터넷 될 때 화면을 열면 채워짐) */

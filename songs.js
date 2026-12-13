@@ -131,7 +131,7 @@ const GRV={swing:{b:[[0,1,'r'],[1,1,'3'],[2,1,'5'],[3,1,'a']],p:[[0,1.3,.9],[1.5
 const chAt=(X,bi,pos)=>{const b=X.chords[bi]||[];let c=b[0];b.forEach(x=>{if(x.pos<=pos+1e-6)c=x});return c};
 const nextCh=(X,bi,pos)=>{const b=X.chords[bi]||[];for(const x of b)if(x.pos>pos+1e-6)return x;for(let k=1;k<=X.nBars;k++){const nb=X.chords[(bi+k)%X.nBars];if(nb&&nb.length)return nb[0]}return null};
 async function start(){if(RUN||!V||V.starting)return;V.starting=1;const tok=++TOK,v=V,b=$('#sgGo');let c;msg('');
- let pn=true;try{c=await K.actx();if(tok!==TOK)return;if(b)b.textContent=T('load');await K.drumsLoad(c);pn=await K.pianoReady(c,6000)}catch(e){if(tok===TOK){v.starting=0;K.soundIdle();btn();msg(T('fail'))}return}
+ let pn=true;try{c=await K.actx();if(tok!==TOK)return;if(b)b.textContent=T('load');await K.drumsLoad(c);pn=await K.pianoReady(c,6000)}catch(e){if(tok===TOK){v.starting=0;K.soundIdle();btn();msg(e&&e.message==='audio'?'':T('fail'))}return}
  if(tok!==TOK||V!==v)return;v.starting=0;if(document.body.dataset.cat!=='sty'||!document.body.contains(v.w)){K.soundIdle();return btn()}
  if(!pn)msg(T('nopn'));const St=v.St,X=v.X,nb=X.nb,bd=60/K.sBpm(St),I=K.sInfo(St),sw=St.sub===3,mg=c.createGain();mg.gain.value=.9;mg.connect(c.destination);
  const T0=c.currentTime+.15+nb*bd;for(let k=0;k<nb;k++)K.tick(c,T0-(nb-k)*bd,k===0?2:1);
