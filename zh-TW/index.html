@@ -32,7 +32,7 @@ if(!d.nofont){[['preconnect','https://fonts.googleapis.com'],['preconnect','http
 return d})();</script>
 <style>
 
-:root{color-scheme:light dark;--fb:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Apple SD Gothic Neo","Noto Sans KR","Microsoft JhengHei",sans-serif;--ft:"Noto Serif TC","Noto Serif KR","Songti TC",serif;--bg:light-dark(#f7f6fc,#17132a);--paper:light-dark(#ffffff,#221c3a);--ink:light-dark(#2c2444,#f1ecfa);--mut:light-dark(#65617b,#b3aec9);--line:light-dark(#ece9f8,#342c55);--grid:light-dark(#f3f1fa,#2a2346);--card:light-dark(#ffffff,#221c3a);--soft:light-dark(#eae4ff,#2c2550);--acc:light-dark(#6348e4,#a996ff);--red:light-dark(#b8432c,#f29a87);--teal:light-dark(#1b7459,#5fd1b0);--amb:light-dark(#b97a12,#f0b44c);--onc:light-dark(#fff,#17132a);--shadow:0 6px 24px -8px light-dark(rgba(50,41,77,.14),rgba(0,0,0,.4));--bgG:light-dark(#f1ecff,#221b40);--heroB:light-dark(#ddd4fe,#3a3166);--heroIn:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.06));--heroInB:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1));--pill:light-dark(rgba(221,213,254,.7),rgba(61,52,112,.85));--plum:light-dark(#32294d,#eae4ff);--onplum:light-dark(#fff,#1e1830);--p1:#eeeafe;--p2:#e3f3fd;--p3:#e0f7f0;--p4:#fde9ee;--artBg:light-dark(transparent,#f4f1ff);--icInk:#32294d}
+:root{color-scheme:light dark;--fb:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--ft:"Noto Serif TC","Songti TC",serif;--fq:var(--ft);--fh:var(--ft);--fhw:700;--bg:light-dark(#f7f6fc,#17132a);--paper:light-dark(#ffffff,#221c3a);--ink:light-dark(#2c2444,#f1ecfa);--mut:light-dark(#65617b,#b3aec9);--line:light-dark(#ece9f8,#342c55);--grid:light-dark(#f3f1fa,#2a2346);--card:light-dark(#ffffff,#221c3a);--soft:light-dark(#eae4ff,#2c2550);--acc:light-dark(#6348e4,#a996ff);--red:light-dark(#b8432c,#f29a87);--teal:light-dark(#1b7459,#5fd1b0);--amb:light-dark(#b97a12,#f0b44c);--onc:light-dark(#fff,#17132a);--shadow:0 6px 24px -8px light-dark(rgba(50,41,77,.14),rgba(0,0,0,.4));--bgG:light-dark(#f1ecff,#221b40);--heroB:light-dark(#ddd4fe,#3a3166);--heroIn:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.06));--heroInB:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1));--pill:light-dark(rgba(221,213,254,.7),rgba(61,52,112,.85));--plum:light-dark(#32294d,#eae4ff);--onplum:light-dark(#fff,#1e1830);--p1:#eeeafe;--p2:#e3f3fd;--p3:#e0f7f0;--p4:#fde9ee;--artBg:light-dark(transparent,#f4f1ff);--icInk:#32294d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fb);overflow-x:clip}
@@ -908,7 +908,7 @@ body.hasPlayer .copy{padding-bottom:96px}
 .qh span{flex:1;font-weight:700;color:var(--acc)}
 .qh button{min-height:36px;padding:0 12px;font-size:13px;box-shadow:none;background:var(--card)}
 #qClose{width:36px;padding:0;justify-content:center;font-size:18px}
-.q{margin:6px 0 4px;font:400 18px/1.6 var(--ft);color:var(--ink);text-wrap:pretty}
+.q{margin:6px 0 4px;font:400 18px/1.6 var(--fq);color:var(--ink);text-wrap:pretty}
 .qa{margin:0;font-size:13px;color:var(--mut)}
 </style>
 <style id="skin-c4">
@@ -923,8 +923,8 @@ body[data-cat=home] #helpBtn{padding:0 12px}body[data-cat=home] #helpBtn::before
 body[data-cat=home] #helpBtn::after,button.hmToday::after,.hmPills button::after{content:"";position:absolute;inset:6px 0;border-radius:99px;background:var(--soft);z-index:-1}
 .wuBan,.hmHero{border:1px solid var(--heroB);border-radius:28px;padding:14px}
 .hmIn{background:var(--heroIn);border:1px solid var(--heroInB);border-radius:18px;padding:14px}
-.wuBan h2{margin:4px 0 2px;font-weight:700;line-height:1.2}
-.wuBan h2,.pgT{font-family:var(--ft)}
+.wuBan h2{margin:4px 0 2px;font-weight:var(--fhw);line-height:1.2}
+.wuBan h2,.pgT{font-family:var(--fh)}
 button.hmToday{margin:-6px 0;padding:0 12px;color:var(--ink)}button.hmToday::before{content:"🕒";margin-right:6px}button.hmToday::after{background:var(--pill)}
 .hmHr{display:flex;align-items:center;gap:10px}.hmHr .wuSub{flex:1;margin:0}
 .hmArt{flex:none;width:112px;padding:4px;border-radius:14px;background:var(--artBg)}.hmArt svg{display:block;width:100%;height:auto}
