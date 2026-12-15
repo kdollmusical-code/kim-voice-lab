@@ -10,6 +10,9 @@
 (function(){
 'use strict';
 const ZH=document.documentElement.lang.startsWith('zh');
+/* 공유 영상·멜로디 악보 글꼴(Kim 2026-12-15): 번체판만 새 글씨체 — 제목 명조·나머지 기기 기본 고딕(앱의 --ft/--fb와 같음). 제목에 한글이 있으면 Gowun Dodum */
+const FN=ZH?{b:'"Noto Serif TC","Songti TC",serif',t:'"Noto Serif TC","Songti TC","Gowun Dodum",serif',f:'system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'}
+ :{b:'"LXGW WenKai TC","Noto Serif TC",serif',t:'"Gowun Dodum","LXGW WenKai TC","Noto Sans KR","Noto Sans TC",sans-serif',f:'"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif'};
 const ME_SRC=(document.currentScript&&document.currentScript.src)||location.href;/* 앱 아이콘(K 로고) 주소 — 번체판도 board.js 옆 icons/ */
 const SEP=ZH?'・':' · ',QM=ZH?'？':'?',PO=ZH?'（':' (',PC=ZH?'）':')';/* 코드에서 이어 붙이는 문장부호도 번체는 전각 */
 /*BL{*/const BL={
@@ -338,7 +341,7 @@ function mlFin(P,hop,t0){const F=P.length;
 function mlAt(M,now){let a=0,b=M.notes.length-1;while(a<=b){const c=(a+b)>>1,q=M.notes[c];if(q.e<now)a=c+1;else if(q.s>now)b=c-1;else return q}return null}
 /* 그리기 — 카드(k=1, 화면 토큰 색)와 인스타 영상(k≈2, 라이트 색 고정)이 같이 씀 */
 function mlDraw(cx,X,Y,W,H,M,now,C,k,span){const kn=Math.abs(M.k||0),cl=kn?(50+kn*8)*k:40*k,xa=X+cl+(W-cl)*.3,pps=(W-cl)/span,xT=t=>xa+(t-now)*pps,t0=now-(xa-X-cl)/pps,t1=now+(X+W-xa)/pps;
- const hs=Math.round(H*.5),gp=6*k,hr=H-hs-gp,yr=Y+hs+gp,cur=mlAt(M,now),F=`"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif`,AF=`"Apple Symbols","Noto Music","Segoe UI Symbol","Noto Sans Symbols 2",${F}`;
+ const hs=Math.round(H*.5),gp=6*k,hr=H-hs-gp,yr=Y+hs+gp,cur=mlAt(M,now),F=FN.f,AF=`"Apple Symbols","Noto Music","Segoe UI Symbol","Noto Sans Symbols 2",${F}`;
  const col=q=>q===cur?C.acc:q.e<now?C.teal:C.ink,vis=M.notes.filter(q=>q.e>=t0-.2&&q.s<=t1);
  const rr=(x,y,w,h,r)=>{shRR(cx,x,y,w,h,Math.min(r,w/2,h/2))};
  /* 오선 */
@@ -516,7 +519,7 @@ function shRR(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y
 const shG=s=>{try{if(window.Intl&&Intl.Segmenter){if(!B.seg)B.seg=new Intl.Segmenter(undefined,{granularity:'grapheme'});return[...B.seg.segment(s)].map(x=>x.segment)}}catch(e){}return[...s]};/* 이모지·국기·피부색이 쪼개지지 않게 글자 묶음 단위(검토자) */
 const shSW=(cx,s,sp)=>{const a=shG(s);return cx.measureText(s).width+sp*Math.max(0,a.length-1)};
 function shSp(cx,s,x,y,sp){if(sp&&shSW(cx,s,sp)>560)sp=0;if(!sp){cx.textAlign='center';cx.fillText(s,x,y);return cx.measureText(s).width}const a=shG(s),w=a.reduce((n,c)=>n+cx.measureText(c).width,0)+sp*Math.max(0,a.length-1);let q=x-w/2;cx.textAlign='left';a.forEach(c=>{cx.fillText(c,q,y);q+=cx.measureText(c).width+sp});cx.textAlign='center';return w}
-function shDraw(cx,p,prog,el,playing){const W=720,H=1280,S=B.sh||{},th=S.sty==='C'?'C':'A',T=SHT[th],BF='"LXGW WenKai TC","Noto Serif TC",serif',TF='"Gowun Dodum","LXGW WenKai TC","Noto Sans KR","Noto Sans TC",sans-serif',F='"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif';
+function shDraw(cx,p,prog,el,playing){const W=720,H=1280,S=B.sh||{},th=S.sty==='C'?'C':'A',T=SHT[th],BF=FN.b,TF=FN.t,F=FN.f;
  const E=S.ml!==false&&ML[p.id],M=E&&E.st==='ok'?E.M:null;
  cx.drawImage(shBack(th),0,0);cx.textBaseline='alphabetic';cx.textAlign='center';
  const nk=S.nick!==false&&p.nick,meta=(nk?p.nick+'  ·  ':'')+t('g_'+p.genre);
@@ -545,7 +548,7 @@ function shDraw(cx,p,prog,el,playing){const W=720,H=1280,S=B.sh||{},th=S.sty==='
 const HANG=/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/;
 function shFonts(p){try{if(!document.fonts||!document.fonts.load||!p)return Promise.resolve();const s=(p.title||'')+(p.nick||'')+t('g_'+p.genre)+'金仁馨工作坊';
  if(HANG.test(s)&&!(window.KW_DIAG&&KW_DIAG.nofont)&&!document.querySelector('link[data-kwgd]')&&!document.querySelector('link[href*="Gowun"]')){const l=document.createElement('link');l.rel='stylesheet';l.dataset.kwgd=1;l.href='https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';document.head.appendChild(l);B.gdP=new Promise(r=>{l.onload=l.onerror=r})}
- const k=s+'0123456789:';return(B.gdP||Promise.resolve()).then(()=>Promise.all(['700 38px "Gowun Dodum"','20px "Gowun Dodum"','700 38px "LXGW WenKai TC"','700 22px "LXGW WenKai TC"'].map(f=>document.fonts.load(f,k).catch(()=>0)))).catch(()=>0)}catch(e){return Promise.resolve()}}
+ const k=s+'0123456789:';return(B.gdP||Promise.resolve()).then(()=>Promise.all((ZH?['700 38px "Noto Serif TC"','700 22px "Noto Serif TC"','20px "Noto Sans TC"','700 38px "Gowun Dodum"']:['700 38px "Gowun Dodum"','20px "Gowun Dodum"','700 38px "LXGW WenKai TC"','700 22px "LXGW WenKai TC"']).map(f=>document.fonts.load(f,k).catch(()=>0)))).catch(()=>0)}catch(e){return Promise.resolve()}}
 function shLogo(){if(B.logoNo)return null;if(!B.logo){const im=new Image();B.logoP=new Promise(r=>{im.onload=()=>{r();if(B.view==='share')shPrev()};im.onerror=()=>{r();B.logoNo=1}});im.src=new URL('icons/icon-512.png',ME_SRC).href;B.logo=im}return B.logo.complete&&B.logo.naturalWidth?B.logo:null}
 /* 바탕은 스타일마다 한 번 그려 두고 프레임마다 붙임(로고 + 빛 + 고운 입자) */
 function shNoise(){if(B.shNz)return B.shNz;const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);

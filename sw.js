@@ -29,6 +29,7 @@ self.addEventListener('fetch',e=>{if(PUSH)return;const r=e.request;if(r.method!=
  if(u.hostname==='fonts.gstatic.com')return e.respondWith(cacheFirst(r));
  if(u.origin!==location.origin)return;
  if(VER.test(u.pathname)&&u.search)return e.respondWith(cacheFirst(r));
+ if(/\/(pricing|terms|privacy|refund)\.html$/.test(u.pathname))return;/* v1.32 정책 페이지: 느리거나 끊겨도 앱 화면으로 바꾸지 않음 */
  e.respondWith(netFirst(r))});
 /* v1.16 알림: 선생님 공지(notify Edge Function)가 보낸 것을 보여 줌. iOS는 알림을 꼭 보여 줘야 구독이 유지됨 */
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():''}}
