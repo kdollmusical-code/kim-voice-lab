@@ -2883,14 +2883,15 @@ async function pMake(st,wk,acts,restT){if(PRC.busy)return;PRC.busy=1;const mk=$(
  catch(e){$('#prMsg').textContent=lr('prFail')}
  finally{PRC.busy=0;mk.disabled=false;mk.textContent=lr('prMk')}}
 function pRR(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+/* 인증 카드 로고: 앱 아이콘(라벤더 바탕 흰 K)의 색을 뒤집어 흰 칸에 라벤더 K. 못 받거나 file://이면 null → 글자 K */
+let pLg=null;function pLogo(){if(!pLg){pLg=new Promise(ok=>{const im=new Image(),no=()=>{pLg=null;ok(null)};im.onerror=no;im.onload=()=>{try{const n=im.naturalWidth,c=document.createElement('canvas');c.width=c.height=n;const q=c.getContext('2d');q.drawImage(im,0,0);const D=q.getImageData(0,0,n,n),a=D.data;for(let i=0;i<a.length;i+=4){const t=Math.min(1,Math.max(0,(a[i]-124)/131));a[i]=255-149*t;a[i+1]=255-174*t;a[i+2]=255-59*t;a[i+3]=255}q.putImageData(D,0,0);ok(c)}catch(e){no()}};im.src=new URL('icon-512.png',document.querySelector('link[rel=apple-touch-icon]').href).href})}return Promise.race([pLg,new Promise(r=>setTimeout(r,2500,null))])}
 async function pCard(st,wk,acts){/* 인스타 스토리 1080×1920, 시안 B(라벤더 큰 숫자) */
  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');if(!x)return null;
  const bf=getComputedStyle(document.body).fontFamily||'sans-serif',zh=document.documentElement.lang.startsWith('zh'),hf=zh?"'Noto Serif TC','Songti TC',serif":"'LXGW WenKai TC','Noto Sans TC',serif";/* 번체판만 새 글씨체(제목 명조, Kim 2026-12-15) */
  const cut=t=>t.length>24?t.slice(0,23)+'…':t;acts=acts.slice(0,6).map(cut);
- try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load(`700 120px ${hf}`,'金仁馨工作坊0123456789'),document.fonts.load(`48px ${bf}`,acts.join('')+lr('prCardL')+lr('prDays'))]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load(`700 120px ${hf}`,'0123456789'),document.fonts.load(`48px ${bf}`,acts.join('')+lr('prCardL')+lr('prDays'))]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  const g=x.createLinearGradient(0,0,W*.55,H);g.addColorStop(0,'#8b72e0');g.addColorStop(.6,'#6a51c4');g.addColorStop(1,'#5a43ad');x.fillStyle=g;x.fillRect(0,0,W,H);
- pRR(x,88,110,112,112,30);x.fillStyle='#fff';x.fill();x.fillStyle='#6a51c4';x.font="72px Georgia,'Times New Roman',serif";x.textAlign='center';x.textBaseline='middle';x.fillText('K',144,168);
- x.fillStyle='#fff';x.textAlign='left';x.font=`700 58px ${hf}`;x.fillText('金仁馨工作坊',232,166);
+ /* 이름 없이 로고만, 가운데(Kim 2026-12-15) */const lg=await pLogo();pRR(x,W/2-76,190,152,152,40);x.fillStyle='#fff';x.fill();if(lg){x.save();x.clip();x.drawImage(lg,W/2-76,190,152,152);x.restore()}else{x.fillStyle='#6a51c4';x.font="98px Georgia,'Times New Roman',serif";x.textAlign='center';x.textBaseline='middle';x.fillText('K',W/2,269)}x.fillStyle='#fff';
  x.textAlign='center';x.textBaseline='alphabetic';x.font=`700 ${st>=100?340:440}px ${hf}`;x.fillText(String(st),W/2,880);
  x.font=`64px ${bf}`;x.fillText(lr(st>=2?'prCardL':'prCardL1'),W/2,1000);
  const r=44,gap=34,x0=(W-(14*r+6*gap))/2+r,yd=1160;
@@ -3090,7 +3091,7 @@ const POINTS=false; /* v1.30 포인트(가입·초대·출석·수강으로 받�
 window.KW_POINTS=POINTS;
 const GOOGLE_LOGIN=false; /* Google 로그인 버튼: Google Cloud OAuth 설정 뒤 true로 (Kim 요청 2026-12-05 당분간 숨김) */
 const TEACHER_JS='teacher.js?v=16';
-const BOARD_JS='board.js?v=13'; /* v1.12 노래 게시판: 게시판 화면(#board)에 들어갈 때만 받음 */
+const BOARD_JS='board.js?v=14'; /* v1.12 노래 게시판: 게시판 화면(#board)에 들어갈 때만 받음 */
 const ENROLL_JS='enroll.js?v=5'; /* v1.15 수강신청: #enroll에 들어갈 때만 받음(번체판은 빌드가 ../enroll.js) */
 const $=s=>document.querySelector(s),KW=window.KW;
 const SEP=L.sep;

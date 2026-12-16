@@ -11,8 +11,8 @@
 'use strict';
 const ZH=document.documentElement.lang.startsWith('zh');
 /* 공유 영상·멜로디 악보 글꼴(Kim 2026-12-15): 번체판만 새 글씨체 — 제목 명조·나머지 기기 기본 고딕(앱의 --ft/--fb와 같음). 제목에 한글이 있으면 Gowun Dodum */
-const FN=ZH?{b:'"Noto Serif TC","Songti TC",serif',t:'"Noto Serif TC","Songti TC","Gowun Dodum",serif',f:'system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'}
- :{b:'"LXGW WenKai TC","Noto Serif TC",serif',t:'"Gowun Dodum","LXGW WenKai TC","Noto Sans KR","Noto Sans TC",sans-serif',f:'"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif'};
+const FN=ZH?{t:'"Noto Serif TC","Songti TC","Gowun Dodum",serif',f:'system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'}
+ :{t:'"Gowun Dodum","LXGW WenKai TC","Noto Sans KR","Noto Sans TC",sans-serif',f:'"Gowun Dodum","LXGW WenKai TC","Noto Sans TC",sans-serif'};
 const ME_SRC=(document.currentScript&&document.currentScript.src)||location.href;/* 앱 아이콘(K 로고) 주소 — 번체판도 board.js 옆 icons/ */
 const SEP=ZH?'・':' · ',QM=ZH?'？':'?',PO=ZH?'（':' (',PC=ZH?'）':')';/* 코드에서 이어 붙이는 문장부호도 번체는 전각 */
 /*BL{*/const BL={
@@ -519,7 +519,7 @@ function shRR(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y
 const shG=s=>{try{if(window.Intl&&Intl.Segmenter){if(!B.seg)B.seg=new Intl.Segmenter(undefined,{granularity:'grapheme'});return[...B.seg.segment(s)].map(x=>x.segment)}}catch(e){}return[...s]};/* 이모지·국기·피부색이 쪼개지지 않게 글자 묶음 단위(검토자) */
 const shSW=(cx,s,sp)=>{const a=shG(s);return cx.measureText(s).width+sp*Math.max(0,a.length-1)};
 function shSp(cx,s,x,y,sp){if(sp&&shSW(cx,s,sp)>560)sp=0;if(!sp){cx.textAlign='center';cx.fillText(s,x,y);return cx.measureText(s).width}const a=shG(s),w=a.reduce((n,c)=>n+cx.measureText(c).width,0)+sp*Math.max(0,a.length-1);let q=x-w/2;cx.textAlign='left';a.forEach(c=>{cx.fillText(c,q,y);q+=cx.measureText(c).width+sp});cx.textAlign='center';return w}
-function shDraw(cx,p,prog,el,playing){const W=720,H=1280,S=B.sh||{},th=S.sty==='C'?'C':'A',T=SHT[th],BF=FN.b,TF=FN.t,F=FN.f;
+function shDraw(cx,p,prog,el,playing){const W=720,H=1280,S=B.sh||{},th=S.sty==='C'?'C':'A',T=SHT[th],TF=FN.t,F=FN.f;
  const E=S.ml!==false&&ML[p.id],M=E&&E.st==='ok'?E.M:null;
  cx.drawImage(shBack(th),0,0);cx.textBaseline='alphabetic';cx.textAlign='center';
  const nk=S.nick!==false&&p.nick,meta=(nk?p.nick+'  ·  ':'')+t('g_'+p.genre);
@@ -541,14 +541,14 @@ function shDraw(cx,p,prog,el,playing){const W=720,H=1280,S=B.sh||{},th=S.sty==='
   cx.save();cx.shadowColor='rgba(31,20,56,.7)';cx.shadowBlur=8;cx.fillStyle='#fff';cx.textAlign='right';cx.fillText(fmtDur(el),624,by+7);cx.restore();cx.textAlign='center'}
  y+=52;if(counts.length){cx.save();if(th==='C'){cx.shadowColor='rgba(31,20,56,.7)';cx.shadowBlur=8}cx.fillStyle=th==='A'?T.mut:'#fff';cx.font=`22px ${F}`;cx.fillText(counts.map(([e,n])=>e+' '+n).join('    '),W/2,y+28);cx.restore();y+=44}
  /* 아래: 이름 + 주소(Kim: 로고는 위, 이름·홈페이지는 아래) */
- if(th==='C'){cx.shadowColor='rgba(31,20,56,.75)';cx.shadowBlur=10}cx.fillStyle=th==='A'?T.gold:'#fff';cx.font=`700 22px ${BF}`;shSp(cx,'金仁馨工作坊',W/2,1030,th==='A'?10:8);
+ if(th==='C'){cx.shadowColor='rgba(31,20,56,.75)';cx.shadowBlur=10}/* 이름은 빼고 위의 K 로고만(Kim 2026-12-15) */
  cx.fillStyle=th==='A'?T.mut:'#fff';cx.font=th==='A'?'600 17px Georgia,serif':`17px ${F}`;const ad=shAddr(),k0=ad.indexOf('/');shSp(cx,th==='A'?(k0<0?ad.toUpperCase():ad.slice(0,k0).toUpperCase()+ad.slice(k0)):ad,W/2,1064,th==='A'?5:2);cx.shadowBlur=0;cx.shadowColor='transparent'}
 /* v1.12h(Kim 2026-12-10 '한글 글씨체가 못생겨서 나와'): 영상 글자를 앱과 같은 글꼴로 — 한글 Gowun Dodum·한자 LXGW WenKai TC.
    번체판은 Gowun Dodum을 안 받으므로 한글이 있으면 그때 받음. 캔버스는 글꼴이 오기 전에 그리면 기본 글꼴이 되므로 load()로 기다림 */
 const HANG=/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/;
-function shFonts(p){try{if(!document.fonts||!document.fonts.load||!p)return Promise.resolve();const s=(p.title||'')+(p.nick||'')+t('g_'+p.genre)+'金仁馨工作坊';
+function shFonts(p){try{if(!document.fonts||!document.fonts.load||!p)return Promise.resolve();const s=(p.title||'')+(p.nick||'')+t('g_'+p.genre);
  if(HANG.test(s)&&!(window.KW_DIAG&&KW_DIAG.nofont)&&!document.querySelector('link[data-kwgd]')&&!document.querySelector('link[href*="Gowun"]')){const l=document.createElement('link');l.rel='stylesheet';l.dataset.kwgd=1;l.href='https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';document.head.appendChild(l);B.gdP=new Promise(r=>{l.onload=l.onerror=r})}
- const k=s+'0123456789:';return(B.gdP||Promise.resolve()).then(()=>Promise.all((ZH?['700 38px "Noto Serif TC"','700 22px "Noto Serif TC"','20px "Noto Sans TC"','700 38px "Gowun Dodum"']:['700 38px "Gowun Dodum"','20px "Gowun Dodum"','700 38px "LXGW WenKai TC"','700 22px "LXGW WenKai TC"']).map(f=>document.fonts.load(f,k).catch(()=>0)))).catch(()=>0)}catch(e){return Promise.resolve()}}
+ const k=s+'0123456789:';return(B.gdP||Promise.resolve()).then(()=>Promise.all((ZH?['700 38px "Noto Serif TC"','20px "Noto Sans TC"','700 38px "Gowun Dodum"']:['700 38px "Gowun Dodum"','20px "Gowun Dodum"','700 38px "LXGW WenKai TC"']).map(f=>document.fonts.load(f,k).catch(()=>0)))).catch(()=>0)}catch(e){return Promise.resolve()}}
 function shLogo(){if(B.logoNo)return null;if(!B.logo){const im=new Image();B.logoP=new Promise(r=>{im.onload=()=>{r();if(B.view==='share')shPrev()};im.onerror=()=>{r();B.logoNo=1}});im.src=new URL('icons/icon-512.png',ME_SRC).href;B.logo=im}return B.logo.complete&&B.logo.naturalWidth?B.logo:null}
 /* 바탕은 스타일마다 한 번 그려 두고 프레임마다 붙임(로고 + 빛 + 고운 입자) */
 function shNoise(){if(B.shNz)return B.shNz;const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);
