@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- 언어 기억(2026-12-11, 학생 피드백 '번체로 쓰는데 자꾸 한국어로 바뀐다'): 주소 kdollmusical.com(한국어판)으로 들어와도 번체판을 쓰던 기기(kw-lang=zh)나 브라우저 언어가 중국어인 첫 방문은 zh-TW/로 보냄(쿼리·해시 유지 → 로그인 복귀·알림 링크도 그대로). 맨 아래 언어 전환을 누르면 그 언어를 기억. 한국어판에 머문 첫 방문은 ko로 기억(번체 주소를 한 번 열어 봐도 안 바뀜). 홈 화면 앱·file://(테스트)은 안 옮김 -->
-<script>(function(){var K='kw-lang',ko=document.documentElement.lang==='ko';
-document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('#langSw a');if(a)try{localStorage.setItem(K,a.lang==='ko'?'ko':'zh')}catch(x){}},true);
-try{var v=localStorage.getItem(K);if(!ko){if(!v)localStorage.setItem(K,'zh');return}
-if(v==='ko'||!/^https?:$/.test(location.protocol)||!/\/(index\.html)?$/.test(location.pathname))return;
+<!-- 언어 기억(2026-12-11, 학생 피드백 '번체로 쓰는데 자꾸 한국어로 바뀐다'): 주소 kdollmusical.com(한국어판)으로 들어와도 번체판을 쓰던 기기(kw-lang=zh)나 브라우저 언어가 중국어인 첫 방문은 zh-TW/로 보냄(쿼리·해시 유지 → 로그인 복귀·알림 링크도 그대로). 맨 아래 언어 전환을 누르면 그 언어를 기억. 한국어판에 머문 첫 방문은 ko로 기억(번체 주소를 한 번 열어 봐도 안 바뀜). 홈 화면 앱·file://(테스트)은 안 옮김.
+ v1.33(2026-12-16 Kim): 영어(en/)·일본어(ja/)도 — 브라우저 언어가 일본어면 ja/, 영어면 en/, 기억 값(kw-lang)은 ko·zh·en·ja. KW_LG(ko·zh·en·ja)·KW_LOC(날짜 형식)·KW_BASE(언어판 주소 경로)는 아래 모든 스크립트가 씀 -->
+<script>var KW_LG=(document.documentElement.lang||'ko').slice(0,2).toLowerCase(),KW_LOC={ko:'ko-KR',zh:'zh-TW',en:'en-US',ja:'ja-JP'}[KW_LG]||'ko-KR',KW_BASE={ko:'/',zh:'/zh-TW/',en:'/en/',ja:'/ja/'}[KW_LG]||'/';
+(function(){var K='kw-lang',P={zh:'zh-TW/',en:'en/',ja:'ja/'};
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('#langSw a');if(a)try{localStorage.setItem(K,(a.lang||'ko').slice(0,2).toLowerCase())}catch(x){}},true);
+try{var v=localStorage.getItem(K);if(KW_LG!=='ko'){if(!v)localStorage.setItem(K,KW_LG);return}
+if(v==='ko'||!/^https?:$/.test(location.protocol)||!/\/(index\.html)?$/.test(location.pathname)||/\/(zh-TW|en|ja)\/(index\.html)?$/.test(location.pathname))return;
 if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
-if(v==='zh'||(!v&&/^zh/i.test(navigator.language||'')))location.replace(new URL('zh-TW/',location.origin+location.pathname).href+location.search+location.hash);else if(!v)localStorage.setItem(K,'ko')}catch(x){}})();</script>
+var b=(navigator.language||'').slice(0,2).toLowerCase(),t=v?(P[v]?v:''):(P[b]?b:'');
+if(t)location.replace(new URL(P[t],location.origin+location.pathname).href+location.search+location.hash);else if(!v)localStorage.setItem(K,'ko')}catch(x){}})();</script>
 <title>金仁馨工作坊 발성 분석</title>
 <!-- 공유 미리보기 카드(Kim 2026-12-15 '제목에 브랜드명, 그림은 로고'). 그림 주소는 전체 주소여야 함 -->
 <meta name="description" content="폰으로 발성·음정·리듬을 연습하고 내 음높이를 바로 볼 수 있는 노래 연습 사이트예요.">
@@ -705,7 +708,7 @@ main section[hidden]{display:none}
   <p class="ci">메시지를 보내 주세요 (私訊)</p>
  </div>
 </footer>
-<div role="navigation" class="wrap langSw" id="langSw" aria-label="언어"><b aria-current="page" lang="ko">한국어</b><span aria-hidden="true">·</span><a href="zh-TW/" data-b="zh-TW/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></div>
+<div role="navigation" class="wrap langSw" id="langSw" aria-label="언어"><b aria-current="page" lang="ko">한국어</b><span aria-hidden="true">·</span><a href="zh-TW/" data-b="zh-TW/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a><span aria-hidden="true">·</span><a href="en/" data-b="en/" lang="en" hreflang="en">English</a><span aria-hidden="true">·</span><a href="ja/" data-b="ja/" lang="ja" hreflang="ja">日本語</a></div>
 <div role="navigation" class="wrap polNav" id="polNav" aria-label="약관과 문의"><a href="/pricing.html?lang=ko">가격</a><a href="/terms.html?lang=ko">이용약관</a><a href="/privacy.html?lang=ko">개인정보</a><a href="/refund.html?lang=ko">환불</a><a href="mailto:support@kdollmusical.com">이메일 문의</a></div>
 <p class="wrap copy">© 2026 金仁馨工作坊 · 무단 복제·배포 금지</p>
 <p class="wrap copy" id="pnCr"></p>
@@ -903,7 +906,7 @@ button.big{min-height:52px!important;padding:0 28px!important;font-size:17px!imp
 .help{padding-left:20px;margin:0 0 14px}.help li{margin:6px 0}
 .fld{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;font-size:15px}.fld input,.fld select{margin-left:0}
 footer{padding:8px 0 40px}footer[hidden]{display:none}
-.langSw{margin:0 auto;padding:8px 16px 0;display:flex;justify-content:center;align-items:center;gap:2px;font-size:14px;color:var(--mut)}.langSw a,.langSw b{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:22px}.langSw b{color:var(--ink)}.langSw a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:4px}.langSw a:hover,.langSw a:focus-visible{background:var(--soft)}
+.langSw{margin:0 auto;padding:8px 16px 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 2px;font-size:14px;color:var(--mut)}.langSw a,.langSw b{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border-radius:22px}.langSw b{color:var(--ink)}.langSw a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:4px}.langSw a:hover,.langSw a:focus-visible{background:var(--soft)}
 .copy{margin:0 auto;padding:4px 16px 32px;text-align:center;font-size:12px;color:var(--mut)}
 body.hasPlayer .copy{padding-bottom:96px}
 .ccard{position:relative;background:var(--card);border-radius:28px;padding:22px 20px 20px;box-shadow:var(--shadow);text-align:center;border:2px solid var(--ink);border-radius:30px 24px 32px 22px}
@@ -942,6 +945,7 @@ body[data-cat=home] #helpBtn::after,body[data-cat=home] #setBtn::after,button.hm
 .hmIn{background:var(--heroIn);border:1px solid var(--heroInB);border-radius:18px;padding:14px}
 .wuBan h2{margin:4px 0 2px;font-weight:var(--fhw);line-height:1.2}
 .wuBan h2,.pgT{font-family:var(--fh)}/* 글씨체 C(Kim 2026-12-14): 제목 = 명조(--ft), 본문 = 기기 기본 고딕(--fb) */
+:lang(ja) .wuBan h2,:lang(ja) .pgT{word-break:keep-all;overflow-wrap:anywhere}/* v1.33 일본어 큰 제목: 가타카나 낱말 중간에서 안 끊음(번역에 넣은 U+200B 자리에서 줄바꿈) */
 button.hmToday{margin:-6px 0;padding:0 12px;color:var(--ink)}button.hmToday::before{content:"🕒";margin-right:6px}button.hmToday::after{background:var(--pill)}
 .hmHr{display:flex;align-items:center;gap:10px}.hmHr .wuSub{flex:1;margin:0}
 .hmArt{flex:none;width:112px;padding:4px;border-radius:14px;background:var(--artBg)}.hmArt svg{display:block;width:100%;height:auto}
@@ -1224,7 +1228,7 @@ const ctMsg=m=>{const e=$('#ctMsg');if(e)e.textContent=m};
 /* 기준 잡기 도중 정지·탭 이동이면 모은 값을 버림(검토자 지적: 남은 값으로 원치 않는 기준이 저장되던 것) */
 function ctAbort(){if(CT.cal){CT.cal=null;ctMsg(lr('ctCalStop'))}ctUi()}
 function ctUi(){const c=$('#ctCal'),r=$('#ctReset');if(!c)return;c.disabled=!!CT.cal;c.classList.toggle('pri',!CT.base);r.hidden=!CT.base;
- if(!CT.cal&&!$('#ctMsg').textContent&&CT.base)ctMsg(lr('ctHas',{n:nName(Math.round(CT.base.m)),dt:new Date(CT.base.at||Date.now()).toLocaleDateString(document.documentElement.lang.startsWith('zh')?'zh-TW':'ko-KR')}));ctGauge(ctNow())}
+ if(!CT.cal&&!$('#ctMsg').textContent&&CT.base)ctMsg(lr('ctHas',{n:nName(Math.round(CT.base.m)),dt:new Date(CT.base.at||Date.now()).toLocaleDateString(KW_LOC)}));ctGauge(ctNow())}
 async function ctCalStart(){if(CT.cal)return;soundRec();if(mode!=='live'){await startLive();if(mode!=='live')return}if(!/^(organ|press)$/.test(tab))return;
  CT.cal={t0:performance.now(),h:[],a:[],m:[],v:0};ctMsg(lr('ctCalGo'));ctUi()}
 /* 패널 하나를 발성기관 탭(그림 아래)·성대 접촉도 탭(?simple=0) 사이로 옮김 */
@@ -1630,7 +1634,7 @@ function startLive(){if(mode==='live')return Promise.resolve();if(!liveP)liveP=s
 /* v1.16a 마이크를 못 켠 까닭을 나눠 알려 줌(검토 2026-12-10: 'https에서 다시'만 떠서 이미 https인 학생이 헷갈림) */
 let micHint=0;
 function micWhy(e){const nm=e&&e.message==='nomedia',n=nm?'nomedia':String(e&&(e.name||e.message)||''),I=window.KW_inst?window.KW_inst.state():{};
- if(!window.isSecureContext)return lr('micHttps',{u:'https://kdollmusical.com'+(/^zh/i.test(document.documentElement.lang)?'/zh-TW/':'/')});
+ if(!window.isSecureContext)return lr('micHttps',{u:'https://kdollmusical.com'+KW_BASE});
  if(nm)return lr(I.INAPP?'micInApp':'micNoSup');
  if(/NotAllowed|Security|Permission/i.test(n))return lr(I.INAPP?'micInApp':I.IOS?'micDenyI':'micDenyA');/* 앱 안 브라우저는 주소창이 없어서 '브라우저로 열기' 안내 */
  if(/NotFound|Overconstrained|DevicesNotFound/i.test(n))return lr('micNoDev');
@@ -1900,13 +1904,15 @@ addEventListener('click',hsSoon,true);addEventListener('kw:change',hsSoon);hsSoo
    버튼·링크·입력·악보(svg) 안, 그리고 게시판·수강신청·계정처럼 남이 쓴 글이 나오는 곳은 건드리지 않음 */
 const GW=Object.keys(LR).filter(k=>k.startsWith('glT_')).map(k=>({k:k.slice(4),t:LR[k]})).sort((a,b)=>b.t.length-a.t.length);
 const GW_ROOT='#s-home,#s-read,#s-rhy,#s-sty,#s-scat,#s-voc,#s-pitch,#s-reg,#s-organ,#s-ear',GW_IN='p,li,dd,small,figcaption,h3,h4',GW_SKIP='button,a,select,option,label,input,textarea,svg,canvas,h1,h2,.gw,[role=button],[aria-live],script,style';
+/* v1.33: 로마자 낱말(영어판 등)은 낱말 경계에서만(percent 속 cent 안 됨), 영어판은 대소문자 무시. 한·중·일 글자는 예전처럼 그대로 찾음 */
+const gwRx={};function gwAt(v,t){if(!/^[A-Za-z][A-Za-z .’'-]*$/.test(t)){const i=v.indexOf(t);return[i,t.length]}const r=gwRx[t]||(gwRx[t]=new RegExp('(^|[^A-Za-z])('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(KW_LG==='en'?'(?:e?s)?':'')+')(?![A-Za-z])',KW_LG==='en'?'i':''));const m=r.exec(v);return m?[m.index+m[1].length,m[2].length]:[-1,0]}
 function gwScan(){gwT=0;if(!GW.length)return;document.querySelectorAll(GW_ROOT).forEach(root=>{if(!root.offsetParent)return;
  const have=new Set([...root.querySelectorAll('.gw')].map(e=>e.dataset.g)),need=GW.filter(g=>!have.has(g.k));if(!need.length)return;
  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let n;
  while(n=tw.nextNode()){const pe=n.parentElement,bx=pe&&pe.closest(GW_IN);/* id 있는 p는 실시간으로 글자를 바꾸는 칸(음정 표시·결과 등)이 많아 설명 글(.how·.note·.cd)만 */
   if(bx&&n.nodeValue.trim().length>1&&!pe.closest(GW_SKIP)&&!(bx.tagName==='P'&&bx.id&&!bx.matches('.how,.note,.cd')))nodes.push(n)}
- for(const g of need)for(let j=0;j<nodes.length;j++){const nd=nodes[j],i=nd.nodeValue.indexOf(g.t);if(i<0)continue;
-  const w=nd.splitText(i),rest=w.splitText(g.t.length),u=document.createElement('span');u.className='gw';u.dataset.g=g.k;u.tabIndex=0;u.setAttribute('role','button');u.setAttribute('aria-expanded','false');
+ for(const g of need)for(let j=0;j<nodes.length;j++){const nd=nodes[j],h=gwAt(nd.nodeValue,g.t);if(h[0]<0)continue;
+  const w=nd.splitText(h[0]),rest=w.splitText(h[1]),u=document.createElement('span');u.className='gw';u.dataset.g=g.k;u.tabIndex=0;u.setAttribute('role','button');u.setAttribute('aria-expanded','false');
   w.parentNode.replaceChild(u,w);u.appendChild(w);nodes.splice(j,1,nd,rest);break}})}
 let gwT=0,gwOn=null;const gwSoon=()=>{if(!gwT)gwT=setTimeout(gwScan,300)};
 function gwClose(back){const t=document.getElementById('gwTip');if(t)t.hidden=true;if(gwOn){gwOn.setAttribute('aria-expanded','false');gwOn.removeAttribute('aria-describedby');if(back&&gwOn.isConnected)gwOn.focus()}gwOn=null}
@@ -2345,7 +2351,7 @@ async function stMic(){const was=!!(ST.on||ST.starting);styStop();if(ST.mic){ST.
 function stBindTop(){$('#stWrap .stList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!isMem()&&!FREE.sty.includes(b.dataset.v))return gate();ST.id=b.dataset.v;ST.mute={};stSave();stRender()};
  $('#stMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(ST.mic&&b.dataset.v!=='sing'){ST.mic=false;if(mode==='live')stopLive()}ST.mode=b.dataset.v;stSave();stRender()}}
 /* 실전 곡(v1.18): 저작권이 끝난 노래의 악보·가사·코드 + 지금 스타일의 피아노·베이스·드럼 반주. 곡·그리기·재생은 songs.js(처음 고를 때만 받음, ko·zh 문구 포함) */
-const SONGS_JS='songs.js?v=8';let sgP=null;
+const SONGS_JS='songs.js?v=9';let sgP=null;
 function sgShow(){const w=$('#sgWrap');if(!w)return;if(window.KW_SONGS)return window.KW_SONGS.render(w);
  sgP=sgP||new Promise((ok,no)=>{const s=document.createElement('script');s.src=new URL(SONGS_JS,location.href).href;s.onload=ok;s.onerror=()=>{sgP=null;s.remove();no()};document.head.appendChild(s)});
  sgP.then(()=>{const w2=$('#sgWrap');if(w2&&window.KW_SONGS&&ST.mode==='song')window.KW_SONGS.render(w2)},()=>{const w2=$('#sgWrap');if(w2)w2.innerHTML=`<p class="earRes no">${lr('styFail')}</p>`})}
@@ -2887,7 +2893,7 @@ function pRR(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);el
 let pLg=null;function pLogo(){if(!pLg){pLg=new Promise(ok=>{const im=new Image(),no=()=>{pLg=null;ok(null)};im.onerror=no;im.onload=()=>{try{const n=im.naturalWidth,c=document.createElement('canvas');c.width=c.height=n;const q=c.getContext('2d');q.drawImage(im,0,0);const D=q.getImageData(0,0,n,n),a=D.data;for(let i=0;i<a.length;i+=4){const t=Math.min(1,Math.max(0,(a[i]-124)/131));a[i]=255-149*t;a[i+1]=255-174*t;a[i+2]=255-59*t;a[i+3]=255}q.putImageData(D,0,0);ok(c)}catch(e){no()}};im.src=new URL('icon-512.png',document.querySelector('link[rel=apple-touch-icon]').href).href})}return Promise.race([pLg,new Promise(r=>setTimeout(r,2500,null))])}
 async function pCard(st,wk,acts){/* 인스타 스토리 1080×1920, 시안 B(라벤더 큰 숫자) */
  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');if(!x)return null;
- const bf=getComputedStyle(document.body).fontFamily||'sans-serif',zh=document.documentElement.lang.startsWith('zh'),hf=zh?"'Noto Serif TC','Songti TC',serif":"'LXGW WenKai TC','Noto Sans TC',serif";/* 번체판만 새 글씨체(제목 명조, Kim 2026-12-15) */
+ const bf=getComputedStyle(document.body).fontFamily||'sans-serif',hf={zh:"'Noto Serif TC','Songti TC',serif",en:"Georgia,'Times New Roman',serif",ja:"'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif"}[KW_LG]||"'LXGW WenKai TC','Noto Sans TC',serif";/* 번체판만 새 글씨체(제목 명조, Kim 2026-12-15) */
  const cut=t=>t.length>24?t.slice(0,23)+'…':t;acts=acts.slice(0,6).map(cut);
  try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load(`700 120px ${hf}`,'0123456789'),document.fonts.load(`48px ${bf}`,acts.join('')+lr('prCardL')+lr('prDays'))]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  const g=x.createLinearGradient(0,0,W*.55,H);g.addColorStop(0,'#8b72e0');g.addColorStop(.6,'#6a51c4');g.addColorStop(1,'#5a43ad');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -2904,7 +2910,7 @@ async function pCard(st,wk,acts){/* 인스타 스토리 1080×1920, 시안 B(라
  acts.forEach(t=>{const w=x.measureText(t).width+px*2;if(row.length&&rw+gp+w>mw){rows.push([row,rw]);row=[];rw=0}row.push([t,w]);rw+=(row.length>1?gp:0)+w});if(row.length)rows.push([row,rw]);
  y+=40;rows.slice(0,3).forEach(([rw2,tw])=>{let cx=(W-tw)/2;rw2.forEach(([t,w])=>{pRR(x,cx,y,w,ph,ph/2);x.fillStyle='rgba(255,255,255,.18)';x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,cx+w/2,y+ph/2+2);cx+=w+gp});y+=ph+gp});
  x.textBaseline='alphabetic';const n=new Date();x.font=`36px ${bf}`;x.fillStyle='rgba(255,255,255,.75)';x.fillText(`${n.getFullYear()}.${n.getMonth()+1}.${n.getDate()}`,W/2,1770);
- x.font=`44px ${bf}`;x.fillStyle='rgba(255,255,255,.95)';x.fillText(zh?'kdollmusical.com/zh-TW':'kdollmusical.com',W/2,1840);
+ x.font=`44px ${bf}`;x.fillStyle='rgba(255,255,255,.95)';x.fillText('kdollmusical.com'+KW_BASE.replace(/\/$/,''),W/2,1840);
  return await new Promise(res=>{try{cv.toBlob(res,'image/png')}catch(e){res(null)}})}
 $('#chip').addEventListener('click',()=>{pRender();openP('#prPanel')});
 let prWas=false;new MutationObserver(()=>{const open=!$('#prPanel').hidden,was=prWas;prWas=open;if(open||!was)return;/* 보이던 창이 닫힐 때만(Esc가 숨은 창에도 hidden을 다시 써서) */if(PRC.url){URL.revokeObjectURL(PRC.url);PRC.url=null;PRC.file=null}{const c=$('#chip'),e=c.offsetParent?c:document.body.dataset.cat==='me'?$('#mePr'):$('#hmChip');(e||c).focus()}})/* v1.20: 칩이 숨은 화면(홈·마이)에서는 그 화면의 '오늘 N분' 줄로 */.observe($('#prPanel'),{attributes:true,attributeFilter:['hidden']});/* 닫으면 칩으로 포커스·카드 주소 해제 */
@@ -2943,7 +2949,7 @@ let hmBack=null;function hmOpen(from,btn){hmBack=from;$(btn).click()}
 function meJoinUi(){let li=false;try{li=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){}$('#meJoinT').textContent=lr(li?'meAgrH':'meJoinH');$('#meJoinD').textContent=lr(li?'meAgrP':'meJoinP');$('#meJoinB').textContent=lr(li?'meAgrB':'gateGo')}
 meJoinUi();document.addEventListener('kw:auth',meJoinUi);
 /* v1.31 홈페이지 공유: 주소는 보는 언어판(번체판이면 /zh-TW/). Facebook·Threads·X·LINE은 글쓰기 창 링크, Instagram은 웹 글쓰기 주소가 없어 폰 공유 창(navigator.share) 또는 주소 복사 */
-const SH_URL='https://kdollmusical.com/'+(/^zh/i.test(document.documentElement.lang)?'zh-TW/':''),SH_E=encodeURIComponent,
+const SH_URL='https://kdollmusical.com'+KW_BASE,SH_E=encodeURIComponent,
 SH=[['line','LINE','https://social-plugins.line.me/lineit/share?url='+SH_E(SH_URL)+'&text='+SH_E(lr('shMsg')),'<path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.8-3.4 7.9-5.800C21.300 14.400 22 12.800 22 11c0-4.400-4.500-8-10-8z"/>'],
 ['fb','Facebook','https://www.facebook.com/sharer/sharer.php?u='+SH_E(SH_URL),'<path fill="currentColor" d="M13.5 21v-7.5H16l.4-3h-2.900V8.600c0-.9.3-1.500 1.500-1.500h1.500V4.400c-.3 0-1.100-.2-2.100-.2-2.200 0-3.700 1.300-3.700 3.800v2.500H8.200v3h2.500V21z"/>'],
 ['th','Threads','https://www.threads.net/intent/post?text='+SH_E(lr('shMsg')+' '+SH_URL),'<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.3"/><path d="M15.3 8.7v4.800a2.300 2.300 0 0 0 4.600 0V12a7.900 7.900 0 1 0-3.100 6.300"/></g>'],
@@ -2972,7 +2978,7 @@ $('#homeBtn').onclick=()=>{if(fromHome)history.back();else location.hash=''};/* 
 function route(){const h=(location.hash||'').slice(1),cat=CAT[h]||TABV[h]?h:'home';if(cat!==prevCat)pcReset();if(cat!=='read')$('#rdWrap').innerHTML='';if(cat!=='scat')$('#scWrap').innerHTML='';/* ⑤ 모드 단원(악보)과 스캣이 같은 id를 써서 한쪽만 남김 */{const root=cat==='home'||!!TABV[cat];fromHome=(prevCat==='home'||(prevCat==='prac'&&!TB_ON.test(cat)))&&!root;prevCat=cat;document.body.dataset.cat=cat;$('#catT').textContent=root?'':lr('cat_'+cat);$('#crumb').hidden=root;document.body.classList.toggle('tbOn',TB_ON.test(cat));document.querySelectorAll('#tabbar a').forEach(a=>a.dataset.tb===cat?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
  if(cat!=='rhy'){beatStop();sndStop();RHP++}if(cat!=='sty'){styStop();padBind(null);if(ST.mic){ST.mic=false;if(mode==='live')stopLive()}}if(cat!=='scat'){scStop();S3.on=false;if(SC.mic){SC.mic=false;if(mode==='live')stopLive()}}if(cat!=='voc'){vcStop();VC.wu=0;if(VC.mic){VC.mic=false;if(mode==='live')stopLive()}}if(cat!=='ana'&&playing)stopPlay(true);if((cat==='home'||cat==='prac'||cat==='me'||cat==='read'||cat==='rhy'||cat==='sty'||cat==='scat'||cat==='voc'||cat==='board'||cat==='enroll')&&mode==='live')stopLive();window.KW_boardRoute&&window.KW_boardRoute(cat);window.KW_enrollRoute&&window.KW_enrollRoute(cat);
  if(cat==='ana')show(document.querySelector(`#tabs [data-t="${anaTab}"]`)&&(isMem()||FREE.ana.includes(anaTab))?anaTab:'pitch');else show(cat);
- if(cat==='read')rdRender();if(cat==='rhy')rhRender();if(cat==='sty')stRender();if(cat==='scat')scRender();if(cat==='voc')vcRender();if(/^(ear|read|rhy|scat|voc)$/.test(cat))setTimeout(()=>pianoLoad().catch(()=>{}),300);/* 피아노가 필요한 화면에 들어오면 미리 받아 풀어 둠 */const ls=$('#langSw a');if(ls)ls.href=ls.dataset.b+location.search+(cat==='home'?'':'#'+cat);/* 언어를 바꿔도 같은 화면으로 */if(cat==='me')meJoinUi();if(cat==='home'){if(today()!==WU.d)wuLoad();const b=$('#wuBan');if(b){b.outerHTML=wuBanner();wuBind()}}wuBarUi();window.scrollTo(0,0)}
+ if(cat==='read')rdRender();if(cat==='rhy')rhRender();if(cat==='sty')stRender();if(cat==='scat')scRender();if(cat==='voc')vcRender();if(/^(ear|read|rhy|scat|voc)$/.test(cat))setTimeout(()=>pianoLoad().catch(()=>{}),300);/* 피아노가 필요한 화면에 들어오면 미리 받아 풀어 둠 */document.querySelectorAll('#langSw a').forEach(ls=>{ls.href=ls.dataset.b+location.search+(cat==='home'?'':'#'+cat)});/* 언어를 바꿔도 같은 화면으로(v1.33: 네 언어 링크 모두) */if(cat==='me')meJoinUi();if(cat==='home'){if(today()!==WU.d)wuLoad();const b=$('#wuBan');if(b){b.outerHTML=wuBanner();wuBind()}}wuBarUi();window.scrollTo(0,0)}
 addEventListener('hashchange',route);memRefresh(1);
 window.KW_LEARN={wuDone,wu:()=>({...WU}),sc:()=>SCB.on&&{t0:SCB.on.t0,bd:SCB.on.bd,keys:SCB.on.keys.map(k=>k.t),kw:SCB.on.kw},scS:()=>({p1:S1.P,p2:S2.P,s3:{...S3},lk:SCB.on&&SCB.on.lk,md:SC.md,mk:SC.mk,q:S5.q&&{...S5.q},sty:SCB.on&&SCB.on.S.id}),hm:{N:hmN,F:hmF,C:hmCh,L:hmLick},sty:()=>ST.on&&{t0:ST.on.t0,keys:ST.on.keys.map(k=>k.t),sd:ST.on.sd,kw:ST.on.kw,n:ST.on.N},drums:()=>!!DR.buf,piano:()=>PN.buf&&PN.keys.length,latM:()=>LAT0,vc:()=>VC.on&&{t0:VC.on.t0,bd:VC.on.bd,cyc:VC.on.Y.cyc,s0:VC.on.Y.s0,n:VC.on.Y.n,R:VC.on.R,iv:VC.on.P.iv,hit:{...VC.on.hit},rep:VC.on.rep},vcS:()=>({...VC,on:!!VC.on}),rhyRun:()=>RH.run&&{t0:RH.run.t0,on:RH.run.on,end:RH.run.end},now:()=>tctx&&tctx.currentTime,lat:()=>tctx?latency(tctx):0,pat:()=>RH.pat};
 $('#pnCr').innerHTML=lr('pnCredit').replace('CC BY 3.0','<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>');/* CC BY 3.0: 피아노 녹음 출처 표시(어느 화면에서나) */
@@ -3090,14 +3096,14 @@ window.KW_PAYMENTS=PAYMENTS;
 const POINTS=false; /* v1.30 포인트(가입·초대·출석·수강으로 받고 프로 기간으로 바꿈, Kim 2026-12-15). 켜기 전에 setup/points_migration.sql을 서버에 먼저 적용 */
 window.KW_POINTS=POINTS;
 const GOOGLE_LOGIN=false; /* Google 로그인 버튼: Google Cloud OAuth 설정 뒤 true로 (Kim 요청 2026-12-05 당분간 숨김) */
-const TEACHER_JS='teacher.js?v=16';
-const BOARD_JS='board.js?v=14'; /* v1.12 노래 게시판: 게시판 화면(#board)에 들어갈 때만 받음 */
-const ENROLL_JS='enroll.js?v=5'; /* v1.15 수강신청: #enroll에 들어갈 때만 받음(번체판은 빌드가 ../enroll.js) */
+const TEACHER_JS='teacher.js?v=17';
+const BOARD_JS='board.js?v=15'; /* v1.12 노래 게시판: 게시판 화면(#board)에 들어갈 때만 받음 */
+const ENROLL_JS='enroll.js?v=6'; /* v1.15 수강신청: #enroll에 들어갈 때만 받음(번체판은 빌드가 ../enroll.js) */
 const $=s=>document.querySelector(s),KW=window.KW;
 const SEP=L.sep;
 const t=(k,o)=>{let v=L[k]??k;if(o)for(const n in o)v=v.split('{'+n+'}').join(o[n]);return v};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LOC=document.documentElement.lang.startsWith('zh')?'zh-TW':'ko-KR';
+const LOC=KW_LOC,PLOC={ko:'ko',zh:'zh-TW',en:'en',ja:'ja'}[KW_LG]||'ko';/* v1.33: LOC=날짜 형식, PLOC=프로필·알림 기기에 적는 언어판(서버 push_subs는 승인 전까지 zh-TW 말고는 ko로 저장) */
 const fmtD=d=>new Date(d).toLocaleString(LOC,{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));return t('dur',{m:Math.floor(s/60),s:s%60})};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -3184,7 +3190,7 @@ function aiUI(){const box=document.getElementById('aiBox');if(!box)return;const 
  let last='';const m=(x,bad)=>{const e=$('#aiMsg');e.textContent=x;e.style.color=bad?'var(--red)':''};
  $('#aiGo').onclick=async()=>{const sum=KW.aiSum();if(!sum)return m(t('aiNone'),1);const b=$('#aiGo');b.disabled=true;m(t('aiWait'));$('#aiOut').innerHTML='';$('#aiCopy').hidden=true;
   try{const{data:{session}}=await A.sb.auth.getSession();if(!session)throw{code:'login'};
-   const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_KEY},body:JSON.stringify({lang:LOC==='zh-TW'?'zh':'ko',summary:sum})});
+   const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_KEY},body:JSON.stringify({lang:KW_LG==='zh'?'zh':'ko',summary:sum})});
    let j={};try{j=await r.json()}catch(e){}if(!r.ok||!j.text)throw{code:j.error||'any'};
    last=j.text;$('#aiOut').innerHTML=aiFmt(j.text)+`<p class="note">${t('aiNote')}${j.cut?' '+t('aiCut'):''}</p>`;$('#aiCopy').hidden=false;m('')}
   catch(e){const k='aiE_'+(e&&e.code||'any');m(L[k]?t(k):t('aiE_any'),1);if(!(e&&e.code))console.warn(e)}finally{b.disabled=false}};
@@ -3207,7 +3213,7 @@ function vConsent(b){const nm=A.prof.name&&!A.prof.name.includes('@')?A.prof.nam
  $('#cNo').onclick=async()=>{if(!confirm(t('noAgreeAsk')))return;const{error}=await A.sb.from('profiles').update({deletion_requested_at:new Date().toISOString()}).eq('id',A.user.id);if(error)return msg(errT(error),1);await logout();KW.say(t('delAccDone'))};
  $('#cSave').onclick=async()=>{if(!$('#cAgree').checked)return msg(t('needAgree'),1);const minor=$('#cMinor').checked;if(minor&&!$('#cGuard').checked)return msg(t('needGuard'),1);
   const name=$('#cName').value.trim();if(!name)return msg(t('needName'),1);const I=isT?{v:{},err:null}:infoRead('c');if(I.err)return msg(t(I.err),1);if(/^(u13|13_17)$/.test(I.v.age_band)&&!(minor&&$('#cGuard').checked))return msg(t('needGuard'),1);if(les==null)return msg(t('needLes'),1);$('#cSave').disabled=true;
-  const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#cLine').value.trim()||null,guardian_consent:minor,lesson_student:les,...I.v,privacy_consent_at:new Date().toISOString(),privacy_version:PRIVACY_V,locale:LOC==='zh-TW'?'zh-TW':'ko'}).eq('id',A.user.id).select().single();
+  const{data,error}=await A.sb.from('profiles').update({name,line_id:$('#cLine').value.trim()||null,guardian_consent:minor,lesson_student:les,...I.v,privacy_consent_at:new Date().toISOString(),privacy_version:PRIVACY_V,locale:PLOC}).eq('id',A.user.id).select().single();
   if(error){$('#cSave').disabled=false;return msg(errT(error),1)}A.prof=data;let pf=false;if(les&&ph)try{await photoSave(ph)}catch(x){console.warn(x);pf=true}
   $('#cSave').disabled=false;updRow();memSync();render();loadNotices();if(pf)KW.say(t('photoFail'),true)}}
 async function logout(){await pushOffNow().catch(()=>{});/* v1.16 로그아웃하면 이 기기 알림도 끔 */await A.sb.auth.signOut();A.uid=undefined;onAuth(null)}
@@ -3333,8 +3339,8 @@ async function checkNew(){if(!A.user||A.prof?.role==='teacher')return;const[{dat
 /* ---------- 레벨 (A 계단) ---------- */
 const AX=['pitch','rhythm','voice','style','expr'];
 const lvTable=()=>Array.isArray(A.settings?.level_table)?A.settings.level_table:[];
-const lvName=x=>x?((LOC==='zh-TW'?x.zh:x.ko)||x.ko||''):'';
-const lvDesc=x=>x?((LOC==='zh-TW'?x.dzh:x.dko)||x.dko||''):'';
+const lvName=x=>x?((KW_LG==='zh'?x.zh:KW_LG==='ko'?x.ko:x[KW_LG])||(KW_LG==='zh'?x.ko:'')||''):'';/* v1.33: 레벨 표에는 ko·zh 이름만 → 영어·일본어판은 이름 없이 Lv.N(표에 en·ja가 생기면 그것) */
+const lvDesc=x=>x?((KW_LG==='zh'?x.dzh:KW_LG==='ko'?x.dko:x['d'+KW_LG])||(KW_LG==='zh'?x.dko:'')||''):'';
 function latestScores(lessons,scores){const ord=new Map(lessons.map((l,i)=>[l.id,i])),S={};
  scores.filter(s=>ord.has(s.lesson_id)).sort((a,b)=>ord.get(a.lesson_id)-ord.get(b.lesson_id)).forEach(s=>{if(S[s.axis]==null)S[s.axis]=s.score});return S}
 function levelHTML(cur,S){const tb=lvTable(),me=tb.find(x=>x.lv===cur)||{lv:cur},nx=tb.find(x=>x.lv===cur+1),need=nx?AX.filter(a=>(nx.req?.[a]||0)>(S[a]||0)):[];
@@ -3432,7 +3438,7 @@ const fmtDay=d=>new Date(d).toLocaleDateString(LOC,{month:'long',day:'numeric'})
 const ntcOn=()=>ready()&&A.prof.role!=='teacher';
 async function loadNotices(){if(!ntcOn()){N.list=[];N.reads=new Set();N.told=false;updBell();return}
  const[{data,error},{data:rd}]=await Promise.all([A.sb.from('notices').select('id,title,body,kind,lang,visible_until,published_at').eq('status','published').order('published_at',{ascending:false}).limit(100),A.sb.from('notice_reads').select('notice_id').eq('user_id',A.user.id)]);
- if(error)return;N.list=(data||[]).filter(n=>n.lang==='all'||(n.lang==='zh')===(LOC==='zh-TW'));N.reads=new Set((rd||[]).map(r=>r.notice_id));updBell();if(!$('#ntcPanel').hidden)vNotices();
+ if(error)return;N.list=(data||[]).filter(n=>n.lang==='all'||n.lang===(KW_LG==='zh'?'zh':KW_LG==='ko'?'ko':'-'))/* v1.33: 영어·일본어판은 '모든 학생' 공지만(서버 notify_recipients도 같은 규칙으로 — Kim 승인 뒤 마이그레이션) */;N.reads=new Set((rd||[]).map(r=>r.notice_id));updBell();if(!$('#ntcPanel').hidden)vNotices();
  if(N.want){const id=N.want;N.want=null;if(N.list.some(x=>x.id===id)){$('#ntcPanel').hidden=false;N.open=id;vNotices();try{$('#ntcClose').focus()}catch(e){}pushBox($('#ntcPush'),1);markRead([id]).then(()=>{if(N.open===id)vNotices()})}}}
 function updBell(){const n=N.list.filter(x=>!N.reads.has(x.id)).length,b=$('#ntcBtn');b.hidden=!ntcOn();$('#ntcCnt').textContent=n>9?'9+':n;$('#ntcCnt').hidden=!n;
  b.setAttribute('aria-label',t('ntc')+(n?SEP+t('ntcUnread',{n}):''));if(n&&!N.told&&ntcOn()){N.told=true;KW.say(t('newNtc'))}}
@@ -3459,7 +3465,7 @@ function pushKind(){const I=window.KW_inst?window.KW_inst.state():{};
  const sup='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&KW_SW.ok();
  if(!sup)return I.IOS?(I.INAPP?'inapp':I.sa?'iosOld':'ios'):I.INAPP?'inapp':'no';if(Notification.permission==='denied')return'den';return'ok'}
 async function pushSub(){if(!('serviceWorker' in navigator))return null;try{const r=await navigator.serviceWorker.getRegistration(new URL('./',KW_SW.full()).href);return r&&r.pushManager?await r.pushManager.getSubscription():null}catch(e){return null}}
-async function pushResave(){if(PS.saved)return;const sub=await pushSub();if(!sub)return;PS.saved=1;const j=sub.toJSON();await A.sb.rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_locale:LOC==='zh-TW'?'zh-TW':'ko'}).then(()=>{},()=>{PS.saved=0})}
+async function pushResave(){if(PS.saved)return;const sub=await pushSub();if(!sub)return;PS.saved=1;const j=sub.toJSON();await A.sb.rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_locale:PLOC}).then(()=>{},()=>{PS.saved=0})}
 async function pushIsOn(){if(pushKind()!=='ok'||Notification.permission!=='granted')return false;let u=null;try{u=localStorage.getItem('kw-push')}catch(e){}return!!(u&&A.user&&u===A.user.id&&await pushSub())}
 async function pushOn(){
  const perm=await Notification.requestPermission();if(perm!=='granted')return'den';
@@ -3472,7 +3478,7 @@ async function pushOn0(){
  let sub=await reg.pushManager.getSubscription();
  if(sub){const k=sub.options&&sub.options.applicationServerKey;if(k&&btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==key){await sub.unsubscribe();sub=null}}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
- const j=sub.toJSON();const{error}=await A.sb.rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_locale:LOC==='zh-TW'?'zh-TW':'ko'});if(error)throw error;PS.saved=1;
+ const j=sub.toJSON();const{error}=await A.sb.rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_locale:PLOC});if(error)throw error;PS.saved=1;
  try{localStorage.setItem('kw-push',A.user.id)}catch(e){}return'on'}
 async function pushOffNow(){PS.saved=0;const sub=await pushSub();try{localStorage.removeItem('kw-push')}catch(e){}
  if(sub){if(A.sb)await A.sb.rpc('push_forget',{p_endpoint:sub.endpoint}).then(()=>{},()=>{});await sub.unsubscribe().catch(()=>{})}
