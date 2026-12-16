@@ -7,6 +7,14 @@
 <script>var KW_LG=(document.documentElement.lang||'ko').slice(0,2).toLowerCase(),KW_LOC={ko:'ko-KR',zh:'zh-TW',en:'en-US',ja:'ja-JP'}[KW_LG]||'ko-KR',KW_BASE={ko:'/',zh:'/zh-TW/',en:'/en/',ja:'/ja/'}[KW_LG]||'/';
 (function(){var K='kw-lang',P={zh:'zh-TW/',en:'en/',ja:'ja/'};
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('#langSw a');if(a)try{localStorage.setItem(K,(a.lang||'ko').slice(0,2).toLowerCase())}catch(x){}},true);
+
+var PK=0;function pGo(t){if(t.value===KW_LG)return;var a=document.querySelector('#langSw a[hreflang="'+({ko:'ko',zh:'zh-Hant',en:'en',ja:'ja'}[t.value]||'')+'"]');if(!a)return;try{localStorage.setItem(K,t.value)}catch(x){}location.href=a.href}
+function pCur(t){var c=t.parentNode.querySelector('.polCur'),o=t.options[t.selectedIndex];if(c&&o)c.textContent=o.text}
+document.addEventListener('keydown',function(e){var t=e.target;if(!t||t.id!=='polLang')return;if(e.key==='Enter'){if(PK){PK=0;e.preventDefault();pGo(t)}}else if(e.key===' '||e.key==='F4'||e.altKey)PK=0;else if(e.key.length===1||/^(Arrow|Home|End|Page)/.test(e.key))PK=1},true);
+document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='polLang')return;if(PK){pCur(t);return}pGo(t)});
+document.addEventListener('pointerdown',function(e){if(e.target&&e.target.id==='polLang')PK=0},true);
+document.addEventListener('focusout',function(e){var t=e.target;if(!t||t.id!=='polLang'||!PK)return;PK=0;t.value=KW_LG;pCur(t)});
+addEventListener('pageshow',function(){var t=document.getElementById('polLang');PK=0;if(t){t.value=KW_LG;pCur(t)}});
 try{var v=localStorage.getItem(K);if(KW_LG!=='ko'){if(!v)localStorage.setItem(K,KW_LG);return}
 if(v==='ko'||!/^https?:$/.test(location.protocol)||!/\/(index\.html)?$/.test(location.pathname)||/\/(zh-TW|en|ja)\/(index\.html)?$/.test(location.pathname))return;
 if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
@@ -699,7 +707,7 @@ main section[hidden]{display:none}
  </div>
 </footer>
 <div role="navigation" class="wrap langSw" id="langSw" aria-label="語言"><a href="../" data-b="../" lang="ko" hreflang="ko">&#xD55C;&#xAD6D;&#xC5B4;</a><span aria-hidden="true">·</span><b aria-current="page" lang="zh-Hant">繁體中文</b><span aria-hidden="true">·</span><a href="../en/" data-b="../en/" lang="en" hreflang="en">English</a><span aria-hidden="true">·</span><a href="../ja/" data-b="../ja/" lang="ja" hreflang="ja">日本語</a></div>
-<div role="navigation" class="wrap polNav" id="polNav" aria-label="條款與聯絡方式"><a href="/pricing.html?lang=zh">價格</a><a href="/terms.html?lang=zh">服務條款</a><a href="/privacy.html?lang=zh">隱私權</a><a href="/refund.html?lang=zh">退款</a><a href="mailto:support@kdollmusical.com">來信詢問</a></div>
+<div role="navigation" class="wrap polNav" id="polNav" aria-label="條款與聯絡方式"><a href="/pricing.html?lang=zh">價格</a><a href="/terms.html?lang=zh">服務條款</a><a href="/privacy.html?lang=zh">隱私權</a><a href="/refund.html?lang=zh">退款</a><a href="mailto:support@kdollmusical.com">來信詢問</a><label class="polLang"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/></svg><span class="polCur" aria-hidden="true">繁體中文</span><select id="polLang" aria-label="語言"><option value="ko" lang="ko">&#xD55C;&#xAD6D;&#xC5B4;</option><option value="zh" lang="zh-Hant" selected>繁體中文</option><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option></select><svg class="polChev" viewBox="0 0 12 12" width="9" height="9" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></label></div>
 <p class="wrap copy">© 2026 金仁馨工作坊・未經授權，請勿重製或散布</p>
 <p class="wrap copy" id="pnCr"></p>
 
@@ -961,7 +969,7 @@ button.hmCta.hmIris,.hmJoin button.hmCta{margin-top:0;background:var(--acc);colo
 .hmJoin{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line);border-radius:18px}
 .tabbar a[data-tb=home] svg{fill:currentColor;stroke:none}
 
-.polNav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;padding:0 16px;font-size:13px}.polNav a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;color:var(--mut);text-decoration:underline;text-underline-offset:4px}body[data-cat=home] .polNav,body[data-cat=me] .polNav,body[data-cat=prac] .polNav{justify-content:flex-start;padding:0 20px}
+.polNav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;padding:0 16px;font-size:13px}.polNav a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;color:var(--mut);text-decoration:underline;text-underline-offset:4px}body[data-cat=home] .polNav,body[data-cat=me] .polNav,body[data-cat=prac] .polNav{justify-content:flex-start;padding:0 20px}.polLang{display:none;position:relative;align-items:center;gap:2px;min-height:44px;padding:0 2px;color:var(--ink);white-space:nowrap}body[data-cat=home] .polLang,body[data-cat=prac] .polLang{display:inline-flex}body[data-cat=home] .polNav,body[data-cat=prac] .polNav{column-gap:6px;padding:0 16px}.polCur{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:4px}.polLang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;border:0;font-size:16px;cursor:pointer}.polLang:has(select:focus-visible){outline:2px solid var(--acc);outline-offset:-2px;border-radius:22px}.polChev{flex:none}
 
 .shTx{font-size:14px;color:var(--mut);margin:0 0 14px;line-height:1.6;overflow-wrap:anywhere}.shTx b{display:block;font-weight:400;color:var(--ink)}
 .shGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px;margin:0 0 10px}
