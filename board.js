@@ -277,7 +277,7 @@ const nN=m=>PCN[(m%12+12)%12]+(Math.floor(m/12)-1),stOf=m=>(Math.floor(m/12)-1)*
 const med=a=>{const b=Float32Array.from(a).sort();return b.length?b[b.length>>1]:NaN};
 /* 조표(v1.12d, Kim 2026-12-08 '플랫과 샵을 음자리표 옆에'): 음 길이로 조를 추정(Krumhansl–Kessler) → 음자리표 옆 조표, 음마다 붙던 ♯은 조표에 없는 음에만(♯·♭·♮).
    음이름도 조에 맞춰 씀(♭ 조면 D♭, ♯ 조면 C♯). 음이 적거나(8개 미만·3초 미만) 조가 뚜렷하지 않으면(r<.5) 조표 없이(C) */
-const LET='CDEFGAB',LPC=[0,2,4,5,7,9,11],FIF=[0,-5,2,-3,4,-1,6,1,-4,3,-2,5],KSH=[3,0,4,1,5,2,6],KFL=[6,2,5,1,4,0,3];
+const LET='CDEFGAB',LPC=[0,2,4,5,7,9,11],FIF=[0,-5,2,-3,4,-1,-6,1,-4,3,-2,5]/* v1.12f(Kim 2026-12-10 'F로 시작하는데 E♯·D♯으로 나옴'): 6개짜리 조는 ♭으로(G♭ 장조·E♭ 단조) — ♯ 6개면 F가 E♯으로 적혀 헷갈림 */,KSH=[3,0,4,1,5,2,6],KFL=[6,2,5,1,4,0,3];
 const KKP=[[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17]];
 function ksAlt(k){const a=[0,0,0,0,0,0,0];for(let i=0;i<Math.abs(k);i++)a[k>0?KSH[i]:KFL[i]]=k>0?1:-1;return a}
 function mlKey(N){const w=new Array(12).fill(0);let tot=0;N.forEach(q=>{const d=q.e-q.s;w[(q.m%12+12)%12]+=d;tot+=d});if(N.length<8||tot<3)return{k:0,ok:false};
@@ -337,12 +337,15 @@ function mlFin(P,hop,t0){const F=P.length;
  for(let i=0;i<F;i++){const m=P[i];if(isNaN(m)){if(s>=0&&i-last>3)close();continue}
   if(s<0){s=last=i;bf=[m];continue}if(Math.abs(m-med(bf.slice(-8)))<=.8){bf.push(m);last=i}else{close();s=last=i;bf=[m]}}close();
  const N0=[];notes.forEach(q=>{const z=N0[N0.length-1];if(z&&z.m===q.m&&q.s-z.e<.08)z.e=q.e;else N0.push(q)});
+ /* v1.12f 소리 시작의 '아래(위)에서 긁어 올리기': 쉼 뒤 첫 음이 0.25초 미만이고, 바로 이어지는 더 긴 음과 1~3반음 차이면 그 음의 시작으로 합침(Kim 2026-12-10 Someday: F 앞에 D♯이 따로 찍힘) */
+ for(let i=0;i<N0.length-1;i++){const q=N0[i],z=N0[i+1],pv=N0[i-1],d=q.e-q.s,dm=Math.abs(z.m-q.m);if(d<.25&&(!pv||q.s-pv.e>=.1)&&z.s-q.e<.08&&dm>=1&&dm<=3&&z.e-z.s>d){z.s=q.s;N0.splice(i,1);i--}}
  /* 음이 바뀌는 틈에 배음을 잠깐 잡은 짧은 튐(0.2초 미만, 가까운 앞뒤 음과 모두 5반음 넘게 떨어짐)은 뺌 */
  const N=N0.filter((q,i)=>{if(q.e-q.s>=.2)return true;const nb=[N0[i-1],N0[i+1]].filter(x=>x&&Math.max(x.s-q.e,q.s-x.e)<.3);return!nb.length||nb.some(x=>Math.abs(x.m-q.m)<5)});
  const L=N.filter(q=>q.e-q.s>=.15),U=(L.length?L:N).map(q=>q.m),tot=(L.length?L:N).reduce((a,q)=>a+q.e-q.s,0);
  /* 음역·가운데 음은 시간 가중 5·50·95 백분위 — 반주 베이스나 한 번 튄 음으로 범위가 넓어지지 않게(범위 밖 음도 그리긴 함) */
  let lo=60,hi=72,mid=60;{const o=(L.length?L:N).slice().sort((a,b)=>a.m-b.m),pc=f=>{let a=0;for(const q of o){a+=q.e-q.s;if(a>=tot*f)return q.m}return o.length?o[o.length-1].m:60};if(o.length){lo=pc(.05);hi=pc(.95);mid=pc(.5)}}void U;
- const key=mlKey(L.length?L:N);return{notes:N,P,hop,t0,lo,hi,clef:mid>=57?'G':'F',key,k:key.k,top:U.length?sN(hi,key.k,key):''}}
+ /* v1.12f(Kim 2026-12-10 '조는 곡마다 맞추기 어려우면 모든 조 정보는 빼 줘'): 조 추정·조표·조 이름을 쓰지 않음 → 조표 없이(C), 검은건반 음은 음마다 ♯ */
+ const key={k:0,ok:false};return{notes:N,P,hop,t0,lo,hi,clef:mid>=57?'G':'F',key,k:key.k,top:U.length?sN(hi,key.k,key):''}}
 function mlAt(M,now){let a=0,b=M.notes.length-1;while(a<=b){const c=(a+b)>>1,q=M.notes[c];if(q.e<now)a=c+1;else if(q.s>now)b=c-1;else return q}return null}
 /* 그리기 — 카드(k=1, 화면 토큰 색)와 인스타 영상(k≈2, 라이트 색 고정)이 같이 씀 */
 function mlDraw(cx,X,Y,W,H,M,now,C,k,span){const kn=Math.abs(M.k||0),cl=kn?(50+kn*8)*k:40*k,xa=X+cl+(W-cl)*.3,pps=(W-cl)/span,xT=t=>xa+(t-now)*pps,t0=now-(xa-X-cl)/pps,t1=now+(X+W-xa)/pps;
