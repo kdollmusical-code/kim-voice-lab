@@ -121,7 +121,7 @@ function analyze(pages,fname){const Ms=pages.map(pageModel),sysAll=[];Ms.forEach
    all.push(readStaff(g.M,g.st[idx],idx,ctx))});name=names[keys[k]]||'';
   /* 박자: 박자표 숫자, 없으면 마디 길이에서 */
   const first=all.flatMap(r=>r.bars).find(b=>b.ts);if(first){nb=first.ts[0]*4/first.ts[1];if(first.ts[1]!==4&&!(first.ts[0]===2&&first.ts[1]===2))ts0=first.ts}
-  if(![2,3,4].includes(nb)){const c={};all.forEach(r=>r.bars.forEach(b=>{const s=b.ev.reduce((a,e)=>a+(e.full?0:e.d),0);if([2,3,4].includes(s))c[s]=(c[s]||0)+1}));nb=+Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||4}
+  if(!first||!(nb>=1&&nb<=8)){/* 박자표를 못 찾았을 때만 마디 길이에서 어림(v1.44: 5/4·6/8·12/8은 박자표 그대로) */const c={};all.forEach(r=>r.bars.forEach(b=>{const s=b.ev.reduce((a,e)=>a+(e.full?0:e.d),0);if([2,3,4].includes(s))c[s]=(c[s]||0)+1}));nb=+Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||4}
   nbCur=nb;let kf=0;const keyAlt=L=>{const f=kf,sh=[3,0,4,1,5,2,6],fl=[6,2,5,1,4,0,3];return f>0&&sh.slice(0,f).includes(L)?1:f<0&&fl.slice(0,-f).includes(L)?-1:0};
   all.forEach(r=>{const sung=[];if(!r.empty)kf=r.fif||0;r.bars.forEach(b=>{bi++;if(b.key!=null)kf=b.key;if(b.ts){const q=b.ts[0]*4/b.ts[1];if(Math.abs(q-nbCur)>1e-6&&bi>1)mc++;if(q>0&&q<=8)nbCur=q}acc={};let p=0,sum=0,has=false;
     b.ev.forEach(e=>{if(e.r){if(e.full){p=nbCur;sum=nbCur}else{p+=e.d;sum+=e.d}return}has=true;anyGlyph=true;const s=r.base+e.st,L=((s%7)+7)%7,o=Math.floor(s/7),on=t+Math.min(p,nbCur);p+=e.d;sum+=e.d;
