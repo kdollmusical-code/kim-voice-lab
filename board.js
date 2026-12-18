@@ -652,11 +652,51 @@ function shPvTog(){if(B.shPv)return shPvStop();if(B.shRun)return;const p=B.share
  if(c&&c.exp>Date.now())go2(c.u);else url(p.path).then(go2,bad)}
 /* v1.38 저장한 영상 길이가 1,988시간으로 보이던 것(Kim iPhone 2026-12-18): iPhone이 조각 mp4의 머리(mvhd·tkhd·mdhd)에 길이를 '모름'(비트가 모두 1)으로 적으면
    사진 앱이 그 값(2^32÷600초)에 실제 길이를 더해 읽음 → 그 값만 0으로(조각 mp4에서 0 = 조각 길이를 따름). 그 밖의 바이트는 그대로 */
-function mp4Fix(u8){try{const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),IN={moov:1,trak:1,mdia:1,edts:1,mvex:1},ones=(o,n)=>{for(let i=0;i<n;i++)if(u8[o+i]!==255)return false;return true},zero=(o,n)=>{if(o+n<=lim&&ones(o,n)){u8.fill(0,o,o+n);k++}};let k=0,lim=0;
+function mp4Head(u8){try{const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),IN={moov:1,trak:1,mdia:1,edts:1,mvex:1},ones=(o,n)=>{for(let i=0;i<n;i++)if(u8[o+i]!==255)return false;return true},zero=(o,n)=>{if(o+n<=lim&&ones(o,n)){u8.fill(0,o,o+n);k++}};let k=0,lim=0;
   const walk=(o,e,dep)=>{while(o+8<=e){let n=dv.getUint32(o),h=8;const ty=String.fromCharCode(u8[o+4],u8[o+5],u8[o+6],u8[o+7]);if(n===1){if(o+16>e)return;n=dv.getUint32(o+8)*4294967296+dv.getUint32(o+12);h=16}else if(n===0)n=e-o;if(n<h||o+n>e)return;
     const b=o+h,v=u8[b];lim=o+n;if(ty==='mvhd'||ty==='mdhd')v===1?zero(b+24,8):zero(b+16,4);else if(ty==='tkhd')v===1?zero(b+28,8):zero(b+20,4);else if(ty==='mehd')v===1?zero(b+4,8):zero(b+4,4);
     else if(ty==='elst'){const c=dv.getUint32(b+4),w=v===1?20:12;for(let i=0;i<c&&b+8+(i+1)*w<=o+n;i++)zero(b+8+i*w,v===1?8:4)}
     else if(IN[ty]&&dep<6)walk(b,o+n,dep+1);if(ty==='moov'&&!dep)return;o+=n}};walk(0,u8.length,0);return k}catch(e){return 0}}
+/* v1.42 공유 영상 시간 바로잡기(Kim 2026-12-18 iPhone: v1.38 뒤에도 저장한 2분 45초 영상 길이가 1988시간으로 나옴): WebKit 녹화기(MediaRecorder)가 조각 mp4의
+   맨 마지막 영상 프레임 길이를 0xFFFFFFFF(−1)로 적음 → 2^32/600초 = 1988시간(검토자가 Mac WebKit에서 재현). 그런 가짜 프레임 길이를 보통 길이로 바꾸고,
+   한 트랙 시작 시각이 밀렸거나(tfdt) 조각 사이가 크게 벌어졌거나 머리말 길이·편집 목록이 터무니없어도 0초부터 이어지게 제자리에서 고쳐 씀.
+   멀쩡한 파일은 한 바이트도 안 건드림(false). 파일 크기는 그대로 */
+function mp4Frag(u){try{const dv=new DataView(u.buffer,u.byteOffset,u.byteLength),N=u.length,P32=4294967296;
+ const ty=o=>String.fromCharCode(u[o+4],u[o+5],u[o+6],u[o+7]),r64=o=>dv.getUint32(o)*P32+dv.getUint32(o+4),w64=(o,v)=>{dv.setUint32(o,Math.floor(v/P32));dv.setUint32(o+4,v%P32)},free=o=>{u[o+4]=102;u[o+5]=114;u[o+6]=101;u[o+7]=101};
+ const each=(o,e,fn)=>{while(o+8<=e){let sz=dv.getUint32(o),h=8;if(sz===1){if(o+16>e)return;sz=r64(o+8);h=16}else if(!sz)sz=e-o;if(sz<h||o+sz>e)return;fn(ty(o),o+h,o+sz,o);o+=sz}};
+ const dur=(p,at0,at1)=>{const v=u[p],o=p+(v?at1:at0);return{o,v,d:v?r64(o):dv.getUint32(o)}},setD=(h,x)=>{h.v?w64(h.o,x):dv.setUint32(h.o,Math.min(x,P32-1))};
+ const T={},tr=id=>T[id]||(T[id]={ts:0,dd:0,fr:[],all:[],lead:0,mt:0});let mv=null,mehd=null;const hd=[],junk=[],edts=[];
+ each(0,N,(t,a,b,o)=>{
+  if(t==='moov')each(a,b,(t2,a2,b2)=>{
+   if(t2==='mvhd'){mv=dur(a2,16,24);mv.ts=dv.getUint32(a2+(u[a2]?20:12))}
+   else if(t2==='trak'){let K=null,tk=null,md=null,el=null,eo=0;each(a2,b2,(t3,a3,b3,o3)=>{
+     if(t3==='tkhd'){tk=dur(a3,20,28);K=tr(dv.getUint32(a3+(u[a3]?20:12)))}
+     else if(t3==='edts'){eo=o3;each(a3,b3,(t4,a4)=>{if(t4==='elst')el=a4})}
+     else if(t3==='mdia')each(a3,b3,(t4,a4)=>{if(t4==='mdhd'){md=dur(a4,16,24);md.ts=dv.getUint32(a4+(u[a4]?20:12))}})});
+    if(K&&md){K.ts=md.ts;K.tk=tk;K.md=md;if(el){edts.push(eo);K.el=el}}}
+   else if(t2==='mvex')each(a2,b2,(t3,a3)=>{if(t3==='trex')tr(dv.getUint32(a3+4)).dd=dv.getUint32(a3+12);else if(t3==='mehd')mehd=dur(a3,4,4)})});
+  else if(t==='moof')each(a,b,(t2,a2,b2)=>{if(t2!=='traf')return;let K=null,F=null,dd=0;each(a2,b2,(t3,a3)=>{
+    if(t3==='tfhd'){const f=dv.getUint32(a3)&16777215;K=tr(dv.getUint32(a3+4));let p=a3+8;if(f&1)p+=8;if(f&2)p+=4;dd=f&8?dv.getUint32(p):K.dd;F={tf:0,v:0,b:0,sum:0};K.fr.push(F)}
+    else if(t3==='tfdt'&&F){F.v=u[a3];F.tf=a3+4;F.b=F.v?r64(a3+4):dv.getUint32(a3+4)}
+    else if(t3==='trun'&&F){const f=dv.getUint32(a3)&16777215,n=dv.getUint32(a3+4);let p=a3+8;if(f&1)p+=4;if(f&4)p+=4;const st=(f&256?4:0)+(f&512?4:0)+(f&1024?4:0)+(f&2048?4:0);
+     if(f&256)for(let i=0;i<n;i++,p+=st){const d=dv.getUint32(p);K.all.push(d);(F.s||(F.s=[])).push(p)}else F.sum+=n*dd}})});
+  else if(t==='mfra'||t==='sidx')junk.push(o)});
+ const ids=Object.keys(T).filter(k=>T[k].ts&&T[k].fr.length&&T[k].fr.every(f=>f.tf));if(!mv||!mv.ts||!ids.length)return false;let bad=false;
+ /* 편집 목록: 앞의 빈 구간(media_time −1)과 첫 구간의 시작 위치 */
+ ids.forEach(k=>{const K=T[k];if(!K.el)return;const v=u[K.el],n=dv.getUint32(K.el+4);let p=K.el+8,got=false;for(let i=0;i<n&&!got;i++,p+=v?20:12){const sd=v?r64(p):dv.getUint32(p),m=v?(dv.getInt32(p+8)<0?-1:r64(p+8)):dv.getInt32(p+4);if(m<0)K.lead+=sd/mv.ts;else{K.mt=m;got=true}}});
+ /* 가짜로 긴 프레임 → 그 트랙의 보통 길이로. 10초 넘는 프레임이라도 다음 조각의 시작 시각이 그 길이만큼 가 있으면 진짜 멈춤이라 그대로 둠(2^31 이상은 늘 가짜) */
+ ids.forEach(k=>{const K=T[k],a=K.all.slice().sort((x,y)=>x-y),mid=a.length?a[a.length>>1]:0,lim=K.ts*10;K.fix=[];
+  K.fr.forEach((F,j)=>{const S=F.s||[],raw=F.sum+S.reduce((q,p)=>q+dv.getUint32(p),0),Nx=K.fr[j+1],held=!!Nx&&Math.abs(Nx.b-F.b-raw)<=K.ts;
+   S.forEach(p=>{let d=dv.getUint32(p);if(d>lim&&(d>=2147483648||!held)){d=Math.min(mid,lim);K.fix.push([p,d]);bad=true}F.sum+=d})})});
+ /* 새 시간표: 트랙끼리의 시작 차이가 1초 안이면 그대로, 조각 사이 간격이 길이 합과 1초 안으로 맞으면 그대로 */
+ const st=ids.map(k=>{const K=T[k];return K.lead+(K.fr[0].b-K.mt)/K.ts}),m0=Math.min(...st);if(m0>1||m0<-1)bad=true;let real=0;
+ ids.forEach((k,i)=>{const K=T[k];let off=st[i]-m0;if(!(off>=0&&off<=1)){off=0;bad=true}let nb=Math.max(0,Math.round(off*K.ts));K.fr.forEach((F,j)=>{if(j){const P=K.fr[j-1],d=F.b-P.b;if(Math.abs(d-P.sum)<=K.ts)nb+=d;else{nb+=P.sum;bad=true}}F.nb=nb});const L=K.fr[K.fr.length-1];K.real=(L.nb+L.sum)/K.ts;real=Math.max(real,K.real)});
+ const big=(h,ts)=>h&&h.d&&h.d/ts>real+2;if(big(mv,mv.ts)||big(mehd,mv.ts)||ids.some(k=>big(T[k].tk,mv.ts)||big(T[k].md,T[k].ts)))bad=true;
+ if(!bad)return false;
+ /* 머리말(mvhd·tkhd·mdhd) 길이는 0으로 — 조각 파일에서 AVFoundation(iPhone 사진 앱)은 mdhd 길이 + 조각 길이로 세므로 실제 길이를 적으면 두 배가 됨 */
+ ids.forEach(k=>{const K=T[k];K.fix.forEach(q=>dv.setUint32(q[0],q[1]));K.fr.forEach(F=>{F.v?w64(F.tf,F.nb):dv.setUint32(F.tf,F.nb)});if(K.tk&&K.tk.d)setD(K.tk,0);if(K.md&&K.md.d)setD(K.md,0)});
+ if(mv.d)setD(mv,0);if(mehd&&mehd.d)setD(mehd,Math.round(real*mv.ts));edts.concat(junk).forEach(free);return true}catch(e){return false}}
+function mp4Fix(u8){const a=mp4Head(u8),b=mp4Frag(u8);return a+(b?1:0)}
 function shLock(on){const pv=$('#bdShPv');if(pv)pv.disabled=on;document.querySelectorAll('#bdShSty button,#bdShLen button,#bdShNick,#bdShMl,#bdShKey').forEach(e=>e.disabled=on);const st=$('#bdShSt');if(st)st.disabled=on||+st.max<=0}
 function shStop(){shPvStop();const R=B.shRun;if(R){R.stop=true;try{R.src.stop()}catch(e){}try{R.mr.state!=='inactive'&&R.mr.stop()}catch(e){}try{R.ac.close()}catch(e){}B.shRun=null}if(B.shOut){URL.revokeObjectURL(B.shOut.url);B.shOut=null}}
 /* v1.38a 만드는 중 멈추기(Kim 2026-12-18): '영상 만들기' 버튼이 만드는 동안 '■ 만들기 멈추기'로 */
@@ -690,7 +730,7 @@ async function shMake(){const p=B.shareP,S=B.sh,tok=B.tok,btn=$('#bdShGo'),mime=
   shDraw(cx,p,1,start+len,false);await new Promise(r=>setTimeout(r,120));if(!live())return kill();mr.stop();await end;try{ac.close()}catch(e){}B.shRun=null;
   if(tok!==B.tok||B.view!=='share')return;
   const type=mime.split(';')[0],ext=type.includes('mp4')?'mp4':'webm';let blob=new Blob(parts,{type});
-  if(ext==='mp4')try{const hn=Math.min(blob.size,1048576),u8=new Uint8Array(await blob.slice(0,hn).arrayBuffer());if(tok!==B.tok||B.view!=='share')return;if(mp4Fix(u8))blob=new Blob([u8,blob.slice(hn)],{type})}catch(e){}/* 머리(moov)는 파일 앞에 있음 → 앞 1MB만 읽어 고침 */
+  if(ext==='mp4')try{const u8=new Uint8Array(await blob.arrayBuffer());if(tok!==B.tok||B.view!=='share')return;parts.length=0;if(mp4Fix(u8))blob=new Blob([u8],{type})}catch(e){}/* v1.42: 가짜 프레임 길이는 파일 끝 조각에 있어 전체를 읽음 */
   const name=('kim-voice-lab-'+p.title).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,60)+'.'+ext,file=new File([blob],name,{type}),u=URL.createObjectURL(blob);B.shOut={file,url:u};
   const canSh=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
   pr.hidden=true;btn.disabled=false;shLock(false);btn.textContent=t('shAgain');btn.classList.remove('pri');msg(t('shDone'),2);
