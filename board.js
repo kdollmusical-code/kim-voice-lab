@@ -122,6 +122,7 @@ if(!$('#board-css')){const st=document.createElement('style');st.id='board-css';
 .bdMlB[aria-expanded=true]{background:var(--soft);color:var(--ink);outline-color:var(--line)}
 .bdMlW{margin:6px 4px 0;padding:2px 0 2px 10px;border-left:3px solid var(--amb);font-size:13px;color:var(--ink)}.bdMlW[hidden]{display:none}
 .bdMl{background:var(--soft);border-radius:18px;padding:8px;margin:8px 0 0}.bdMl canvas{display:block;width:100%;height:176px}.bdMl canvas[hidden]{display:none}
+.bdMlK{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:6px 4px 0;font-size:13px;color:var(--mut)}.bdMlK[hidden]{display:none}.bdMlKey{font:inherit;font-size:16px;min-height:44px;max-width:100%;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 .bdMlI{margin:6px 4px 0;font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.bdMlT{margin:2px 4px 0;font-size:12px;color:var(--mut)}
 .bdRx{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
 .bdRx button{min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;background:var(--bg);box-shadow:none;display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--ink)}
@@ -230,7 +231,7 @@ function card(p,stg){const mo=B.mlOpen===p.id&&!!stg===!!B.mlStg;const nick=p.ni
  ${hid}<div class="bdSong">${esc(p.title)}</div>${p.memo?`<p class="bdMemo">${esc(p.memo)}</p>`:''}
  <div class="bdPl"><button type="button" class="pb" data-a="play" aria-label="${esc(t('play')+SEP+p.title)}">▶</button><input type="range" min="0" max="${Math.max(1,Math.round(+p.duration_s||1))}" step="0.1" value="0" aria-label="${esc(t('seek'))}" data-a="seek"><span class="tm">${fmtDur(p.duration_s)}</span></div>
  ${p.hidden?'':`<button type="button" class="bdMlB" data-a="ml" aria-expanded="${mo}">${mo?t('mlClose'):t('mlShow')}</button>`}
- <div class="bdMl"${mo?'':' hidden'}><canvas role="img" aria-label="${esc(t('mlAria'))}" hidden></canvas><p class="bdMlI"></p><p class="bdMlW" role="status" hidden></p><p class="bdMlT">${t('mlTip')}</p></div>
+ <div class="bdMl"${mo?'':' hidden'}><canvas role="img" aria-label="${esc(t('mlAria'))}" hidden></canvas><p class="bdMlI"></p>${p.mine?`<label class="bdMlK" hidden><span>${t('keyL')}</span><select class="bdMlKey">${keyOpts(keyCur(p))}</select></label>`:''}<p class="bdMlW" role="status" hidden></p><p class="bdMlT">${t('mlTip')}</p></div>
  <div class="bdRx" role="group">${RX.map(([k,e])=>`<button type="button" data-rx="${k}" aria-pressed="${my.has(k)}" aria-label="${esc(t('r_'+k))} ${C[k]||0}"${p.hidden?' disabled':''}><em aria-hidden="true">${e}</em>${C[k]||0}</button>`).join('')}</div>
  ${ch}<div class="bdAct">${acts.join('')}</div>${box(p,op)}${p.mine?`<p class="bdMeta" style="margin:8px 0 0">${esc(t('expires',{d:dateS(p.expires_at)}))}</p>`:''}</article>`}
 function box(p,op){if(op==='cheer'){const mine=new Set((p.cheers||[]).filter(c=>c.mine).map(c=>c.k));return`<div class="bdBox"><div>${t('cheerH')}</div><div class="bdOpts">${CH.map(k=>`<button type="button" data-ch="${k}" aria-pressed="${mine.has(k)}">${esc(t(k))}</button>`).join('')}</div></div>`}
@@ -306,6 +307,7 @@ function keyOpts(cur){const v=keyOk(cur)?cur.t+','+(cur.min?1:0):'';return`<opti
 function keyCur(p){const mine=keyMine(p.id),E=ML[p.id];return mine!==undefined?mine:E&&E.M&&E.M.key&&E.M.key.set?{t:E.M.key.t,min:E.M.key.min?1:0}:null}
 function keyMel(id,mel){const o=keyMine(id),m=Object.assign({},mel);if(o===undefined)return m;/* 이 기기에서 고른 적 없으면 받은 값 그대로 */delete m.key;if(keyOk(o))m.key={t:o.t,min:o.min?1:0};return m}
 function keySave(p){const E=ML[p.id];if(!p.mine||B.noMel||!E||E.st!=='ok'||!E.M)return;sb().rpc('board_set_melody',{p_post:p.id,p_melody:keyMel(p.id,mlPack(E.M,E.M.sep))}).then(({error})=>{if(error)console.warn('key save',error);else if(B.keyPend)delete B.keyPend[p.id]},()=>{})}
+document.addEventListener('change',e=>{const k=e.target&&e.target.closest&&e.target.closest('.bdMlKey');if(!k)return;const el=k.closest('.bdPost'),it=el&&itemOf(el.dataset.id);if(it&&it.mine)keyPick(it,k.value)});
 function keyPick(p,val){const o=val?{t:+val.split(',')[0],min:+val.split(',')[1]?1:0}:null;keyMine(p.id);B.keys[p.id]=o;const ks=Object.keys(B.keys);if(ks.length>30)delete B.keys[ks[0]];try{localStorage.setItem('kw-bd-key',JSON.stringify(B.keys))}catch(e){}
  const E=ML[p.id];if(E&&E.M)keySet(E.M,o);(B.keyPend=B.keyPend||{})[p.id]=1;keySave(p);mlSync()}
 function mlWant(id){return B.mlOpen===id||(B.view==='share'&&B.shareP&&B.shareP.id===id&&!(B.sh&&B.sh.ml===false))}
@@ -333,26 +335,36 @@ function mlGet(p){mlAbort();const id=p.id,o=ML[id];if(o&&o.st!=='err')return o.p
 async function mlRun(buf,ok,prog){const r=buf.sampleRate,ch=buf.numberOfChannels,D=[];for(let i=0;i<ch;i++)D.push(buf.getChannelData(i));
  const n=Math.floor(buf.length*MLR/r),x=new Float32Array(n);/* 모노 + 구간 평균으로 11.025kHz */
  for(let i=0;i<n;i++){const a=Math.floor(i*r/MLR),b=Math.max(a+1,Math.floor((i+1)*r/MLR));let s=0;for(const d of D)for(let j=a;j<b&&j<d.length;j++)s+=d[j];x[i]=s/((b-a)*ch)}
- const F=Math.max(0,Math.floor((n-MLW)/MLH)+1),P=new Float32Array(F).fill(NaN),R=new Float32Array(F);let mx=0;
+ const F=Math.max(0,Math.floor((n-MLW)/MLH)+1),P=new Float32Array(F).fill(NaN),CD=new Float32Array(F).fill(NaN),R=new Float32Array(F);let mx=0;
  for(let i=0;i<F;i++){let s=0;const o=i*MLH;for(let j=0;j<MLW;j+=2)s+=x[o+j]*x[o+j];R[i]=Math.sqrt(s/(MLW/2));if(R[i]>mx)mx=R[i]}
  const gate=Math.max(mx*.03,.002),W=MLW-MLT1,d=new Float32Array(MLT1+1);
  for(let i=0;i<F;i++){if(R[i]>=gate){const o=i*MLH;
    for(let tau=1;tau<=MLT1;tau++){let s=0;for(let j=0;j<W;j++){const v=x[o+j]-x[o+j+tau];s+=v*v}d[tau]=s}
    let run=0,best=-1,bv=1e9;for(let tau=1;tau<=MLT1;tau++){run+=d[tau];d[tau]=run>0?d[tau]*tau/run:1}
    for(let tau=MLT0;tau<MLT1;tau++){if(d[tau]<.15){while(tau+1<MLT1&&d[tau+1]<d[tau])tau++;best=tau;bv=d[tau];break}if(d[tau]<bv){bv=d[tau];best=tau}}
-   if(best>MLT0&&best<MLT1&&bv<.22){const a=d[best-1],b=d[best],c=d[best+1],dn=a-2*b+c,tt=best+(dn?(a-c)/(2*dn):0),f=MLR/tt;if(f>=65&&f<=1000)P[i]=69+12*Math.log2(f/440)}}
+   /* v1.40: ① 주기의 2·3·4배(한두 옥타브 아래)를 잡았으면 더 짧은 주기로 ② 확신이 조금 모자란 칸(.22~.45)은 후보로만 두었다가 앞뒤 음과 이어질 때만 살림 */
+   if(best>MLT0&&best<MLT1&&bv<.45){for(const dv of[4,3,2]){const t2=Math.round(best/dv);if(t2>MLT0+1){let b2=t2;for(let u=t2-1;u<=t2+1;u++)if(d[u]<d[b2])b2=u;if(b2>MLT0&&d[b2]<bv+.08&&d[b2]<=d[b2-1]&&d[b2]<=d[b2+1]){best=b2;bv=d[b2];break}}}
+    const a=d[best-1],b=d[best],c=d[best+1],dn=a-2*b+c,tt=best+(dn?(a-c)/(2*dn):0),f=MLR/tt;if(f>=65&&f<=1000){CD[i]=69+12*Math.log2(f/440);if(bv<.22)P[i]=CD[i]}}}
   if(i%100===99){prog(Math.round(i/F*100));await new Promise(z=>setTimeout(z,0));if(!ok())return null}}
+ /* v1.40 후보 살리기: 앞뒤 0.1초 안에 확실한 칸이 3개 이상이고 그 중앙값과 1.5반음 안일 때만 */
+ {const add=[];for(let i=0;i<F;i++){if(!isNaN(P[i])||isNaN(CD[i]))continue;const w=[];for(let j=Math.max(0,i-5);j<=Math.min(F-1,i+5);j++)if(!isNaN(P[j]))w.push(P[j]);if(w.length>=3&&Math.abs(CD[i]-med(w))<1.5)add.push(i)}add.forEach(i=>{P[i]=CD[i]})}
  /* 옥타브 튐 정리(앞뒤 0.3초 중앙값과 정확히 한 옥타브 차이) → 5칸 중앙값 */
  const Q=Float32Array.from(P);for(let i=0;i<F;i++){if(isNaN(P[i]))continue;const w=[];for(let j=Math.max(0,i-15);j<=Math.min(F-1,i+15);j++)if(!isNaN(P[j]))w.push(P[j]);const m=med(w),df=P[i]-m;if(Math.abs(df-12)<1)Q[i]=P[i]-12;else if(Math.abs(df+12)<1)Q[i]=P[i]+12}
  for(let i=0;i<F;i++){if(isNaN(Q[i]))continue;const w=[];for(let j=Math.max(0,i-2);j<=Math.min(F-1,i+2);j++)if(!isNaN(Q[j]))w.push(Q[j]);P[i]=med(w)}
  return mlFin(P,MLH/MLR,(MLW/2)/MLR)}
 /* 음높이 줄(P, hop초 간격, 첫 칸 t0초) → 음표·음역·음자리표·조. 올린 사람이 저장한 멜로디(v1.12d)도 이걸로 다시 만듦 */
 function mlFin(P,hop,t0){const F=P.length;
+ /* v1.40 노래 전체 가운데 음보다 14반음 넘게 낮은 칸(남은 베이스·목소리 갈라짐): 옥타브를 올려 앞뒤 음과 맞으면 올리고, 아니면 버림 */
+ {const all=[];for(let i=0;i<F;i++)if(!isNaN(P[i]))all.push(P[i]);if(all.length>50){const gm=med(all),cut=gm-14,Z=Float32Array.from(P);for(let i=0;i<F;i++){if(isNaN(Z[i])||Z[i]>=cut)continue;const w=[];for(let j=Math.max(0,i-15);j<=Math.min(F-1,i+15);j++)if(!isNaN(Z[j])&&Z[j]>=cut)w.push(Z[j]);let v=NaN;if(w.length>=3){const m=med(w);for(const o of[12,24,36])if(Math.abs(Z[i]+o-m)<2.5){v=Z[i]+o;break}}else if(Z[i]>=gm-20)v=Z[i];/* 앞뒤에 높은 음이 없이 이어지는 낮은 구간은 진짜 낮은 음일 수 있어 둠 */P[i]=v}}}
  /* 음표 나누기: 0.8반음 안에서 이어지면 한 음, 0.06초 넘게 끊기면 끝, 0.1초 넘는 것만 */
  const T=i=>t0+i*hop,notes=[];let s=-1,last=-1,bf=[];
- const close=()=>{if(s>=0&&(last-s+1)*hop>=.1)notes.push({s:T(s)-hop/2,e:T(last)+hop/2,m:Math.round(med(bf))});s=-1;bf=[]};
+ const close=()=>{if(s>=0&&last-s>=1)notes.push({s:T(s)-hop/2,e:T(last)+hop/2,m:Math.round(med(bf))});s=-1;bf=[]};
  for(let i=0;i<F;i++){const m=P[i];if(isNaN(m)){if(s>=0&&i-last>3)close();continue}
   if(s<0){s=last=i;bf=[m];continue}if(Math.abs(m-med(bf.slice(-8)))<=.8){bf.push(m);last=i}else{close();s=last=i;bf=[m]}}close();
+ /* v1.40 미끄러지는 음(슬라이드): 0.1초 안 되는 조각을 버리지 않고, 바로 붙은(0.08초 안)·2반음 안 이웃 음에 붙임. 붙일 곳이 없으면 버림 */
+ for(;;){let bi=-1,bd=.1;for(let i=0;i<notes.length;i++){const d=notes[i].e-notes[i].s;if(d<bd){bd=d;bi=i}}if(bi<0)break;const q=notes[bi],a=notes[bi-1],z=notes[bi+1];
+  const ca=a&&q.s-a.e<.08&&Math.abs(a.m-q.m)<=2?a:null,cz=z&&z.s-q.e<.08&&Math.abs(z.m-q.m)<=2?z:null,da=ca?Math.abs(ca.m-q.m):9,dz=cz?Math.abs(cz.m-q.m):9;
+  const tg=ca&&cz?(da<dz?ca:dz<da?cz:(ca.e-ca.s>=cz.e-cz.s?ca:cz)):ca||cz;if(tg){if(tg===a)a.e=q.e;else z.s=q.s}notes.splice(bi,1)}
  const N0=[];notes.forEach(q=>{const z=N0[N0.length-1];if(z&&z.m===q.m&&q.s-z.e<.08)z.e=q.e;else N0.push(q)});
  /* v1.12f 소리 시작의 '아래(위)에서 긁어 올리기': 쉼 뒤 첫 음이 0.25초 미만이고, 바로 이어지는 더 긴 음과 1~3반음 차이면 그 음의 시작으로 합침(Kim 2026-12-10 Someday: F 앞에 D♯이 따로 찍힘) */
  for(let i=0;i<N0.length-1;i++){const q=N0[i],z=N0[i+1],pv=N0[i-1],d=q.e-q.s,dm=Math.abs(z.m-q.m);if(d<.25&&(!pv||q.s-pv.e>=.1)&&z.s-q.e<.08&&dm>=1&&dm<=3&&z.e-z.s>d){z.s=q.s;N0.splice(i,1);i--}}
@@ -387,6 +399,8 @@ function mlDraw(cx,X,Y,W,H,M,now,C,k,span){const kn=Math.abs(M.k||0),cl=kn?(50+k
   for(let i=0;i<kn;i++)cx.fillText(sh?'♯':'♭',X+48*k+i*8*k,sy(pos[i]-dz)-(sh?0:ls*.18))}
  cx.save();cx.beginPath();cx.rect(X+cl,Y,W-cl,hs);cx.clip();
  vis.forEach(q=>{const sp=spell(q.m,M.k||0,M.key),s=sp.st,y=sy(s),x1=xT(q.s),c=col(q),rx=ls*.62,hx=x1+rx+ls*.5;
+  /* v1.39b: view 밖 음(5~95% 음역 밖)은 보조선만 쌓이고 머리가 잘렸음 -> 가장자리에 작은 세모만 */
+  if(y>Y+hs-ls*.7||y<Y+ls*.7){const dn=y>Y+hs/2,ey=dn?Y+hs-3*k:Y+3*k,d=dn?-1:1,tw=rx*.9;cx.fillStyle=c;cx.globalAlpha=q===cur||q.e<now?1:.7;cx.beginPath();cx.moveTo(hx,ey);cx.lineTo(hx-tw,ey+d*tw*1.5);cx.lineTo(hx+tw,ey+d*tw*1.5);cx.closePath();cx.fill();cx.globalAlpha=1;return}
   /* 보조선: 오선과 같은 굵기·색, 음표 머리 가운데로 양쪽 같은 길이. 오선 위 길이 막대는 보조선처럼 보여 뺌(길이는 아래 피아노 롤) */
   cx.strokeStyle=C.mut;cx.globalAlpha=.85;cx.lineWidth=Math.max(1,k);const lw=rx*1.45;for(let z=ref-2;z>=s;z-=2){cx.beginPath();cx.moveTo(hx-lw,sy(z));cx.lineTo(hx+lw,sy(z));cx.stroke()}for(let z=ref+10;z<=s;z+=2){cx.beginPath();cx.moveTo(hx-lw,sy(z));cx.lineTo(hx+lw,sy(z));cx.stroke()}
   cx.fillStyle=c;cx.globalAlpha=q===cur||q.e<now?1:.7;
@@ -412,6 +426,7 @@ function mlCols(){let s=B.mlProbe;if(!s||!s.isConnected){s=B.mlProbe=document.cr
 function mlSync(){const C=B.mlC=mlCols();document.querySelectorAll('#bdList .bdPost').forEach(el=>{const box=el.querySelector('.bdMl');if(!box)return;const id=el.dataset.id,on=B.mlOpen===id&&!!el.closest('.bdStage')===!!B.mlStg,E=on&&ML[id];
  box.hidden=!on;if(!E)return;const inf=box.querySelector('.bdMlI'),cv=box.querySelector('canvas'),wn=box.querySelector('.bdMlW');if(wn){wn.textContent=E.warn?t(E.warn):'';wn.hidden=!E.warn}
  const tp=box.querySelector('.bdMlT'),tt=E.st==='busy'?t('mlDlTip',{mb:VSEP.mb}):t('mlTip');if(tp&&tp.textContent!==tt)tp.textContent=tt;
+ const kl=box.querySelector('.bdMlK');if(kl){const ok=E.st==='ok'&&!B.noMel;kl.hidden=!ok;if(ok){const ks=kl.querySelector('select'),it=itemOf(id),kc=it?keyCur(it):null,kv=keyOk(kc)?kc.t+','+(kc.min?1:0):'';if(document.activeElement!==ks&&ks.value!==kv)ks.value=kv}}
  if(E.st==='busy'){inf.textContent=t({dl:'sepDl',init:'sepInit',sep:'sepRun',ml:'mlMk'}[E.ph]||'mlLoad',{p:E.pct||0});cv.hidden=true;return}if(E.st!=='ok'){inf.textContent=t(E.st==='none'?'mlNone':'mlErr');cv.hidden=true;return}
  cv.hidden=false;mlPaint(cv,E.M,C)})}
 function mlPaint(cv,M,C){const r=window.devicePixelRatio||1,w=Math.max(120,cv.clientWidth),h=cv.clientHeight||176;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
