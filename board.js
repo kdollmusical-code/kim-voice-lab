@@ -600,11 +600,13 @@ const HANG=/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/;
 function shFonts(p){try{if(!document.fonts||!document.fonts.load||!p)return Promise.resolve();const s=(p.title||'')+(p.nick||'')+t('g_'+p.genre);
  if(HANG.test(s)&&!(window.KW_DIAG&&KW_DIAG.nofont)&&!document.querySelector('link[data-kwgd]')&&!document.querySelector('link[href*="Gowun"]')){const l=document.createElement('link');l.rel='stylesheet';l.dataset.kwgd=1;l.href='https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';document.head.appendChild(l);B.gdP=new Promise(r=>{l.onload=l.onerror=r})}
  const k=s+'0123456789:';return(B.gdP||Promise.resolve()).then(()=>Promise.all((ZH?['700 38px "Noto Serif TC"','20px "Noto Sans TC"','700 38px "Gowun Dodum"']:LG==='ja'?['700 38px "Noto Serif JP"','700 38px "Gowun Dodum"']:LG==='en'?['700 38px "Noto Serif TC"','700 38px "Gowun Dodum"']:['700 38px "Gowun Dodum"','20px "Gowun Dodum"','700 38px "LXGW WenKai TC"']).map(f=>document.fonts.load(f,k).catch(()=>0)))).catch(()=>0)}catch(e){return Promise.resolve()}}
-function shLogo(){if(B.logoNo)return null;if(!B.logo){const im=new Image();B.logoP=new Promise(r=>{im.onload=()=>{r();if(B.view==='share')shPrev()};im.onerror=()=>{r();B.logoNo=1}});im.src=new URL('icons/icon-512.png',ME_SRC).href;B.logo=im}return B.logo.complete&&B.logo.naturalWidth?B.logo:null}
+/* 로고(v1.54 네이비·금): A는 바탕이 빈 금색 로고를 그대로, C는 작은 앱 아이콘(네이비 네모 — 512는 테두리가 가늘어 영상에서 흐림). 받는 중이면 null(다 받으면 다시 그림) */
+function shLogoK(th){const k=th==='A'?'logo-gold':'icon-192',o=B.logo||(B.logo={});if(!o[k]){const l=o[k]={im:new Image(),no:false};l.p=new Promise(r=>{l.im.onload=()=>{r();if(B.view==='share')shPrev()};l.im.onerror=()=>{l.no=true;r()}});l.im.src=new URL('icons/'+k+'.png',ME_SRC).href}return o[k]}
+function shLogo(th){const l=shLogoK(th);return!l.no&&l.im.complete&&l.im.naturalWidth?l.im:null}
 /* 바탕은 스타일마다 한 번 그려 두고 프레임마다 붙임(로고 + 빛 + 고운 입자) */
 function shNoise(){if(B.shNz)return B.shNz;const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);
  for(let i=0;i<im.data.length;i+=4){const v=Math.random()<.5?0:255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*22}g.putImageData(im,0,0);return B.shNz=c}
-function shBack(th){const lg=shLogo(),key=th+(lg?'L':'-');if(B.shBg&&B.shBgK===key)return B.shBg;const W=720,H=1280,T=SHT[th];
+function shBack(th){const lg=shLogo(th),key=th+(lg?'L':'-');if(B.shBg&&B.shBgK===key)return B.shBg;const W=720,H=1280,T=SHT[th];
  const c=document.createElement('canvas');c.width=W;c.height=H;const cx=c.getContext('2d');
  if(th==='A'){const g=cx.createRadialGradient(360,430,0,360,430,860);g.addColorStop(0,'#2b3184');g.addColorStop(.45,'#121650');g.addColorStop(1,'#080b2c');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
  else{const g=cx.createLinearGradient(0,0,0,H);[[0,'#1f1830'],[.38,'#3a2d63'],[.68,'#6e5aa8'],[.92,'#c79bb5'],[1,'#e6b8a6']].forEach(([o,v])=>g.addColorStop(o,v));cx.fillStyle=g;cx.fillRect(0,0,W,H);
@@ -613,9 +615,8 @@ function shBack(th){const lg=shLogo(),key=th+(lg?'L':'-');if(B.shBg&&B.shBgK===k
  cx.fillStyle=cx.createPattern(shNoise(),'repeat');cx.fillRect(0,0,W,H);
  if(th==='A'){cx.strokeStyle='rgba(214,186,112,.5)';cx.lineWidth=1.5;cx.strokeRect(44.5,44.5,W-89,H-89);
   cx.fillStyle='rgba(214,186,112,.6)';cx.fillRect(200,315,130,1);cx.fillRect(390,315,130,1);cx.fillStyle=T.gold;cx.font='24px Georgia,serif';cx.textAlign='center';cx.fillText('\u2733\uFE0E',W/2,324)}
- const ls=76,ly=206,lx=W/2-ls/2;cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=22;cx.shadowOffsetY=6;shRR(cx,lx,ly,ls,ls,20);cx.fillStyle='#7c63d4';cx.fill();cx.restore();
- if(lg){cx.save();shRR(cx,lx,ly,ls,ls,20);cx.clip();cx.drawImage(lg,lx,ly,ls,ls);cx.restore()}else{cx.fillStyle='#fff';cx.font='500 52px Georgia,serif';cx.textAlign='center';cx.fillText('K',W/2,ly+56)}
- if(th==='A'){shRR(cx,lx-.5,ly-.5,ls+1,ls+1,20);cx.strokeStyle='rgba(214,186,112,.8)';cx.lineWidth=1.5;cx.stroke()}
+ if(th==='A'){if(lg)cx.drawImage(lg,W/2-52,186,104,104);else{cx.fillStyle=T.gold;cx.font='500 76px Georgia,serif';cx.textAlign='center';cx.fillText('K',W/2,264)}}
+ else{const ls=80,ly=204,lx=W/2-ls/2;cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=22;cx.shadowOffsetY=6;shRR(cx,lx,ly,ls,ls,21);cx.fillStyle='#141f4c';cx.fill();cx.restore();if(lg){cx.save();shRR(cx,lx,ly,ls,ls,21);cx.clip();cx.drawImage(lg,lx,ly,ls,ls);cx.restore()}else{cx.fillStyle='#dcb460';cx.font='500 52px Georgia,serif';cx.textAlign='center';cx.fillText('K',W/2,ly+58)}}
  B.shBg=c;B.shBgK=key;return c}
 function shLen(){const d=+B.shareP.duration_s||0,S=B.sh;return S.len==='full'?d:Math.min(S.len,d)}
 function shPrev(){const c=$('#bdShC');if(!c)return;{const ks=$('#bdShKey'),kc=keyCur(B.shareP),kv=keyOk(kc)?kc.t+','+(kc.min?1:0):'';if(ks&&document.activeElement!==ks&&ks.value!==kv)ks.value=kv}if(!B.shPv)shDraw(c.getContext('2d'),B.shareP,0,B.sh.start,false);const i=$('#bdShMlI'),E=ML[B.shareP.id];if(i)i.textContent=B.sh.ml===false||!E?'':E.st==='busy'?t('shMlWait',{p:E.pct||0}):E.st==='ok'?t('mlRange',{lo:mN(E.M,E.M.lo),hi:mN(E.M,E.M.hi)})+(keyN(E.M)?SEP+keyN(E.M):''):t(E.st==='none'?'mlNone':'mlErr')}
@@ -723,7 +724,7 @@ async function shMake(){const p=B.shareP,S=B.sh,tok=B.tok,btn=$('#bdShGo'),mime=
   const ab=await(await fetch(await url(p.path))).arrayBuffer();if(!live())return kill();
   const buf=await ac.decodeAudioData(ab);if(!live())return kill();
   if(S.ml!==false){const E=ML[p.id];if(!E||E.st==='busy'){const w=setInterval(()=>{const e2=ML[p.id];if(live()&&e2&&e2.st==='busy')msg(t('shMlWait',{p:e2.pct||0}))},300);try{await mlGet(p)}finally{clearInterval(w)}if(!live())return kill();msg(t('loading'))}}
-  if(!shLogo()&&B.logoP){await Promise.race([B.logoP,new Promise(r=>setTimeout(r,1500))]);if(!live())return kill()}
+  {const l=shLogoK(S.sty==='C'?'C':'A');if(!l.no&&!l.im.complete){await Promise.race([l.p,new Promise(r=>setTimeout(r,1500))]);if(!live())return kill()}}
   await Promise.race([shFonts(p),new Promise(r=>setTimeout(r,2500))]);if(!live())return kill();
   const start=Math.min(S.start,Math.max(0,buf.duration-1)),len=Math.max(1,Math.min(shLen(),buf.duration-start));
   const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const cx=cv.getContext('2d');shDraw(cx,p,0,start,true);

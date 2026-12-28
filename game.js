@@ -2,9 +2,12 @@
    두 공룡 공공이(恐恐, 느리고 수줍음)·룡룡이(龍龍, 빠르고 자신만만)가 서로 다른 답을 말하고, 맞은 공룡을 누름. 한 판 다섯 문제 = 종류별 문제 넷 + 직접 부르기나 두드리기 하나.
    #game 첫 화면 · #game-play 한 판 · #game-prize 받은 상. 기록은 localStorage 'kw-gm'(로그인하면 기기끼리 이어짐 — 합치기는 index.html gmJoin).
    문구는 GL(ko·zh·en·ja) — i18n 빌드 대상 아님, 넷을 함께 고칠 것. 농담은 직역하지 말고 그 나라 말장난으로(ja 상 이름은 '…で賞').
-   그림은 game/*.webp(릴스 공룡, _k 눈 감음·_t 말하기·_v 꼬리). 소리는 앱의 피아노(CC BY)·드럼(CC0) 그대로. 문제 값·단계·상 조건은 Claude 제안 */
+   그림은 game/*.webp(릴스 공룡, _k 눈 감음·_t 말하기·_v 꼬리). 소리는 앱의 피아노(CC BY)·드럼(CC0) 그대로. 문제 값·단계·상 조건은 Claude 제안.
+   단계(v1.53, Kim 2026-12-29 '게임이 지금 너무 기초만 있어 점점더 어렵게 처음부터 단계를 선택할수있게'): 초급·중급·고급·마스터를 첫 화면에서 고르고, 한 판에 콩나물 네 개면 그 안에서 다음 단계로 */
 (()=>{'use strict';
 const K=window.KW_STY,X=(window.KW_LEARN||{}).x;if(!K||!X||!K.gmSave)return;
+/* 열어 둔 옛 화면(v1.52)이 이 파일을 받으면 한 번 새로고침. 그래도 없으면 빈 기록으로라도 열림 */
+if(!K.gmSv){let re=false;try{re=!sessionStorage.getItem('kw-gm-re2');sessionStorage.setItem('kw-gm-re2','1')}catch(e){}if(re){window.KW_GAME={enter(){},leave(){},busy:()=>false};location.reload();return}const z=()=>[0,0,0,0];K.gmSv=o=>o&&o.sv&&o.sv.x?o.sv:{x:z(),p:z(),r:z(),s:z(),h:z()}}
 const SRC=(document.currentScript||{}).src||location.href,PIC=n=>new URL('game/'+n+'.webp?v=1',SRC).href;/* 그림을 바꾸면 v를 올릴 것 */
 const LG=(document.documentElement.lang||'ko').slice(0,2).toLowerCase();
 /*GL{*/const GL={
@@ -12,7 +15,7 @@ ko:{
 t:'게임',go:'누구 말이 맞을까',lv:'{n}단계',c_p:'음정',c_r:'리듬',c_s:'시창청음',c_h:'화음',b:'공공이',g:'룡룡이',
 cntA:'콩나물 {n}개, 받은 상 보기',tap:'맞은 공룡을 눌러요',lis:'잘 들어 보세요',again:'다시 듣기',play:'듣기',hint:'힌트',next:'다음 문제',res:'결과 보기',x:'게임 그만하기',dot:'다섯 문제 중 {n}번째',half:'{n}번 듣기',
 home:[['어……\u00a01번……?','2번이야, 2번!'],['저희 중에…… 한 명은 틀려요.','그게 나는 아니야!'],['귀는 없지만…… 들려요.','나도 없는데 잘 들려!'],['틀려도…… 안 물어요.','난 이빨이 하나라 못 물어!'],['오늘은…… 맞힐 것 같아요.','어제도 그랬잖아!']],
-q_hi:'어느 쪽이 더 높아?',q_dir:'마지막 음, 위야 아래야?',q_same:'두 음이 똑같아?',q_wide:'어느 쪽이 더 멀리 뛰었어?',
+q_hi:'어느 쪽이 더 높아?',q_dir:'마지막은 위로? 아래로?',q_same:'두 음이 똑같아?',q_wide:'어느 쪽이 더 멀리 뛰었어?',
 q_match:'악보대로 친 공룡은?',q_tempo:'끝까지 같은 빠르기였어?',q_meter:'몇 박마다 세게 쳤어?',
 q_note:'들은 대로 적은 공룡은?',q_name:'이 콩나물 이름은?',
 q_fit:'두 음이 잘 어울려?',q_fit3:'세 음이 잘 어울려?',q_cnt:'모두 몇 음이 났어?',q_mood:'밝은 화음, 어두운 화음?',q_move:'두 화음이 똑같아?',
@@ -26,7 +29,7 @@ tb:['잘…… 어울려요.','사이가…… 좋아요.'],tg:['딱 어울려!'
 k1b:['혼자…… 같아요.'],k1g:['하나! 혼자 낸 소리야!'],k2b:['둘……이요?'],k2g:['둘! 둘이서 냈어!'],k3b:['셋…… 같아요.'],k3g:['셋! 셋이나 돼!'],k4b:['넷……이나요?'],k4g:['넷! 꽉 찼어!'],
 ob:['해가…… 떴어요.','밝은 쪽…… 같아요.'],og:['밝아!','소풍 가는 소리야!'],vb:['비가…… 와요.','어두워요…… 무서워요.'],vg:['어두워!','우산 챙겨!'],
 mb:['팔이 짧아서…… 배로 쳤어요.','천천히…… 쳤어요.'],mgq:['완벽하지?','배로 쳐도 천재야!'],rb:['이렇게…… 들었어요.','적긴…… 적었어요.'],rg:['딱 이거야!','들리는 대로 적었어!'],
-iv:['','반음','온음','단3도','장3도','완전4도','증4도','완전5도','단6도','장6도','단7도','장7도','한 옥타브'],ivH:'반음의 절반만큼',ivT:'반음의 3분의 1만큼',nth:['','첫째','둘째','셋째','넷째','다섯째','여섯째'],
+iv:['','반음','온음','단3도','장3도','완전4도','증4도','완전5도','단6도','장6도','단7도','장7도','한 옥타브'],ivH:'반음의 절반만큼',ivT:'반음의 3분의 1만큼',nth:['','첫째','둘째','셋째','넷째','다섯째','여섯째','일곱째','여덟째'],
 y_hi:'{x}번이 {iv} 높았어요.',y_dir1:'{iv} 올라갔어요.',y_dir0:'{iv} 내려갔어요.',y_same:'둘 다 {x}, 똑같은 음이었어요.',y_diff:'{iv} 달랐어요.',y_wide:'1번은 {a}, 2번은 {b} 뛰었어요.',
 y_match:'{x} 박이 달랐어요.',y_fast:'끝에서 {x}% 빨라졌어요.',y_slow:'끝에서 {x}% 느려졌어요.',y_even:'처음부터 끝까지 그대로였어요.',y_meter:'센 박이 {x}마다 왔어요.',
 y_note:'{x} 음이 달랐어요.',y_name:'{x}예요. 소리도 들어 봐요.',y_fit:'{iv}~예요. 잘 어울리는 사이죠.',y_clash:'{iv}~예요. 서로 부딪치는 사이죠.',y_fit3:'세 음이 서로 잘 섞여요.',y_clash3:'반음끼리 붙어 있어서 부딪쳐요.',
@@ -47,6 +50,26 @@ cT:'제{n}회 황금콩나물상 시상식',cS:'황금콩나물상 특별상',cA
 cL:[[['b','후보는…… 세 분입니다.'],['g','당신! 당신! 그리고 당신!']],[['b','봉투가…… 안 열려요.'],['g','내가 이로 뜯을게! 하나뿐이지만!']],[['g','빨리 열어, 빨리!'],['b','떨려요…… 제가 받는 것도 아닌데.']],[['b','팔이 짧아서…… 봉투가 안 보여요.'],['g','내가 읽어 줄까? 나도 짧지만!']],[['g','박수 준비!'],['b','안 닿아요…… 마음으로 칠게요.']]],
 spL:'수상 소감',spN:'다른 소감',shr:'스토리에 올리기',sav:'그림 저장',cls:'닫기',mk:'상장을 그리는 중',mkNo:'상장을 그리지 못했어요. 한 번 더 눌러 주세요.',
 aT:'받은 상',aN:'콩나물 {n}개 더 모으면 시상식',aY:'아직',aH:'받는 법: ',aB:'게임으로',
+/* 단계(v1.53) */
+tr:'난이도 고르기',td:['높낮이, 박자, 음이름, 밝은 화음과 어두운 화음','음정 이름, 당김음, 조표, 장음계와 단음계','셋잇단음표, 섞임박자, 종지, 감화음과 증화음','모드(선법), 7화음, 3 대 2 리듬, 코드 진행'],
+tt:[['처음이면…… 여기부터요.','귀 풀기 딱 좋아!'],['여기부터…… 조금 긴장돼요.','이 정도는 해 줘야지!'],['여기선…… 둘 다 틀리기도 해요.','그걸 말하면 어떡해!'],['저는…… 눈 감고 찍을게요.','사실 나도 몰라!']],
+lab:'{t} {n}단계',cl:'모두 통과',nei:'둘 다 아니야',no2:'정답은 ‘둘 다 아니야’였어요',rule:'한 판에 콩나물 네 개면 다음 단계로 가요.',goN:'다음 단계로',goU:'{u} 시작하기',goV:'중급 열기',
+upN:'{t} {n}단계 통과! 다음 판은 더 어려워요.',upT:'{t} 통과! 이제 {u}~예요.',upK:'{t} 통과! {u}도 해 볼까요?',upZ:'마스터를 모두 통과했어요. 이제 저희가 배울 차례예요.',upV:'초급을 모두 통과했어요. 중급부터는 회원에게 열려요.',
+NB:['들켰네요…… 저희 둘 다요.','저는…… 찍었어요.'],NG:['우리 둘 다 연습이었어!','어떻게 알았지?'],hb:['{x}……?','{x}…… 같아요.','{x}…… 아닐까요?'],hg:['{x}!','딱 들어도 {x}!','{x}, 확실해!'],
+ib:['딱…… 맞아요.','제자리에…… 앉았어요.'],ig:['딱 맞았어!','완벽한 착지!'],pb:['조금…… 처졌어요.','힘이…… 빠졌나 봐요.'],pg:['살짝 낮아!','저러다 땅에 닿겠어!'],ab:['조금…… 떴어요.','까치발을…… 든 것 같아요.'],ag:['살짝 높아!','붕 떴는데?'],
+f1b:['끝났네요…… 박수.','이제…… 집에 가도 돼요?'],f1g:['끝! 박수!','커튼콜 준비!'],f0b:['아직…… 남은 것 같아요.','다음이…… 궁금해요.'],f0g:['아직 안 끝났어!','여기서 끊으면 어떡해!'],pnb:['손가락이…… 모자랐어요.','건반이…… 너무 커요.'],png:['완벽하지?','손가락이 짧아도 천재야!'],
+ivn:['같은 음','단2도','장2도','단3도','장3도','완전4도','증4도(감5도)','완전5도','단6도','장6도','단7도','장7도','완전8도','단9도','장9도','단10도','장10도','완전11도','증11도','완전12도'],ivN:'반음의 {n}분의 1만큼',
+nn:['','첫째 음','둘째 음','셋째 음','넷째 음','다섯째 음','여섯째 음','일곱째 음','여덟째 음'],w3:['맨 아래 음','가운데 음','맨 위 음'],w4:['맨 아래 음','아래에서 둘째 음','위에서 둘째 음','맨 위 음'],vn:['근음','3음','5음','7음'],vp:['기본위치','첫째 자리바꿈','둘째 자리바꿈','셋째 자리바꿈'],py:'{a} 대 {b}',dt:'·',
+sn:{maj:'장음계',nat:'자연단음계',har:'화성단음계',mel:'가락단음계',dor:'도리안',phr:'프리지안',lyd:'리디안',mix:'믹솔리디안',loc:'로크리안'},qn:{maj:'장3화음',min:'단3화음',dim:'감3화음',aug:'증3화음',M:'장7화음',D:'속7화음',m:'단7화음',h:'반감7화음',d:'감7화음'},cn:{A:'정격종지',P:'변격종지',H:'반종지',D:'위종지'},
+q_wideH:'어느 쪽이 더 벌어졌어?',q_nmi:'무슨 음정이야?',q_tune:'마지막 음, 딱 맞아?',q_mem:'첫 음과 끝 음이 같아?',q_mel:'몇 번째 음이 바뀌었어?',q_sty:'무슨 리듬이야?',q_echo:'두 번 다 똑같이 쳤어?',q_grp:'몇 박씩 묶어서 쳤어?',q_poly:'몇 대 몇이야?',q_rd:'악보대로 친 공룡은?',
+q_kname:'조표까지 보면 무슨 음?',q_keyM:'이 조표는 무슨 장조?',q_keyN:'이 조표는 무슨 단조?',q_scl:'무슨 음계야?',q_end:'끝난 느낌이야?',q_cad:'어떻게 끝났어?',q_qual:'무슨 화음이야?',q_inv:'맨 아래에 깔린 음은?',q_who:'어느 음이 움직였어?',q_prog:'코드가 어떻게 움직였어?',q_singI:'{iv} 위를 불러요',q_singC:'{x}을 쌓아요',
+y_wideH:'1번은 {a}, 2번은 {b} 벌어졌어요.',y_iv:'{x}~예요. 반음 {n}개만큼 떨어져 있어요.',y_tn0:'마지막 음이 제자리에 딱 내려앉았어요.',y_tnL:'마지막 음이 {iv} 낮았어요.',y_tnH:'마지막 음이 {iv} 높았어요.',y_memU:'끝 음이 {iv} 높았어요.',y_memD:'끝 음이 {iv} 낮았어요.',y_melU:'두 번째에는 {x}이 {iv} 높았어요.',y_melD:'두 번째에는 {x}이 {iv} 낮았어요.',
+y_st:'{x}~예요. {y}',sy:{swing:'라이드가 길게-짧게 튀어요.',shuffle:'하이햇이 따-다 따-다 가요.',straight:'8분음표 길이가 모두 같아요.',bossa:'림 클릭이 두 마디에 걸쳐 엇갈려요.',samba:'둘째 박이 무겁고 셰이커가 안 쉬어요.',salsa:'클라베가 셋-둘로 이끌어요.',waltz:'쿵짝짝, 세 박마다 쿵이 와요.',jazzwaltz:'세 박인데 라이드가 스윙해요.',rock:'2·4박에 스네어가 쾅쾅 들어가요.',reggae:'킥이 셋째 박에만 떨어져요.',funk:'16분음표가 촘촘하고 킥이 엇박이에요.',ragtime:'쿵짝 위에서 당김음이 엇갈려요.'},
+y_ec0:'두 번 다 똑같은 리듬이었어요.',y_ec1:'두 번째에는 {x} 박이 달랐어요.',y_grp:'센 박 사이를 세면 {x} 묶음이에요.',y_py:'높은 소리 {a}번에 낮은 소리 {b}번이에요.',y_note2:'둘 다 한 음씩 잘못 적었어요.',y_rd2:'둘 다 한 음씩 잘못 쳤어요.',y_rdK:'{x} 음에서 조표를 잊고 쳤어요.',y_knK:'{x}예요. 조표의 {s}도 같이 읽어야 해요.',y_knN:'{x}예요. 제자리표(♮)가 조표를 지웠어요.',
+y_k0:'{x}예요. 조표가 없어요.',y_kS:'{x}예요. 마지막 ♯보다 반음 위가 으뜸음이에요.',y_kF:'{x}예요. 끝에서 둘째 ♭이 으뜸음이에요.',y_kF1:'{x}예요. ♭이 하나일 때는 외워 두면 편해요.',y_kN:'{x}예요. {y} 으뜸음에서 단3도 아래예요.',y_sc0:'장음계예요. 3·4번째와 7·8번째 사이만 반음이에요.',y_scL:'{x}~예요. 장음계보다 {n}번째 음이 반음 낮아요.',y_scU:'{x}~예요. 장음계보다 {n}번째 음이 반음 높아요.',y_scM:'가락단음계의 올라가는 모양이에요. 장음계보다 3번째 음만 반음 낮아요.',
+y_end1:'으뜸화음(I)으로 돌아와서 끝난 느낌이 나요.',y_end0:'으뜸화음(I)으로 안 돌아와서 더 가고 싶어 해요.',y_cad:{A:'{a}에서 {b}로 돌아왔어요. 가장 확실한 끝이에요.',P:'{a}에서 {b}로 왔어요. 성가 끝의 ‘아멘’ 느낌이에요.',H:'{b}에서 멈췄어요. 아직 갈 길이 남았어요.',D:'{a} 다음에 {i} 대신 {b}로 빠졌어요.'},
+y_q:{maj:'장3화음이에요. 장3도 위에 단3도를 쌓았어요.',min:'단3화음이에요. 단3도 위에 장3도를 쌓았어요.',dim:'감3화음이에요. 단3도만 두 번 쌓았어요.',aug:'증3화음이에요. 장3도만 두 번 쌓았어요.',M:'장7화음이에요. 장3화음에 장7도를 얹었어요.',D:'속7화음이에요. 장3화음에 단7도를 얹었어요.',m:'단7화음이에요. 단3화음에 단7도를 얹었어요.',h:'반감7화음이에요. 감3화음에 단7도를 얹었어요.',d:'감7화음이에요. 단3도만 세 번 쌓았어요.'},y_qi:'{q} 지금 들은 건 {y}~예요.',
+y_inv:'맨 아래가 {x}이라서 {y}~예요.',y_whU:'{x}이 {iv} 올라갔어요.',y_whD:'{x}이 {iv} 내려갔어요.',y_pr:'{x}로 갔어요. 숫자는 음계의 몇째 음에 쌓은 화음인지 뜻해요.',y_singI:'{iv} 위 음을 찾아 불렀어요.',y_singC:'{x}을 끝까지 쌓았어요.',
 aw:{
 new:['최우수 새싹상','처음으로 콩나물 열 개를 모았어요.','콩나물을 열 개 모으면 받아요.',['엄마, 나 상 탔어. 콩나물로.','이 영광을 콩나물에게 돌립니다.']],
 ear:['최우수 귀상','음정 문제를 {n}개 맞혔어요. 귀가 없는 공룡 둘이 드려요.','음정 문제를 많이 맞히면 받아요.',['고생한 오른쪽 귀에게 고맙습니다.','귀가 두 개라 다행입니다.']],
@@ -60,9 +83,12 @@ zero:['다 틀리기도 어려운 상','두 공룡에게 끝까지 속아 준 �
 fast:['성질 급한 상','3초 안에 고른 정답이 열 개예요.','3초 안에 열 문제를 맞히면 받아요.',['소감도 짧게 하겠습니다. 끝.','빨리빨리가 통했습니다.']],
 again:['한 번 더 상','다시 듣기를 스무 번 눌렀어요.','다시 듣기를 스무 번 누르면 받아요.',['한 번 더 말씀드리면, 감사합니다.','다시 듣기 버튼에게 이 상을 바칩니다.']],
 days:['또 왔네 상','사흘이나 놀러 왔어요.','사흘 놀러 오면 받아요.',['내일도 올 예정입니다.','공룡들이 저를 기다리는 것 같아서요.']],
+both:['눈치 안 보는 상','둘 다 틀렸을 때 {n}번이나 말해 줬어요. 저희는 좀 서운했어요.','둘 다 틀렸을 때 다섯 번 알아채면 받아요. 고급부터 나와요.',['저는 할 말은 하는 사람입니다.','공룡 두 분께는 사과드립니다.']],
+stairs:['계단으로 올라온 상','한 난이도의 세 단계를 모두 통과했어요.','초급·중급·고급·마스터 가운데 하나를 끝까지 통과하면 받아요.',['무릎이 조금 아픕니다.','엘리베이터가 없어서 걸어왔습니다.']],
+master:['공룡을 가르칠 상','마스터에서 한 판을 통과했어요. 저희는 아직 못 했어요.','마스터에서 한 판을 통과하면 받아요.',['공룡 여러분, 따라 해 보세요.','저도 제가 이럴 줄 몰랐습니다.']],
 grand:['대상','콩나물을 {n}개나 모았어요.','',['트로피를 둘 데가 없습니다.','오늘 저녁은 콩나물밥입니다.']]}},
 zh:{
-t:'遊戲',go:'誰說得對？',lv:'第 {n} 級',c_p:'音準',c_r:'節奏',c_s:'視唱聽音',c_h:'和聲',b:'恐恐',g:'龍龍',
+t:'遊戲',go:'誰說得對？',lv:'第 {n} 關',c_p:'音準',c_r:'節奏',c_s:'視唱聽音',c_h:'和聲',b:'恐恐',g:'龍龍',
 cntA:'豆芽 {n} 根，看看得過的獎',tap:'點一下說對的恐龍',lis:'仔細聽喔',again:'再聽一次',play:'聽',hint:'提示',next:'下一題',res:'看結果',x:'結束遊戲',dot:'五題中的第 {n} 題',half:'聽第 {n} 個',
 home:[['呃……\u00a01\u00a0號……？','2\u00a0號啦，2\u00a0號！'],['我們兩個……有一個是錯的。','反正不是我！'],['我們沒有耳朵……但是聽得到。','我也沒有，聽得超清楚！'],['答錯了……我們也不會咬人。','我只有一顆牙，想咬也沒辦法！'],['今天……我應該會答對。','你昨天也是這樣講！']],
 q_hi:'哪一個音比較高？',q_dir:'最後一個音往上還是往下？',q_same:'這兩個音一樣嗎？',q_wide:'哪一邊跳得比較遠？',
@@ -79,7 +105,7 @@ tb:['很……合。','它們感情……很好。'],tg:['超合的！','跟我�
 k1b:['只有……一個。'],k1g:['一個！自己孤單一個！'],k2b:['兩個……？'],k2g:['兩個！兩個一起！'],k3b:['三個……吧。'],k3g:['三個！有三個耶！'],k4b:['有到……四個嗎？'],k4g:['四個！擠得滿滿的！'],
 ob:['太陽……出來了。','好像是……亮的。'],og:['亮的！','這是去郊遊的聲音！'],vb:['好像……在下雨。','暗暗的……我怕。'],vg:['暗的！','記得帶傘！'],
 mb:['手太短……我用肚子打的。','我有……慢慢打。'],mgq:['很完美吧？','用肚子打也是天才！'],rb:['我聽到的……是這樣。','寫是……有寫啦。'],rg:['就是這個！','我聽到什麼就寫什麼！'],
-iv:['','半音','全音','小三度','大三度','完全四度','增四度','完全五度','小六度','大六度','小七度','大七度','一個八度'],ivH:'半音的一半',ivT:'半音的三分之一',nth:['','第一','第二','第三','第四','第五','第六'],
+iv:['','半音','全音','小三度','大三度','完全四度','增四度','完全五度','小六度','大六度','小七度','大七度','一個八度'],ivH:'半音的一半',ivT:'半音的三分之一',nth:['','第一','第二','第三','第四','第五','第六','第七','第八'],
 y_hi:'{x} 號高了{iv}。',y_dir1:'往上了{iv}。',y_dir0:'往下了{iv}。',y_same:'兩個都是 {x}，一模一樣。',y_diff:'差了{iv}。',y_wide:'1 號跳了{a}，2 號跳了{b}。',
 y_match:'{x}拍不一樣。',y_fast:'最後快了 {x}%。',y_slow:'最後慢了 {x}%。',y_even:'從頭到尾都一樣快。',y_meter:'每{x}就有一個重拍。',
 y_note:'{x}個音不一樣。',y_name:'是 {x}。聽聽看它的聲音。',y_fit:'這是{iv}，兩個音很合得來。',y_clash:'這是{iv}，兩個音會互相打架。',y_fit3:'三個音融合得很好。',y_clash3:'有兩個音只差半音，所以會打架。',
@@ -100,6 +126,26 @@ cT:'第 {n} 屆金豆芽獎頒獎典禮',cS:'金豆芽獎 特別獎',cA:'金豆�
 cL:[[['b','入圍的有……三位。'],['g','你！你！還有你！']],[['b','信封……打不開。'],['g','我用牙齒撕！雖然只有一顆！']],[['g','快拆，快拆！'],['b','好緊張……得獎的又不是我。']],[['b','手太短……拿不到眼前。'],['g','我來唸！雖然我的也很短！']],[['g','掌聲預備！'],['b','手碰不到手……我在心裡拍。']]],
 spL:'得獎感言',spN:'換一句',shr:'分享到限時動態',sav:'儲存圖片',cls:'關閉',mk:'正在畫獎狀',mkNo:'獎狀沒有畫好，請再按一次。',
 aT:'得過的獎',aN:'再 {n} 根豆芽就有頒獎典禮',aY:'還沒',aH:'怎麼拿：',aB:'回到遊戲',
+/* 단계(v1.53) */
+tr:'選擇程度',td:['音高、拍子、音名、亮的和弦與暗的和弦','音程名稱、切分音、調號、大音階與小音階','三連音、混合拍子、終止式、減和弦與增和弦','調式、七和弦、三對二節奏、和弦進行'],
+tt:[['第一次來……從這裡開始。','暖暖耳朵，剛剛好！'],['從這裡……開始有點緊張。','這種程度是基本的啦！'],['有時候……我們會一起答錯。','你幹嘛講出來！'],['我……閉著眼睛猜。','其實我也不會！']],
+lab:'{t} 第 {n} 關',cl:'全部過關',nei:'兩個都不對',no2:'答案是「兩個都不對」',rule:'一局拿到四根豆芽，就能到下一關。',goN:'前往下一關',goU:'挑戰{u}',goV:'解鎖中級',
+upN:'{t}第 {n} 關，過關！下一局會更難。',upT:'{t}全部過關！接下來挑戰{u}。',upK:'{t}全部過關！要不要也挑戰{u}？',upZ:'大師級全部過關了！現在換我們跟你學。',upV:'初級全部過關！中級以上開放給會員。',
+NB:['被發現了……我們兩個都錯。','我……是用猜的。'],NG:['我們兩個都在練習啦！','你怎麼知道的？'],hb:['{x}……？','好像是……{x}。','{x}……應該是吧。'],hg:['{x}！','一聽就知道，{x}！','{x}，我確定！'],
+ib:['剛剛……好。','穩穩地……停下來了。'],ig:['剛剛好！','完美降落！'],pb:['好像……低了一點。','是不是……沒力了？'],pg:['有一點低！','再低就碰到地板了！'],ab:['好像……高了一點。','有點……飄上去了。'],ag:['有一點高！','飄起來了啦！'],
+f1b:['結束了……鼓掌。','可以……回家了嗎？'],f1g:['結束！鼓掌！','準備謝幕！'],f0b:['好像……還沒完。','後面呢……好想知道。'],f0g:['還沒完啦！','停在這裡是怎樣！'],pnb:['手指……不夠用。','琴鍵……好大。'],png:['很完美吧？','手指短也是天才！'],
+ivn:['同度','小二度','大二度','小三度','大三度','完全四度','增四度（減五度）','完全五度','小六度','大六度','小七度','大七度','完全八度','小九度','大九度','小十度','大十度','完全十一度','增十一度','完全十二度'],ivN:'半音的 {n} 分之一',
+nn:['','第一個音','第二個音','第三個音','第四個音','第五個音','第六個音','第七個音','第八個音'],w3:['最下面的音','中間的音','最上面的音'],w4:['最下面的音','由下數第二個音','由上數第二個音','最上面的音'],vn:['根音','三音','五音','七音'],vp:['原位','第一轉位','第二轉位','第三轉位'],py:'{a} 對 {b}',dt:'、',
+sn:{maj:'大音階',nat:'自然小音階',har:'和聲小音階',mel:'旋律小音階',dor:'多里亞',phr:'弗里吉亞',lyd:'利底亞',mix:'混合利底亞',loc:'洛克里亞'},qn:{maj:'大三和弦',min:'小三和弦',dim:'減三和弦',aug:'增三和弦',M:'大七和弦',D:'屬七和弦',m:'小七和弦',h:'半減七和弦',d:'減七和弦'},cn:{A:'正格終止',P:'變格終止',H:'半終止',D:'假終止'},
+q_wideH:'哪一組隔得比較遠？',q_nmi:'這是什麼音程？',q_tune:'最後一個音準不準？',q_mem:'頭尾兩個音一樣嗎？',q_mel:'第幾個音變了？',q_sty:'這是什麼節奏？',q_echo:'兩次打的一樣嗎？',q_grp:'是怎麼分組的？',q_poly:'這是幾對幾？',q_rd:'誰彈得跟譜一樣？',
+q_kname:'加上調號是什麼音？',q_keyM:'這個調號是什麼大調？',q_keyN:'這個調號是什麼小調？',q_scl:'這是什麼音階？',q_end:'聽起來結束了嗎？',q_cad:'是怎麼結束的？',q_qual:'這是什麼和弦？',q_inv:'最下面是哪個音？',q_who:'哪個音動了？',q_prog:'和弦是怎麼走的？',q_singI:'往上唱{iv}',q_singC:'疊出{x}',
+y_wideH:'1 號隔了{a}，2 號隔了{b}。',y_iv:'是{x}，相差 {n} 個半音。',y_tn0:'最後一個音穩穩落在該在的地方。',y_tnL:'最後一個音低了{iv}。',y_tnH:'最後一個音高了{iv}。',y_memU:'最後一個音高了{iv}。',y_memD:'最後一個音低了{iv}。',y_melU:'第二次，{x}高了{iv}。',y_melD:'第二次，{x}低了{iv}。',
+y_st:'這是「{x}」。{y}',sy:{swing:'疊音鈸打成一長一短，一跳一跳的。',shuffle:'腳踏鈸噠–啦、噠–啦地走。',straight:'八分音符每個都一樣長。',bossa:'鼓框聲跨兩小節交錯出現。',samba:'第二拍比較重，沙鈴一直不停。',salsa:'響棒先三下再兩下，帶著大家走。',waltz:'蹦、恰、恰，每三拍一個蹦。',jazzwaltz:'一樣是三拍，但是疊音鈸在搖擺。',rock:'小鼓重重打在第 2、4 拍。',reggae:'大鼓只落在第 3 拍。',funk:'十六分音符很密，大鼓落在反拍。',ragtime:'蹦–恰上面有切分音交錯。'},
+y_ec0:'兩次的節奏一模一樣。',y_ec1:'第二次的{x}拍不一樣。',y_grp:'數一數重拍之間，是 {x}。',y_py:'高的聲音 {a} 下，低的聲音 {b} 下。',y_note2:'兩個各寫錯了一個音。',y_rd2:'兩個各彈錯了一個音。',y_rdK:'{x}個音忘了看調號。',y_knK:'是 {x}。調號的 {s} 也要一起看。',y_knN:'是 {x}。還原記號（♮）把調號取消了。',
+y_k0:'是 {x}，沒有升降記號。',y_kS:'是 {x}。最後一個 ♯ 往上半音就是主音。',y_kF:'是 {x}。倒數第二個 ♭ 就是主音。',y_kF1:'是 {x}。只有一個 ♭ 的，記起來最快。',y_kN:'是 {x}。從 {y}的主音往下小三度就是。',y_sc0:'是大音階。只有第 3、4 音和第 7、8 音之間是半音。',y_scL:'是{x}。跟大音階比，第 {n} 音低了半音。',y_scU:'是{x}。跟大音階比，第 {n} 音高了半音。',y_scM:'是旋律小音階（上行）。跟大音階比，只有第 3 音低了半音。',
+y_end1:'回到主和弦（I），所以有結束的感覺。',y_end0:'沒有回到主和弦（I），所以還想繼續往前走。',y_cad:{A:'從 {a} 回到 {b}，是最明確的結束。',P:'從 {a} 到 {b}，像聖歌最後的「阿們」。',H:'停在 {b}，路還沒走完。',D:'{a} 後面沒有回到 {i}，跑去 {b} 了。'},
+y_q:{maj:'是大三和弦。大三度上面疊小三度。',min:'是小三和弦。小三度上面疊大三度。',dim:'是減三和弦。疊了兩個小三度。',aug:'是增三和弦。疊了兩個大三度。',M:'是大七和弦。大三和弦加上大七度。',D:'是屬七和弦。大三和弦加上小七度。',m:'是小七和弦。小三和弦加上小七度。',h:'是半減七和弦。減三和弦加上小七度。',d:'是減七和弦。疊了三個小三度。'},y_qi:'{q}剛才彈的是{y}。',
+y_inv:'最下面是{x}，這叫{y}。',y_whU:'{x}往上動了{iv}。',y_whD:'{x}往下動了{iv}。',y_pr:'是 {x}。羅馬數字表示和弦建在音階的第幾個音上。',y_singI:'你找到了上面的{iv}。',y_singC:'{x}疊好了。',
 aw:{
 new:['最佳新芽獎','第一次集滿十根豆芽。','集滿十根豆芽就能拿到。',['媽，我得獎了。用豆芽得的。','這份榮耀要歸給豆芽。']],
 ear:['最佳耳朵獎','答對 {n} 題音準。由兩隻沒有耳朵的恐龍頒發。','多答對音準題就能拿到。',['右耳，辛苦你了。','還好我有兩隻耳朵。']],
@@ -113,9 +159,12 @@ zero:['全錯也很難獎','頒給從頭到尾都被兩隻恐龍騙到的你。'
 fast:['最佳急性子獎','三秒內答對了十題。','三秒內答對十題就能拿到。',['感言也很短。說完了。','急性子也是有用的。']],
 again:['再聽一次獎','按了二十次「再聽一次」。','按二十次「再聽一次」就能拿到。',['我再說一次，謝謝大家。','這個獎要獻給「再聽一次」按鈕。']],
 days:['又是你獎','你已經來玩三天了。','來玩三天就能拿到。',['我明天也會來。','因為恐龍好像在等我。']],
+both:['有話直說獎','兩個都錯的時候，你說了 {n} 次。我們有點受傷。','發現兩個都錯，累積五次就能拿到。高級以上才會出現。',['我是有話直說的人。','在這裡向兩位恐龍道歉。']],
+stairs:['走樓梯上來獎','一個程度的三關全都過了。','初級、中級、高級、大師，其中一個全部過關就能拿到。',['膝蓋有點痠。','因為沒有電梯，我是走上來的。']],
+master:['可以教恐龍獎','在大師級過了一關。我們兩個都還沒過。','在大師級過一關就能拿到。',['各位恐龍，請跟著我唱。','我自己也沒想到。']],
 grand:['年度大獎','已經集滿 {n} 根豆芽。','',['獎盃已經沒地方放了。','今天晚餐就吃炒豆芽。']]}},
 en:{
-t:'Games',go:'Who’s right?',lv:'Level {n}',c_p:'Pitch',c_r:'Rhythm',c_s:'Sight-singing',c_h:'Harmony',b:'Kongkong',g:'Longlong',
+t:'Games',go:'Who’s right?',lv:'Stage {n}',c_p:'Pitch',c_r:'Rhythm',c_s:'Sight-singing',c_h:'Harmony',b:'Kongkong',g:'Longlong',
 cntA:'Sprouts: {n}. See your awards',tap:'Tap the dinosaur who’s right',lis:'Listen closely',again:'Listen again',play:'Listen',hint:'Hint',next:'Next question',res:'See the results',x:'Quit the game',dot:'Question {n} of 5',half:'Play number {n}',
 home:[['Um… number\u00a01…?','Number\u00a02. It’s\u00a02!'],['Notes look like… sprouts.','So we collect them!'],['One of us… is wrong.','Well, it’s not me!'],['No ears… but we can hear.','Me neither, and I hear great!'],['Miss one… and we don’t bite.','I’ve only got one tooth!'],['I think I’ll be right… today.','You said that yesterday!']],
 q_hi:'Which one is higher?',q_dir:'Last note: up or down?',q_same:'Are the two notes the same?',q_wide:'Which one jumped farther?',
@@ -132,7 +181,7 @@ tb:['They get along… nicely.','They’re… friends.'],tg:['Perfect match!','J
 k1b:['Just… one.'],k1g:['One! All by itself!'],k2b:['Two…?'],k2g:['Two! Together!'],k3b:['Three… I think.'],k3g:['Three! A whole three!'],k4b:['As many as… four?'],k4g:['Four! It’s packed!'],
 ob:['The sun… came out.','Bright… I think.'],og:['Bright!','Sounds like a picnic!'],vb:['It’s… raining.','It’s dark… I’m scared.'],vg:['Dark!','Bring an umbrella!'],
 mb:['Short arms… so I used my belly.','I played it… slowly.'],mgq:['Perfect, right?','Belly drum genius!'],rb:['This is… what I heard.','I did… write something.'],rg:['This is it!','I wrote what I heard!'],
-iv:['','a half step','a whole step','a minor third','a major third','a perfect fourth','a tritone','a perfect fifth','a minor sixth','a major sixth','a minor seventh','a major seventh','an octave'],ivH:'half of a half step',ivT:'a third of a half step',nth:['','first','second','third','fourth','fifth','sixth'],
+iv:['','a half step','a whole step','a minor 3rd','a major 3rd','a perfect 4th','a tritone','a perfect 5th','a minor 6th','a major 6th','a minor 7th','a major 7th','an octave'],ivH:'half of a half step',ivT:'a third of a half step',nth:['','first','second','third','fourth','fifth','sixth','seventh','eighth'],
 y_hi:'Number {x} was higher by {iv}.',y_dir1:'It went up {iv}.',y_dir0:'It went down {iv}.',y_same:'Both were {x}. Exactly the same.',y_diff:'They were {iv} apart.',y_wide:'1: {a}, 2: {b}.',
 y_match:'The {x} beat was different.',y_fast:'It got {x}% faster by the end.',y_slow:'It got {x}% slower by the end.',y_even:'It stayed the same all the way.',y_meter:'There was a strong beat every {x}.',
 y_note:'The {x} note was different.',y_name:'It’s {x}. Hear how it sounds.',y_fit:'That’s {iv}. They blend well.',y_clash:'That’s {iv}. They clash.',y_fit3:'All three notes blend well.',y_clash3:'Two are a half step apart, so they clash.',
@@ -153,6 +202,26 @@ cT:'Golden Sprout Awards, No. {n}',cS:'Golden Sprout Special Award',cA:'Golden S
 cL:[[['b','Three… nominees.'],['g','You! You! And you!']],[['b','The envelope… won’t open.'],['g','My teeth can! Well, tooth.']],[['g','Open it, open it!'],['b','So nervous… for you.']],[['b','Short arms… I can’t see it.'],['g','I’ll read it! Mine are short too!']],[['g','Get ready to clap!'],['b','Can’t reach… I’ll clap inside.']]],
 spL:'Acceptance speech',spN:'Another one',shr:'Share to your story',sav:'Save the picture',cls:'Close',mk:'Drawing your certificate',mkNo:'The certificate didn’t come out. Please tap again.',
 aT:'Your awards',aN:'Next ceremony in {n} more',aY:'Not yet',aH:'How to get it: ',aB:'Back to the game',
+/* 단계(v1.53) */
+tr:'Choose a level',td:['High or low, beats, note names, bright or dark','Intervals, syncopation, key signatures, scales','Triplets, odd meters, cadences, dim and aug','Modes, 7th chords, 3 against 2, progressions'],
+tt:[['First time… start here.','Perfect warm-up!'],['From here… I get nervous.','This much is easy!'],['We might… both be wrong.','Don’t tell them that!'],['I just… close my eyes.','Honestly? Me too!']],
+lab:'{t} · Stage {n}',cl:'All cleared',nei:'Neither',no2:'The answer was “Neither”',rule:'Get four sprouts in one round to move up.',goN:'Next stage',goU:'Start {u}',goV:'Unlock Intermediate',
+upN:'{t} stage {n} cleared! The next round is harder.',upT:'{t} cleared! {u} is next.',upK:'{t} cleared! Want to try {u}?',upZ:'You’ve cleared Master! Now you teach us.',upV:'You’ve cleared Beginner! Intermediate and up are for members.',
+NB:['You caught us… both of us.','I was… guessing.'],NG:['We were both practicing!','How did you know?'],hb:['{x}…?','I think… {x}.','Could be… {x}.'],hg:['{x}!','Easy. {x}!','{x}. I’m sure!'],
+ib:['Right… on the note.','It settled… nicely.'],ig:['Right on!','Perfect landing!'],pb:['A little… low.','It ran… out of energy.'],pg:['Slightly flat!','Any lower and it hits the floor!'],ab:['A little… high.','It’s on… tiptoe.'],ag:['Slightly sharp!','It’s floating away!'],
+f1b:['It’s over… applause.','Can we… go home now?'],f1g:['The end! Applause!','Get ready to bow!'],f0b:['There’s more… I think.','And then… what happens?'],f0g:['It’s not over!','You can’t stop there!'],pnb:['I ran out… of fingers.','The keys… are so big.'],png:['Perfect, right?','Short fingers, big talent!'],
+ivn:['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th','tritone','perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave','minor 9th','major 9th','minor 10th','major 10th','perfect 11th','augmented 11th','perfect 12th'],ivN:'1/{n} of a half step',
+nn:['','the 1st note','the 2nd note','the 3rd note','the 4th note','the 5th note','the 6th note','the 7th note','the 8th note'],w3:['the bottom note','the middle note','the top note'],w4:['the bottom note','the 2nd lowest note','the 2nd highest note','the top note'],vn:['the root','the 3rd','the 5th','the 7th'],vp:['root position','first inversion','second inversion','third inversion'],py:'{a} against {b}',dt:', ',
+sn:{maj:'major',nat:'natural minor',har:'harmonic minor',mel:'melodic minor',dor:'Dorian',phr:'Phrygian',lyd:'Lydian',mix:'Mixolydian',loc:'Locrian'},qn:{maj:'major',min:'minor',dim:'diminished',aug:'augmented',M:'major 7th',D:'dominant 7th',m:'minor 7th',h:'half-diminished',d:'diminished 7th'},cn:{A:'authentic',P:'plagal',H:'half',D:'deceptive'},
+q_wideH:'Which pair is wider apart?',q_nmi:'What interval is it?',q_tune:'Is the last note in tune?',q_mem:'First and last: the same?',q_mel:'Which note changed?',q_sty:'Which groove is this?',q_echo:'Same rhythm both times?',q_grp:'How is it grouped?',q_poly:'What against what?',q_rd:'Who played what’s written?',
+q_kname:'Which note, in this key?',q_keyM:'Which major key is this?',q_keyN:'Which minor key is this?',q_scl:'Which scale is it?',q_end:'Does it sound finished?',q_cad:'Which cadence is it?',q_qual:'What chord is it?',q_inv:'What’s at the bottom?',q_who:'Which note moved?',q_prog:'Which progression is it?',q_singI:'Sing the {iv} above',q_singC:'Sing: {x} chord',
+y_wideH:'1: {a}, 2: {b}.',y_iv:'{x}. Count the half steps: {n}.',y_tn0:'The last note landed right in place.',y_tnL:'The last note was {iv} flat.',y_tnH:'The last note was {iv} sharp.',y_memU:'The last note was higher by {iv}.',y_memD:'The last note was lower by {iv}.',y_melU:'The second time, {x} was higher by {iv}.',y_melD:'The second time, {x} was lower by {iv}.',
+y_st:'{x}. {y}',sy:{swing:'The ride skips along, long-short.',shuffle:'The hi-hat goes dah-da, dah-da.',straight:'Every eighth note is the same length.',bossa:'The rim click is staggered across two bars.',samba:'Beat two is heavy and the shaker never rests.',salsa:'The clave leads, three hits then two.',waltz:'Oom-pah-pah, with an oom every three beats.',jazzwaltz:'Three beats, but the ride swings.',rock:'The snare lands hard on 2 and 4.',reggae:'The kick drops only on beat 3.',funk:'Busy sixteenths, with the kick off the beat.',ragtime:'Syncopation crosses over a steady oom-pah.'},
+y_ec0:'Exactly the same rhythm both times.',y_ec1:'The second time, the {x} beat was different.',y_grp:'Count between the strong beats: {x}.',y_py:'The high sound plays {a} times, the low one {b}.',y_note2:'Each of them got one note wrong.',y_rd2:'Each of them played one note wrong.',y_rdK:'The {x} note ignored the key signature.',y_knK:'It’s {x}. The {s} in the key signature counts too.',y_knN:'It’s {x}. The natural sign cancels the key signature.',
+y_k0:'It’s {x}. No sharps or flats.',y_kS:'It’s {x}. The tonic is a half step above the last ♯.',y_kF:'It’s {x}. The second-to-last ♭ is the tonic.',y_kF1:'It’s {x}. With just one ♭, it’s easiest to memorize.',y_kN:'It’s {x}, a minor 3rd below {y}.',y_sc0:'A major scale. Half steps only between 3–4 and 7–8.',y_scL:'{x}. A half step lower than major: {n}.',y_scU:'{x}. A half step higher than major: {n}.',y_scM:'Melodic minor, going up. Only the 3rd is lower than in major.',
+y_end1:'It came home to the I chord, so it sounds finished.',y_end0:'It didn’t get home to the I chord, so it wants to go on.',y_cad:{A:'It went {a} to {b}. The clearest ending there is.',P:'It went {a} to {b}, like the “amen” that ends a hymn.',H:'It stopped on {b}. There’s still a way to go.',D:'After {a} you expect {i}, but it went to {b}.'},
+y_q:{maj:'Major. A minor 3rd on top of a major 3rd.',min:'Minor. A major 3rd on top of a minor 3rd.',dim:'Diminished. Two minor 3rds stacked up.',aug:'Augmented. Two major 3rds stacked up.',M:'Major 7th. A major triad plus a major 7th.',D:'Dominant 7th. A major triad plus a minor 7th.',m:'Minor 7th. A minor triad plus a minor 7th.',h:'Half-diminished. Diminished triad plus minor 7th.',d:'Diminished 7th. Three minor 3rds stacked up.'},y_qi:'{q} You heard it in {y}.',
+y_inv:'{x} is at the bottom. That’s {y}.',y_whU:'{x} went up {iv}.',y_whD:'{x} went down {iv}.',y_pr:'{x}. Numerals name the scale note under each chord.',y_singI:'You found the {iv} above.',y_singC:'You built the whole chord.',
 aw:{
 new:['Best New Sprout','You collected ten sprouts for the first time.','Collect ten sprouts.',['Mom, I won an award. With bean sprouts.','I owe it all to the sprouts.']],
 ear:['Best Ears','You got {n} pitch questions right. Presented by two dinosaurs with no ears.','Get more pitch questions right.',['Thank you, right ear.','I’m so glad I have two ears.']],
@@ -166,12 +235,15 @@ zero:['Missing Them All Is Hard Too','For being fooled by two dinosaurs from sta
 fast:['Least Patient','You got ten right within three seconds.','Get ten right within three seconds.',['My speech is short too. The end.','Being in a hurry finally paid off.']],
 again:['One More Time','You tapped “Listen again” twenty times.','Tap “Listen again” twenty times.',['I’ll say it one more time. Thank you.','I dedicate this to the “Listen again” button.']],
 days:['Oh, It’s You Again','You came to play on three different days.','Come and play on three days.',['I’ll be back tomorrow.','I think the dinosaurs wait for me.']],
+both:['Speaks Their Mind','You said so {n} times when we were both wrong. It hurt a little.','Catch us both being wrong five times. This only happens from Advanced up.',['I say what I think.','My apologies to both dinosaurs.']],
+stairs:['Took the Stairs','You cleared a whole level.','Clear any one level: Beginner, Intermediate, Advanced, or Master.',['My knees hurt a little.','There was no elevator, so I walked.']],
+master:['Fit to Teach Dinosaurs','You cleared a round at Master. We still haven’t.','Clear one round at Master.',['Dinosaurs, repeat after me.','Nobody is more surprised than I am.']],
 grand:['Grand Prize','You’ve collected {n} sprouts.','',['I’ve run out of shelf space.','Tonight’s dinner: bean sprouts.']]}},
 ja:{
-t:'ゲーム',go:'正しいのはどっち？',lv:'レベル{n}',c_p:'音程',c_r:'リズム',c_s:'視唱・聴音',c_h:'ハーモニー',b:'コンコン',g:'ロンロン',
+t:'ゲーム',go:'正しいのはどっち？',lv:'ステージ{n}',c_p:'音程',c_r:'リズム',c_s:'視唱・聴音',c_h:'ハーモニー',b:'コンコン',g:'ロンロン',
 cntA:'もやし{n}本。もらった賞を見る',tap:'正しい恐竜をタップ',lis:'よく聴いてください',again:'もう一度聴く',play:'聴く',hint:'ヒント',next:'次の問題',res:'結果を見る',x:'ゲームをやめる',dot:'5問中{n}問目',half:'{n}番を聴く',
 home:[['えっと……1\u2060番……？','2\u2060番だよ、2\u2060番！'],['音符って……もやしに似てます。','だから集めてるの！'],['どちらかは……まちがってます。','それ、わたしじゃないよ！'],['耳はないけど……聞こえます。','わたしも！よく聞こえる！'],['まちがえても……かみません。','歯が1本だから、かめないし！'],['今日は……当たりそうです。','きのうもそう言ってた！']],
-q_hi:'高いのはどっち？',q_dir:'最後の音は上？下？',q_same:'2つの音は同じ？',q_wide:'遠くへ跳んだのはどっち？',
+q_hi:'高いのはどっち？',q_dir:'最後は上へ？下へ？',q_same:'2つの音は同じ？',q_wide:'遠くへ跳んだのはどっち？',
 q_match:'楽譜どおりに打ったのは？',q_tempo:'最後まで同じ速さだった？',q_meter:'何拍ごとに強く打った？',
 q_note:'正しく書き取ったのは？',q_name:'このもやしの名前は？',
 q_fit:'2つの音は仲良し？',q_fit3:'3つの音は仲良し？',q_cnt:'音は全部でいくつ？',q_mood:'明るい和音？暗い和音？',q_move:'2つの和音は同じ？',
@@ -185,7 +257,7 @@ tb:['合って……ます。','仲良し……です。'],tg:['ぴったり！'
 k1b:['1つ……です。'],k1g:['1つ！ひとりぼっち！'],k2b:['2つ……？'],k2g:['2つ！2つ一緒！'],k3b:['3つ……かな。'],k3g:['3つ！3つもある！'],k4b:['4つも……ありますか？'],k4g:['4つ！ぎゅうぎゅう！'],
 ob:['お日さまが……出ました。','明るい……と思います。'],og:['明るい！','遠足の音だ！'],vb:['雨が……降ってます。','暗くて……こわいです。'],vg:['暗い！','傘、持ってって！'],
 mb:['短い腕なので……おなかで。','ゆっくり……打ちました。'],mgq:['完ぺきでしょ？','おなかで打っても天才！'],rb:['こう……聞こえました。','書くには……書きました。'],rg:['これしかない！','聞こえたとおり！'],
-iv:['','半音','全音','短3度','長3度','完全4度','増4度','完全5度','短6度','長6度','短7度','長7度','1オクターブ'],ivH:'半音の半分',ivT:'半音の3分の1',nth:['','1','2','3','4','5','6'],
+iv:['','半音','全音','短3度','長3度','完全4度','増4度','完全5度','短6度','長6度','短7度','長7度','1オクターブ'],ivH:'半音の半分',ivT:'半音の3分の1',nth:['','1','2','3','4','5','6','7','8'],
 y_hi:'{x}番のほうが{iv}高い音でした。',y_dir1:'{iv}上がりました。',y_dir0:'{iv}下がりました。',y_same:'どちらも{x}。まったく同じ音でした。',y_diff:'{iv}ちがいました。',y_wide:'1番は{a}、2番は{b}跳びました。',
 y_match:'{x}拍目がちがいました。',y_fast:'最後は{x}%速くなりました。',y_slow:'最後は{x}%遅くなりました。',y_even:'最初から最後まで同じ速さでした。',y_meter:'{x}ごとに強い拍がありました。',
 y_note:'{x}つ目の音がちがいました。',y_name:'{x}です。音も聴いてみましょう。',y_fit:'{iv}です。よくなじむ2音です。',y_clash:'{iv}です。ぶつかり合う2音です。',y_fit3:'3つの音がよくなじんでいます。',y_clash3:'となり合う半音があるので、ぶつかります。',
@@ -206,6 +278,26 @@ cT:'第{n}回 黄金もやし賞 授賞式',cS:'黄金もやし賞 特別賞',cA
 cL:[[['b','候補は……3名です。'],['g','あなた！あなた！そして、あなた！']],[['b','封筒が……開きません。'],['g','歯で開けるね！1本しかないけど！']],[['g','早く開けて、早く！'],['b','緊張します……他人事なのに。']],[['b','腕が短くて……封筒が見えません。'],['g','わたしが読む！わたしも短いけど！']],[['g','拍手の用意！'],['b','手が届かず……心の中でします。']]],
 spL:'受賞のことば',spN:'別のことば',shr:'ストーリーズに載せる',sav:'画像を保存',cls:'閉じる',mk:'賞状を描いています',mkNo:'賞状を描けませんでした。もう一度押してください。',
 aT:'もらった賞',aN:'もやしあと{n}本で授賞式',aY:'まだ',aH:'もらい方：',aB:'ゲームへ',
+/* 단계(v1.53) */
+tr:'レベルを選ぶ',td:['音の高さ、拍、音名、明るい和音と暗い和音','音程の名前、シンコペーション、調号、音階','3連符、変拍子、終止形、減三和音と増三和音','モード、七の和音、3対2のリズム、コード進行'],
+tt:[['はじめてなら……ここからです。','耳の準備体操にぴったり！'],['ここから……少し緊張します。','これくらいは余裕でしょ！'],['ここだと……両方ちがうことも。','それ言っちゃだめ！'],['ぼくは……目をつぶって選びます。','じつはわたしもわからない！']],
+lab:'{t} ステージ{n}',cl:'全部クリア',nei:'両方ちがう',no2:'正解は「両方ちがう」でした',rule:'1回で、もやしを4本とると次のステージへ。',goN:'次のステージへ',goU:'{u}を始める',goV:'中級を開放する',
+upN:'{t} ステージ{n}クリア！次はもっとむずかしいです。',upT:'{t}クリア！次は{u}です。',upK:'{t}クリア！{u}もやってみましょう。',upZ:'マスターを全部クリア！今度はぼくたちが教わる番です。',upV:'初級をクリアしました！中級からは会員向けです。',
+NB:['ばれました……ふたりとも。','ぼく……勘でした。'],NG:['ふたりとも練習だったの！','なんでわかったの？'],hb:['{x}……？','{x}……ですか？','{x}……かと。'],hg:['{x}！','どう聴いても{x}！','{x}、まちがいない！'],
+ib:['ぴったり……です。','きれいに……おさまりました。'],ig:['ぴったり！','着地、完ぺき！'],pb:['少し……低いです。','力が……抜けたみたいです。'],pg:['ちょっと低い！','もうすぐ床につくよ！'],ab:['少し……高いです。','つま先立ち……みたいです。'],ag:['ちょっと高い！','上ずってる！'],
+f1b:['終わりですね……拍手。','もう……帰っていいですか？'],f1g:['おしまい！拍手！','カーテンコールの準備！'],f0b:['まだ……続きそうです。','続きが……気になります。'],f0g:['まだ終わってない！','そこで止めるの？'],pnb:['指が……足りません。','鍵盤が……大きいです。'],png:['完ぺきでしょ？','指が短くても天才！'],
+ivn:['同じ音','短2度','長2度','短3度','長3度','完全4度','増4度（減5度）','完全5度','短6度','長6度','短7度','長7度','完全8度','短9度','長9度','短10度','長10度','完全11度','増11度','完全12度'],ivN:'半音の{n}分の1',
+nn:['','1つ目の音','2つ目の音','3つ目の音','4つ目の音','5つ目の音','6つ目の音','7つ目の音','8つ目の音'],w3:['一番下の音','真ん中の音','一番上の音'],w4:['一番下の音','下から2番目の音','上から2番目の音','一番上の音'],vn:['根音','第3音','第5音','第7音'],vp:['基本形','第1転回形','第2転回形','第3転回形'],py:'{a}対{b}',dt:'・',
+sn:{maj:'長音階',nat:'自然的短音階',har:'和声的短音階',mel:'旋律的短音階',dor:'ドリアン',phr:'フリジアン',lyd:'リディアン',mix:'ミクソリディアン',loc:'ロクリアン'},qn:{maj:'長三和音',min:'短三和音',dim:'減三和音',aug:'増三和音',M:'長七の和音',D:'属七の和音',m:'短七の和音',h:'半減七の和音',d:'減七の和音'},cn:{A:'全終止',P:'変終止',H:'半終止',D:'偽終止'},
+q_wideH:'幅が広いのはどっち？',q_nmi:'この音程の名前は？',q_tune:'最後の音、合ってる？',q_mem:'最初と最後の音は同じ？',q_mel:'変わったのは何番目の音？',q_sty:'これは何のリズム？',q_echo:'2回とも同じだった？',q_grp:'何拍ずつに分かれてる？',q_poly:'何対何で打ってる？',q_rd:'楽譜どおりに弾いたのは？',
+q_kname:'調号も入れると何の音？',q_keyM:'メジャーなら何調？',q_keyN:'マイナーなら何調？',q_scl:'これは何の音階？',q_end:'終わった感じがする？',q_cad:'どんな終わり方？',q_qual:'これは何の和音？',q_inv:'一番下にある音は？',q_who:'動いたのはどの音？',q_prog:'コードはどう進んだ？',q_singI:'{iv}上を歌おう',q_singC:'{x}を積もう',
+y_wideH:'1番は{a}、2番は{b}離れていました。',y_iv:'{x}です。半音{n}個分、離れています。',y_tn0:'最後の音はぴったりの高さでした。',y_tnL:'最後の音が{iv}だけ低くなっていました。',y_tnH:'最後の音が{iv}だけ高くなっていました。',y_memU:'最後の音のほうが{iv}高い音でした。',y_memD:'最後の音のほうが{iv}低い音でした。',y_melU:'2回目は{x}が{iv}高くなりました。',y_melD:'2回目は{x}が{iv}低くなりました。',
+y_st:'{x}です。{y}',sy:{swing:'ライドが「長・短」とはねます。',shuffle:'ハイハットがターダ、ターダと進みます。',straight:'8分音符の長さが全部同じです。',bossa:'クロススティックが2小節にわたってずれます。',samba:'2拍目が重く、シェイカーが休みません。',salsa:'クラーベが3つ、2つと引っぱります。',waltz:'ズンチャッチャッ、3拍ごとにズンが来ます。',jazzwaltz:'3拍子なのに、ライドがスウィングします。',rock:'スネアが2・4拍目にバシッと入ります。',reggae:'キックは3拍目だけに落ちます。',funk:'16分音符が細かく、キックは裏拍です。',ragtime:'ズンチャッにシンコペーションが重なります。'},
+y_ec0:'2回ともまったく同じリズムでした。',y_ec1:'2回目は{x}拍目がちがいました。',y_grp:'強い音の間を数えると、{x}です。',y_py:'高い音{a}回に、低い音が{b}回です。',y_note2:'ふたりとも1音ずつ書きまちがえました。',y_rd2:'ふたりとも1音ずつ弾きまちがえました。',y_rdK:'{x}つ目の音で調号を忘れていました。',y_knK:'{x}です。調号の{s}も一緒に読みます。',y_knN:'{x}です。ナチュラル（♮）が調号を取り消します。',
+y_k0:'{x}です。調号はありません。',y_kS:'{x}です。最後の♯の半音上が主音です。',y_kF:'{x}です。後ろから2つ目の♭が主音です。',y_kF1:'{x}です。♭1つは覚えてしまうと楽です。',y_kN:'{x}です。{y}の主音から短3度下です。',y_sc0:'長音階です。半音は3・4番目と7・8番目の間だけです。',y_scL:'{x}です。長音階より{n}番目が半音低いです。',y_scU:'{x}です。長音階より{n}番目が半音高いです。',y_scM:'旋律的短音階の上行形です。長音階より3番目だけ半音低いです。',
+y_end1:'主和音（I）に戻ったので、終わった感じがします。',y_end0:'主和音（I）に戻らないので、まだ続きそうです。',y_cad:{A:'{a}から{b}に戻りました。いちばんはっきりした終わり方です。',P:'{a}から{b}へ。賛美歌の「アーメン」の終わり方です。',H:'{b}で止まりました。まだ先があります。',D:'{a}のあと、{i}ではなく{b}へ行きました。'},
+y_q:{maj:'長三和音です。長3度の上に短3度。',min:'短三和音です。短3度の上に長3度。',dim:'減三和音です。短3度を2つ重ねています。',aug:'増三和音です。長3度を2つ重ねています。',M:'長七の和音です。長三和音に長7度。',D:'属七の和音です。長三和音に短7度。',m:'短七の和音です。短三和音に短7度。',h:'半減七の和音です。減三和音に短7度。',d:'減七の和音です。短3度を3つ重ねています。'},y_qi:'{q}今のは{y}です。',
+y_inv:'一番下が{x}なので、{y}です。',y_whU:'{x}が{iv}上がりました。',y_whD:'{x}が{iv}下がりました。',y_pr:'{x}です。数字は音階の何番目に積んだ和音かを表します。',y_singI:'{iv}上の音を見つけました。',y_singC:'{x}を最後まで積みました。',
 aw:{
 new:['芽が出たで賞','はじめてもやしを10本集めました。','もやしを10本集めるともらえます。',['お母さん、賞をとったよ。もやしで。','この栄誉をもやしにささげます。']],
 ear:['耳がいいで賞','音程の問題に{n}問正解しました。耳のない恐竜ふたりから贈ります。','音程の問題にたくさん正解するともらえます。',['右耳さん、おつかれさまでした。','耳が2つあってよかったです。']],
@@ -219,6 +311,9 @@ zero:['全部外すのもむずかしいで賞','最後まで2ひきの恐竜に
 fast:['せっかちで賞','3秒以内の正解が10問になりました。','3秒以内に10問正解するともらえます。',['受賞のことばも短く。以上です。','急いだかいがありました。']],
 again:['もう一度聴いたで賞','「もう一度聴く」を20回押しました。','「もう一度聴く」を20回押すともらえます。',['もう一度言います。ありがとうございます。','この賞を「もう一度聴く」ボタンにささげます。']],
 days:['また来たで賞','3日も遊びに来ました。','3日遊びに来るともらえます。',['明日も来ます。','恐竜たちが待っている気がして。']],
+both:['はっきり言うで賞','ふたりともまちがいのとき、{n}回言ってくれました。少し傷つきました。','ふたりともまちがいのときに5回気づくともらえます。上級から出ます。',['言うべきことは言う人間です。','恐竜のおふたりにおわびします。']],
+stairs:['階段でのぼったで賞','レベルを1つ、最後までクリアしました。','初級・中級・上級・マスターのどれかを最後までクリアするともらえます。',['ひざが少し笑っています。','エレベーターがなかったので、歩きました。']],
+master:['恐竜の先生になれるで賞','マスターで1回クリアしました。ぼくたちはまだです。','マスターで1回クリアするともらえます。',['恐竜のみなさん、あとに続いてください。','自分がいちばん驚いています。']],
 grand:['大賞','もやしを{n}本も集めました。','',['トロフィーを置く場所がありません。','今夜はもやし炒めです。']]}}};/*}GL*/
 /* 모양: 색은 index.html 토큰만(칠판 .gmPp의 다크 모드 종이색은 index.html skin-v151의 '악보 종이' 목록) */
 {const s=document.createElement('style');s.id='gm-css';s.textContent=`:root{--gStg:linear-gradient(#f7f6fb,#e9e7f3);--gFlr:linear-gradient(#dcd9ea,#cfcbe2)}
@@ -250,7 +345,9 @@ grand:['大賞','もやしを{n}本も集めました。','',['トロフィー�
 .gm .gmS.l{left:7px}.gm .gmS.l::after{left:24px}.gm .gmS.r{right:7px}.gm .gmS.r::after{right:24px}
 .gm .gmS.in{animation:gmPop .22s ease-out}@keyframes gmPop{0%{transform:scale(.72);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:none}}
 /* 첫 화면 */
-.gmHo{height:clamp(232px,calc(100vh - 306px),440px);height:clamp(232px,calc(100dvh - 306px),440px)}
+.gmTr{display:flex;gap:6px;margin:0 0 7px}.gm .gmTr button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 8px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);box-shadow:none;font-size:15px;font-weight:400;white-space:nowrap}.gm .gmTr button[aria-pressed=true]{background:var(--soft);color:var(--acc);border-color:var(--acc);font-weight:700}
+.gmTd{min-height:20px;margin:0 0 9px;font-size:14px;line-height:1.4;color:var(--mut);text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.gmHo{height:clamp(212px,calc(100vh - 386px),440px);height:clamp(212px,calc(100dvh - 386px),440px)}
 .gmHo .flo{height:104px}.gmHo .dh{top:58px;bottom:78px;width:55%;pointer-events:auto;cursor:pointer}.gmHo .dh.b{left:0}.gmHo .dh.g{right:0}
 .gmHo .gmS{bottom:calc(100% - 62px);max-width:calc(50% - 12px)}.gmHo .gmS.l{left:10px}.gmHo .gmS.r{right:10px}
 .gm .gmGo{position:absolute;left:14px;right:14px;bottom:14px;width:auto;min-height:52px;margin:0;font-weight:700}.gm .gmGo::before{content:none}
@@ -264,7 +361,8 @@ body.gmPlay #s-game{padding:8px 0 0}
 .gmP{display:flex;flex-direction:column;height:calc(100vh - 16px);height:calc(100dvh - 16px);min-height:530px;max-height:880px}
 .gmQ{display:flex;align-items:center;gap:12px;min-height:46px}
 .gm .gmX{width:44px;height:44px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);box-shadow:none;flex:none}.gm .gmX .ic{width:20px;height:20px;color:var(--ink);stroke-width:2}
-.gmDt{flex:1;display:flex;gap:6px;justify-content:center}.gmDt i{flex:0 1 30px;height:8px;border-radius:9px;background:var(--line)}.gmDt i.c{background:var(--mut)}.gmDt i.y{background:var(--teal)}.gmDt i:is(.n,.o){background:none;box-shadow:inset 0 0 0 2px var(--mut)}
+.gmLb{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:center}.gmLb b{font-size:13px;font-weight:700;line-height:1.2;color:var(--mut)}
+.gmDt{display:flex;gap:6px;justify-content:center}.gmDt i{flex:0 1 30px;height:8px;border-radius:9px;background:var(--line)}.gmDt i.c{background:var(--mut)}.gmDt i.y{background:var(--teal)}.gmDt i:is(.n,.o){background:none;box-shadow:inset 0 0 0 2px var(--mut)}
 .gm .gmA{margin:2px 0 9px;font:400 25px/1.3 var(--ft);text-align:center;color:var(--ink)}.gm .gmA:focus{outline:none}
 .gmM{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .gm .gmB{position:relative;display:flex;align-items:stretch;justify-content:center;gap:0;flex:none;width:100%;height:clamp(84px,16vh,118px);min-height:0;margin:0 0 10px;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:none;overflow:hidden;opacity:1}
@@ -273,6 +371,14 @@ body.gmPlay #s-game{padding:8px 0 0}
 .gmB .no{font-size:36px;font-weight:800;line-height:1}
 .gmB .ss{display:flex;align-items:center;justify-content:center;gap:12px}.gmB.n3 .ss{gap:8px}.gmB.n4 .ss,.gmB.n5 .ss{gap:7px}
 .gmB .sp{width:34px;height:58px;transform:translateY(calc(var(--r,0)*(9px - var(--y,0)*18px))) scale(var(--k,1));transition:transform .2s}.gmB.n4 .sp,.gmB.n5 .sp,.gmB.tw.n3 .sp{width:27px;height:46px}.gmB.tw .sp{width:30px;height:52px}
+.gmB.n6 .sp,.gmB.n7 .sp{width:27px;height:46px}.gmB:is(.n8,.n9,.n10) .sp{width:23px;height:39px}.gmB:is(.n6,.n7) .ss{gap:7px}.gmB:is(.n8,.n9,.n10) .ss{gap:6px}.gmB .sp.md{opacity:.42}.gmB.rv .sp.md{opacity:.6}
+.gm .gmB.v2{flex-direction:column;height:clamp(140px,27vh,196px)}.gmB.v2 .gp{width:100%;gap:18px}.gmB.v2 .gp+.gp,.gmB.v2 .sf+.sf{border-left:0;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}.gmB.v2 .no{width:20px;font-size:22px;text-align:center}.gmB.v2.gr .sp{width:21px;height:36px}.gmB.v2.gr .ss{gap:12px}.gmB.v2 .sf{min-height:0;width:100%;gap:6px;padding:2px 12px}.gmB.v2 .sf svg{flex:1;min-width:0}
+.gmB.rw{flex-direction:column;justify-content:center;gap:12px;padding:0 16px}.gmB .rl{display:flex;align-items:center;gap:12px;width:100%}.gmB .rl .no{width:20px;font-size:22px;text-align:center}.gmB .tk{position:relative;flex:1;height:28px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.gmB .tk.on{animation:gmTk .2s ease-out}@keyframes gmTk{0%{background:color-mix(in srgb,var(--vio) 75%,transparent)}}
+.gmB .tk i{position:absolute;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .3s}.gmB .tk i.bad{background:var(--red)}.gmB.rv .tk i{opacity:1}
+.gmB.bx{align-items:center;gap:8px;padding:0 14px}.gmB .bc{display:flex;align-items:center;justify-content:center;flex:1 1 0;max-width:84px;height:62px;border:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:14px;font-size:21px;font-weight:700}.gmB .bc.on{border-color:var(--vio);background:color-mix(in srgb,var(--vio) 20%,transparent)}
+.gmB .dl.sm i{width:10px;height:10px;margin:-5px}
+.gmB .bdr{display:none}.gmB.qs:not(.rv) .bdr{display:block;align-self:center;width:88px}.gmB.qs:not(.rv) .dl{display:none}.bdr .dr{display:block;width:100%}.bdr .dr.on{animation:gmBd .16s ease-out}@keyframes gmBd{40%{transform:scale(1.07,.88)}}
+.gm .gmGo small{margin-left:9px;font-size:13px;font-weight:600;white-space:nowrap}
 .gmB.rv .sp{--r:1}.gmB .sp.on{--k:1.17}.gmB .sp.on .hd{fill:#a78cf5}.gmB .sp.mv .hd{fill:#e0705b}
 .gmB.rv.cl .sp{animation:gmWg .3s ease-in-out 3}.gmB.rv.ft .sp{animation:gmLe 1s ease-in-out}@keyframes gmWg{25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}@keyframes gmLe{30%,70%{transform:rotate(-7deg)}}
 .gmB .pot{position:relative;align-self:flex-end;width:136px;height:100%}.gmB .pot>svg:last-child{position:absolute;left:6px;bottom:4px;width:124px;height:auto}.gmB .pot .ss{position:absolute;z-index:1;left:-20px;right:-20px;top:0;bottom:0;gap:9px}.gmB .pot .sp{width:32px;height:55px;opacity:0;transform:translateY(34px)}.gmB.rv .pot .sp{opacity:1;transform:none;transition:transform .4s,opacity .2s}.gmB.rv .pot>svg:last-child{opacity:.22}
@@ -281,7 +387,7 @@ body.gmPlay #s-game{padding:8px 0 0}
 .gmB .sf{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:2px 6px}.gmB .sf svg{width:100%;height:100%;max-width:none}.gmB.s1 .sf svg{max-width:340px}
 .gmB .nt.gmX .hd{fill:var(--red);stroke:var(--red)}.gmB .nt.gmX .acc,.gmB .nt.gmX .stem{fill:var(--red);stroke:var(--red)}
 .gmB.rh{padding:4px 10px}.gmRh{width:100%;max-width:380px;height:100%;overflow:visible}
-.gmRh .ln{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:.6}.gmRh .fl{fill:var(--ink)}.gmRh .op{fill:none;stroke:var(--ink);stroke-width:2.3}.gmRh .sm{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}.gmRh .bm{fill:none;stroke:var(--ink);stroke-width:5}.gmRh .rs{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}.gmRh .rq circle{fill:var(--ink)}.gmRh .rq path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.gmRh .ln{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:.6}.gmRh .fl{fill:var(--ink)}.gmRh .op{fill:none;stroke:var(--ink);stroke-width:2.3}.gmRh .sm{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}.gmRh .bm{fill:none;stroke:var(--ink);stroke-width:5}.gmRh .tb{fill:none;stroke:var(--ink);stroke-width:1.3}.gmRh .tn{fill:var(--ink);font:700 12px system-ui,sans-serif}.gmRh .tn.bad{fill:var(--red)}.gmRh .tb.bad{stroke:var(--red)}.gmRh .rs{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}.gmRh .rq circle{fill:var(--ink)}.gmRh .rq path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
 .gmRh .dt{fill:none;stroke:var(--mut);stroke-width:1.6}.gmRh .dt.on{fill:var(--vio);stroke:var(--vio)}.gmRh .dt.bad{fill:var(--red);stroke:var(--red)}
 .gmRh .bad :is(.fl){fill:var(--red)}.gmRh .bad :is(.op,.sm,.bm),.gmRh .rs.bad,.gmRh .rq.bad path{stroke:var(--red)}.gmRh .rq.bad circle{fill:var(--red)}
 .gmRh .n.ok .fl{fill:var(--teal)}.gmRh .n.ok :is(.op,.sm,.bm){stroke:var(--teal)}
@@ -298,18 +404,19 @@ body.gmPlay #s-game{padding:8px 0 0}
 .gmZ .gmT{margin:0 0 8px;font-size:14px;line-height:1.4;color:var(--mut);text-align:center}
 .gmBs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .gm .gmBt{min-height:46px;padding:0 20px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);box-shadow:none;font-size:15px}.gm .gmBt:disabled{opacity:.45}
+.gm .gmNo{flex:none;display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin:0 0 9px;padding:0 16px;border:1px solid var(--line);border-radius:20px;background:var(--gFlr);color:var(--ink);box-shadow:none;font-size:17px;font-weight:700}.gm .gmNo{transition:opacity .25s}.gm .gmNo:disabled{opacity:.55}.gm .gmNo.on{animation:gmNo .7s ease-out}@keyframes gmNo{35%{transform:scale(1.03)}}
 .gm .gmLk[hidden]{display:none}.gm .gmLk{min-height:44px;padding:0 12px;border:0;background:none;box-shadow:none;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:4px}
-.gmZ .gmRr{text-align:center}.gmZ .gmRs{display:flex;align-items:center;justify-content:center;min-height:26px;margin:0;font-size:19px;font-weight:700;line-height:1.35}.gmZ .gmRs.y{color:var(--teal)}.gmZ .gmEx{margin:1px 0 0;font-size:14px;line-height:1.4;color:var(--mut)}
+.gmZ .gmRr{text-align:center}.gmZ .gmRs{display:flex;align-items:center;justify-content:center;min-height:26px;margin:0;font-size:19px;font-weight:700;line-height:1.35}.gmZ .gmRs.y{color:var(--teal)}.gmZ .gmEx .ib{display:inline-block}.gmZ .gmEx{text-wrap:balance;margin:1px 0 0;font-size:14px;line-height:1.4;color:var(--mut)}
 .gm .gmZ .hmCta{flex:none;width:100%;min-height:52px;margin:9px 0 0;font-weight:700}.gm .gmZ .hmCta:first-child{margin-top:0}
 .gm .pl1{display:inline-flex;align-items:center;gap:3px;margin-left:9px}.gm .pl1 .sp{width:12px;height:21px}
 .gm .gmPad{touch-action:manipulation;-webkit-user-select:none;user-select:none}.gm .gmZ .gmPad.run{min-height:92px;border-radius:30px;font-size:26px}
 /* 직접 부르기 */
 .gmLd,.gmFi{flex:1 1 auto;min-height:0}.gmLd .flo{height:38px}.gmLd .gmS{top:9px;max-width:calc(50% - 12px)}.gmLd .gmS.l{left:10px}.gmLd .gmS.r{right:10px}
-.gmLd .stp{position:absolute;width:64px;height:15px;margin-left:-32px;border:2px dashed var(--mut);border-radius:9px;background:linear-gradient(90deg,var(--vio) calc(var(--h,0)*100%),transparent 0)}.gmLd .stp.ok{border:2px solid var(--teal);background:var(--teal)}
+.gmLd .stp{position:absolute;width:var(--sw,64px);height:15px;margin-left:calc(var(--sw,64px)/-2);border:2px dashed var(--mut);border-radius:9px;background:linear-gradient(90deg,var(--vio) calc(var(--h,0)*100%),transparent 0)}.gmLd .stp.ok{border:2px solid var(--teal);background:var(--teal)}
 .gmLd .lf{position:absolute;z-index:2;transform:translateX(-50%)}.gmLd .lf.fly{transition:left .42s ease-in-out,bottom .42s ease-in-out}.gmLd :is(.lf,.gg) .dh{inset:0}.gmLd .pf{position:absolute;left:50%;bottom:-11px;width:72px;height:11px;margin-left:-36px;border-radius:9px;background:var(--vio)}.gmLd .gg{position:absolute;right:4px;bottom:16px}
 /* 한 판 끝·받은 상 */
 .gmFi .dh{top:68px;bottom:7%;width:55%}.gmFi .dh.b{left:0}.gmFi .dh.g{right:0}.gmFi .gmS{bottom:calc(100% - 66px);max-width:calc(50% - 12px)}.gmFi .gmS.l{left:10px}.gmFi .gmS.r{right:10px}
-.gmPr{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 0 4px}.gmPr p{margin:0;font-size:14px;line-height:1.4;color:var(--mut);text-align:center}.gm10{display:flex;justify-content:space-between;width:100%;max-width:292px}.gm10 .sp{width:17px;height:29px}.gm10 .sp.no{opacity:.3;filter:grayscale(1)}
+.gmPr{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 0 4px}.gmPr p{margin:0;font-size:14px;line-height:1.4;color:var(--mut);text-align:center}.gm .gmPr .gmUp.y{color:var(--teal);font-size:16px;font-weight:700;text-wrap:balance}.gm10{display:flex;justify-content:space-between;width:100%;max-width:292px}.gm10 .sp{width:17px;height:29px}.gm10 .sp.no{opacity:.3;filter:grayscale(1)}
 .gmAw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}
 .gm .aw{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:142px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:none;font-size:14px;line-height:1.35;text-align:center;white-space:normal}.aw .cup{height:74px;width:auto;overflow:visible}.aw b{font-weight:400}.aw small{margin-top:auto;font-size:13px;color:var(--mut)}.aw.no .cup{opacity:.26;filter:grayscale(1)}.aw.no b{color:var(--mut)}
 .gm a.gmBk{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:26px;text-decoration:none;background:var(--soft);color:var(--acc);font-size:16px;font-weight:700;margin:0}.gm .gmDu{margin:0 0 4px;font-weight:700}
@@ -329,13 +436,13 @@ body.gmPlay #s-game{padding:8px 0 0}
 .gmTh .rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}.gmTh .rain .sp{position:absolute;top:-70px;width:19px;height:33px;animation:gmRn 2.6s linear both}@keyframes gmRn{0%{transform:none}100%{transform:translateY(900px) rotate(220deg)}}
 .gmCe .gmZ{padding-top:10px;min-height:164px}.gmSp{width:100%;padding:9px 14px 0;border:1px solid var(--line);border-radius:18px;background:var(--card);text-align:center}.gmSp small{font-size:13px;color:var(--mut)}.gmSp p{margin:1px 0 0;font-size:16px;font-weight:700;line-height:1.4}.gm .gmSp .gmLk{min-height:44px}
 .gmAb{display:flex;gap:8px;width:100%;margin-top:9px}.gm .gmZ .gmAb .hmCta{flex:1;margin:0}.gm .gmAb .gmBt{flex:none;min-height:52px}
-@media(max-width:345px){.gmHo .dh{top:72px}.gmFi .dh{top:78px}.gmHo .gmS,.gmFi .gmS{bottom:calc(100% - 74px)}.gmC .dh{top:72px}.gmC .gmS{bottom:calc(100% - 70px)}.gmC .gmS,.gmHo .gmS,.gmFi .gmS,.gmLd .gmS,.gmTh .gmS{font-size:13.5px;padding:6px 9px}.gm .gmA{font-size:22px}.gm .gmR{padding:6px 10px;gap:8px}.gmTh .gmCN{font-size:25px}}
+@media(max-width:345px){.gm .gmGo{flex-direction:column;align-items:center;gap:1px;line-height:1.2}.gm .gmGo small{margin:0}.gmZ .gmEx .ib{display:inline}.gmTr{gap:4px}.gm .gmTr button{padding:0 5px;font-size:13px}.gmB:is(.n8,.n9,.n10) .sp{width:20px;height:34px}.gmB:is(.n8,.n9,.n10) .ss{gap:4px}.gmHo .dh{top:72px}.gmFi .dh{top:78px}.gmHo .gmS,.gmFi .gmS{bottom:calc(100% - 74px)}.gmC .dh{top:72px}.gmC .gmS{bottom:calc(100% - 70px)}.gmC .gmS,.gmHo .gmS,.gmFi .gmS,.gmLd .gmS,.gmTh .gmS{font-size:13.5px;padding:6px 9px}.gm .gmA{font-size:22px}.gm .gmR{padding:6px 10px;gap:8px}.gmTh .gmCN{font-size:25px}}
 @media(max-height:600px){.gm .gmA{font-size:22px;margin-bottom:7px}.gm .gmB{height:82px;margin-bottom:8px}.gmZ{min-height:122px;padding-top:7px}.gmTh .hd{min-height:112px;padding-top:12px}}
 @media(min-height:760px){.gm .gmB{height:128px}}`;document.head.append(s)}
 const L=GL[LG]||GL.ko;
 const $=s=>document.querySelector(s),W=()=>$('#gmWrap');
 /* {x} 채우기. 한국어 '~예요'는 앞 글자에 받침이 있으면 '이에요' */
-const fill=(s,o)=>{s=String(s);if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return LG==='ko'?s.replace(/(.)~예요/g,(m,c)=>{const n=c.charCodeAt(0)-44032;return c+(n>=0&&n<11172&&n%28?'이에요':'예요')}):s};
+const fill=(s,o)=>{s=String(s);if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return LG==='ko'?s.replace(/(.)~예요/g,(m,c)=>{const n=c.charCodeAt(0)-44032;return c+(n>=0&&n<11172&&n%28?'이에요':'예요')}):LG==='en'?s.replace(/(^|[.!?] )([a-z])(?![a-z♭]*–)/g,(m,a,c)=>a+c.toUpperCase())/* 문장 첫 글자는 크게(화음 번호 vi–… 는 그대로) */:s};
 const T=(k,o)=>fill(L[k],o);
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 /* 주머니에서 하나씩(한 바퀴를 다 쓴 뒤 다시 섞음, 바로 앞 것은 피함) */
@@ -344,15 +451,15 @@ const P=k=>bag('L'+k,L[k]);
 const RM=matchMedia('(prefers-reduced-motion:reduce)'),calm=()=>RM.matches;
 const pad2=n=>String(n).padStart(2,'0'),day=(d=new Date())=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
 
-/* ── 기록 kw-gm: n 콩나물 수 · cr 연 시상식 수 · c 종류별 맞힌 수 · lv 단계(1~5, 소수로 쌓임) · aw 받은 상{id:날짜} · tr 공공이를 믿어 준 횟수 · ag 다시 듣기 · fa 3초 안 정답 · sg 끝까지 부른 횟수 · nh 힌트 없이 다 맞힌 판 · rd 판 수 · gr 대상 횟수 · dy 놀러 온 날(5일치) */
-const NUM=['n','cr','tr','ag','fa','sg','nh','rd','gr'],KD=['p','r','s','h'],DAY=/^\d{4}-\d\d-\d\d$/;
-function load(){let o=null;try{o=JSON.parse(localStorage.getItem('kw-gm')||'null')}catch(e){}
- const d={gm:1,n:0,cr:0,tr:0,ag:0,fa:0,sg:0,nh:0,rd:0,gr:0,c:{p:0,r:0,s:0,h:0},lv:{p:1,r:1,s:1,h:1},aw:{},dy:[]};
- if(o&&typeof o==='object'){NUM.forEach(k=>{if(+o[k]>=0&&isFinite(o[k]))d[k]=Math.floor(+o[k])});KD.forEach(k=>{if(o.c&&+o.c[k]>=0&&isFinite(o.c[k]))d.c[k]=Math.floor(+o.c[k]);if(o.lv&&+o.lv[k]>=1&&+o.lv[k]<=6)d.lv[k]=+o.lv[k]});
-  if(o.aw&&typeof o.aw==='object')for(const a in o.aw)if(L.aw[a]&&DAY.test(o.aw[a]))d.aw[a]=o.aw[a];if(Array.isArray(o.dy))d.dy=o.dy.filter(x=>DAY.test(x)).slice(-5)}
- return d}
+/* ── 기록 kw-gm: n 콩나물 수 · cr 연 시상식 수 · c 종류별 맞힌 수 · t 고른 단계(0 초급 ~ 3 마스터) · sv 통과한 판 수{x 섞어서·p·r·s·h:[초급,중급,고급,마스터] 0~3} · aw 받은 상{id:날짜} · tr 공공이를 믿어 준 횟수 · ag 다시 듣기 · fa 3초 안 정답 · sg 끝까지 부른 횟수 · nh 힌트 없이 다 맞힌 판 · bo '둘 다 아니야'를 맞힌 횟수 · rd 판 수 · gr 대상 횟수 · dy 놀러 온 날(5일치) ── */
+const NUM=['n','cr','tr','ag','fa','sg','nh','bo','rd','gr'],KD=['p','r','s','h'],DAY=/^\d{4}-\d\d-\d\d$/;
+function load(){let o=null;try{o=JSON.parse(localStorage.getItem('kw-gm')||'null')}catch(e){}if(!o||typeof o!=='object'||Array.isArray(o))o={};
+ const d={gm:1,n:0,cr:0,tr:0,ag:0,fa:0,sg:0,nh:0,bo:0,rd:0,gr:0,c:{p:0,r:0,s:0,h:0},t:0,sv:K.gmSv(o)/* 예전 기록의 단계(lv 1~5)도 여기서 옮김 */,aw:{},dy:[]};
+ NUM.forEach(k=>{if(+o[k]>=0&&isFinite(o[k]))d[k]=Math.floor(+o[k])});KD.forEach(k=>{if(o.c&&+o.c[k]>=0&&isFinite(o.c[k]))d.c[k]=Math.floor(+o.c[k])});if([1,2,3].includes(o.t))d.t=o.t;else if(o.t==null&&d.sv.x[0]>2)d.t=1;/* v1.52에서 초급을 넘어선 사람은 중급부터 */
+ if(o.aw&&typeof o.aw==='object')for(const a in o.aw)if(L.aw[a]&&DAY.test(o.aw[a]))d.aw[a]=o.aw[a];if(Array.isArray(o.dy))d.dy=o.dy.filter(x=>DAY.test(x)).slice(-5);return d}
 let S=load();const save=()=>K.gmSave(S);
-const lvl=k=>K.isMem()?Math.max(1,Math.min(5,Math.floor(S.lv[k]+1e-6))):1;/* 방문자는 1단계만 */
+/* 단계: 방문자는 초급만. 한 단계는 세 판(점점 어려워짐) — 통과한 만큼 다음 판, 다 통과했으면 가장 어려운 판 */
+const TN=i=>K.lr('lvN'+i),tier=()=>K.isMem()?S.t:0,stage=(k,t)=>Math.min(3,S.sv[k][t]+1);
 
 /* ── 소리: 앱의 피아노·드럼을 예약하고, 화면 표시(mk=[[초,함수]])를 같은 시계에 맞춤. 끝나면 true, 소리를 못 켜면 false, 도중에 멈추면 null ── */
 let PID=0,MK=[],CUT=null;
@@ -407,63 +514,183 @@ const IC={p:'<path d="M6.500 9.300a5.700 5.700 0 0 1 11.400 0c0 4.600-4.100 4.90
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const DRUM='<svg class="dr" viewBox="0 0 90 58" aria-hidden="true"><path d="M5 15v26c0 8 18 14 40 14s40-6 40-14V15z" fill="#b81f27"/><path d="M5 15l14 36M85 15L71 51M32 26l6 29M58 26l-6 29" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none"/><ellipse cx="45" cy="15" rx="40" ry="12" fill="#fff" stroke="#cdd4ea" stroke-width="2"/></svg>';
 const cnt=(n,c='')=>`<span class="cnt ${c}">${spr()}<b>${n}</b></span>`;
-/* 악보 자리(s: C4=28) ↔ 음 */
-const NAT=[0,2,4,5,7,9,11],mOf=(s,a=0)=>12*(Math.floor(s/7)+1)+NAT[((s%7)+7)%7]+a,nmS=(s,a=0)=>'CDEFGAB'[((s%7)+7)%7]+(a?'♯':'')+Math.floor(s/7);
-const staff=(ns,o={})=>X.staff({clef:o.f?'f':'g',st:9,spu:o.spu||3.5,names:false,notes:ns.map(n=>({s:n.s,acc:n.a?'♯':undefined,ax:0,k:o.k||'q',cls:n.c||''}))}).replace('role="img"','aria-hidden="true"');
-/* 한 줄 리듬 악보 + 박 점 네 개. p=[{d:박,r:쉼표}] */
-function rhS(p,bad){const X0=30,B=66,x=t=>X0+t*B;let s=`<path d="M8 44H${X0+4*B+4}" class="ln"/><path d="M${X0+4*B+4} 30v28" class="ln"/>`,t=0;const on=p.map(q=>{const v=t;t+=q.d;return v});
- p.forEach((q,i)=>{const a=x(on[i]),b=bad!=null&&Math.floor(on[i]+1e-6)===bad?' bad':'';if(q.r){s+=q.d>=1?`<path class="rs${b}" d="M${a-2} 27l6 8-6 6 6 8c-6-2-9 3-4 7"/>`:`<g class="rq${b}"><circle cx="${a-3}" cy="37" r="3"/><path d="M${a-3} 39q5 0 7-4l-6 21"/></g>`;return}
-  s+=`<g class="n${b}" data-t="${on[i]}"><ellipse class="${q.d>=2?'op':'fl'}" cx="${a}" cy="44" rx="7.2" ry="5.2" transform="rotate(-20 ${a} 44)"/><path class="sm" d="M${a+6.6} 42V12"/>${q.d===1.5?`<circle class="fl" cx="${a+13}" cy="41" r="2.4"/>`:''}`;
-  const sh=z=>z&&!z.r&&z.d<1,bt=j=>Math.floor(on[j]+1e-6),nx=sh(p[i+1])&&bt(i+1)===bt(i),pv=sh(p[i-1])&&bt(i-1)===bt(i);
-  if(sh(q)){if(nx)s+=`<path class="bm" d="M${a+5.6} 13.500H${x(on[i+1])+7.600}"/>`;if(q.d===.25){if(nx&&p[i+1].d===.25)s+=`<path class="bm" d="M${a+5.600} 21.500H${x(on[i+1])+7.600}"/>`;else if(!(pv&&p[i-1].d===.25))s+=`<path class="bm" d="M${a+(nx?6:-3)} 21.500h9"/>`}if(!nx&&!pv)s+=`<path class="sm" d="M${a+6.600} 12q4 9 10 12"/>`}s+='</g>'});
+/* 악보 자리(s: C4=28) ↔ 음. a = 적어 넣은 임시표(1 ♯ · -1 ♭ · 2 ♮ · 0 없음), ks = 조표 {t:'♯'|'♭',n} */
+const NAT=[0,2,4,5,7,9,11],LTR='CDEFGAB',md=(s,n)=>((s%n)+n)%n,ORD={'♯':[3,0,4,1,5,2,6],'♭':[6,2,5,1,4,0,3]},AC=a=>a===1?'♯':a===-1?'♭':'';
+const ka=(ks,s)=>ks&&ks.n&&ORD[ks.t].slice(0,ks.n).includes(md(s,7))?(ks.t==='♯'?1:-1):0,al=(n,ks)=>n.a===2?0:n.a||ka(ks,n.s);
+const mOf=(s,a=0)=>12*(Math.floor(s/7)+1)+NAT[md(s,7)]+a,mN=(n,ks)=>mOf(n.s,al(n,ks)),nmS=(s,a=0)=>LTR[md(s,7)]+AC(a)+Math.floor(s/7);
+/* 조 이름: 조표 개수마다 장조 으뜸음 글자(단조는 여섯째 음). 이름 문구는 음정 연습 것(eKeyMaj·eKeyMin) */
+const TNC={'♯':[0,4,1,5,2,6,3,0],'♭':[0,3,6,2,5,1,4,0]},tnc=(ks,mi)=>md(TNC[ks.t][ks.n]+(mi?5:0),7),kNm=(ks,mi)=>{const s=tnc(ks,mi);return K.lr(mi?'eKeyMin':'eKeyMaj',{k:LTR[s]+AC(ka(ks,s))})};
+/* 임시표가 붙은 음 앞은 자리를 더 둠(col은 소수도 됨) — 안 두면 앞 음표에 겹침 */
+const staff=(ns,o={})=>{let e=o.ks&&o.ks.n&&ns.length?.6:0;/* 조표와 첫 음 사이 — 안 벌리면 조표의 마지막 ♯·♭이 첫 음의 임시표로 보임 */const notes=ns.map((n,i)=>{if(n.a)e+=i?.72:e?.35:0;return{s:n.s,acc:n.a===2?'♮':AC(n.a)||undefined,ax:0,k:o.k||'q',cls:n.c||'',col:i+e}});return X.staff({clef:o.f?'f':'g',st:9,spu:o.spu||3.5,names:false,ks:o.ks,notes,cols:ns.length+e}).replace('role="img"','aria-hidden="true"')};
+/* 한 줄 리듬 악보 + 박 점 네 개. p=[{d:박,r:쉼표}] — 2·1.5·1·.75·.5·.25박과 셋잇단(1/3·2/3) */
+const T3=1/3,tri=d=>d<.99&&Math.abs(d*3-Math.round(d*3))<1e-6,r2=x=>+x.toFixed(2);
+function rhS(p,bad){const X0=30,B=66,x=t=>X0+t*B,bt=t=>Math.floor(t+1e-6);let s=`<path d="M8 44H${X0+4*B+4}" class="ln"/><path d="M${X0+4*B+4} 30v28" class="ln"/>`,t=0;const on=p.map(q=>{const v=t;t+=q.d;return v}),hi=p.some(q=>tri(q.d));
+ const sh=z=>z&&!z.r&&z.d<.99&&Math.abs(z.d-2*T3)>.01;/* 꼬리·빔이 있는 음 */
+ p.forEach((q,i)=>{const a=x(on[i]),b=bad!=null&&bt(on[i])===bad?' bad':'';if(q.r){s+=q.d>=1?`<path class="rs${b}" d="M${a-2} 27l6 8-6 6 6 8c-6-2-9 3-4 7"/>`:`<g class="rq${b}"><circle cx="${a-3}" cy="37" r="3"/>${q.d<.3?`<circle cx="${a-5}" cy="45" r="3"/>`:''}<path d="M${a-3} 39q5 0 7-4l-6 21${q.d<.3?`M${a-5} 47q5 0 6.5-3`:''}"/></g>`;return}
+  s+=`<g class="n${b}" data-t="${r2(on[i])}"><ellipse class="${q.d>=2?'op':'fl'}" cx="${a}" cy="44" rx="7.2" ry="5.2" transform="rotate(-20 ${a} 44)"/><path class="sm" d="M${a+6.6} 42V12"/>${q.d===1.5||q.d===.75?`<circle class="fl" cx="${a+13}" cy="41" r="2.4"/>`:''}`;
+  const nx=sh(p[i+1])&&bt(on[i+1])===bt(on[i]),pv=sh(p[i-1])&&bt(on[i-1])===bt(on[i]);
+  if(sh(q)){if(nx)s+=`<path class="bm" d="M${a+5.6} 13.500H${x(on[i+1])+7.600}"/>`;if(q.d===.25){if(nx&&p[i+1].d===.25)s+=`<path class="bm" d="M${a+5.600} 21.500H${x(on[i+1])+7.600}"/>`;else if((nx||pv)&&!(pv&&p[i-1].d===.25))s+=`<path class="bm" d="M${a+(nx?6:-3)} 21.500h9"/>`}if(!nx&&!pv)s+=`<path class="sm" d="M${a+6.600} 12q4 9 10 12${q.d===.25?`M${a+6.600} 20q4 9 10 12`:''}"/>`}s+='</g>'});
+ for(let k=0;k<4;k++){const g=p.map((q,i)=>i).filter(i=>tri(p[i].d)&&bt(on[i])===k);if(!g.length)continue;const u=x(on[g[0]])+(p[g[0]].r?-6:0),v=x(on[g[g.length-1]])+9,m=(u+v)/2+2,b=bad===k?' bad':'';s+=(g.every(i=>sh(p[i]))?'':`<path class="tb${b}" d="M${u} 8V3H${m-7}M${m+7} 3H${v}V8"/>`)+`<text class="tn${b}" x="${m}" y="7" text-anchor="middle">3</text>`}
  for(let k=0;k<4;k++)s+=`<circle class="dt${bad===k?' bad':''}" data-b="${k}" cx="${x(k)}" cy="70" r="4"/>`;
- return`<svg class="gmRh" viewBox="0 0 ${X0+4*B+12} 80" aria-hidden="true">${s}</svg>`}
+ return`<svg class="gmRh" viewBox="0 ${hi?-9:0} ${X0+4*B+12} ${hi?89:80}" aria-hidden="true">${s}</svg>`}
 
-/* ── 문제 만들기: 두 공룡의 답 가운데 하나만 맞음(w = 맞은 쪽 0 공공이·1 룡룡이).
-   gr = 칠판의 콩나물 묶음(음높이), ev·mk = 소리와 표시할 묶음·콩나물, ex = 까닭 한 줄. 단계 l은 1~5 — 값은 모두 Claude 제안 ── */
-const IV=d=>{const a=Math.abs(d);return a>=1?L.iv[Math.round(a)]:a>.4?L.ivH:L.ivT};
-const TY={p:['hi','dir','same','wide'],r:['match','tempo','meter'],s:['note','name'],h:['fit','mood','cnt','move']};
+/* ── 문제 만들기: 두 공룡의 답 가운데 하나만 맞음(w = 맞은 쪽 0 공공이·1 룡룡이, 고급부터 답이 셋 넘는 문제는 2 = 둘 다 틀림도 나옴 → n3).
+   gr = 칠판의 콩나물 묶음(음높이) · dots 점 한 줄 · rw 점 두 줄 · rh 리듬 악보 · st 악보 두 개 · one 음 하나 · sf 악보 한 줄 · bx 화음 칸, ev·mk = 소리와 표시할 곳, ex = 까닭 한 줄.
+   단계 l은 1~12(초급 1~3 · 중급 4~6 · 고급 7~9 · 마스터 10~12) — 값은 모두 Claude 제안 ── */
+const IV=d=>{const a=Math.abs(d);if(a>.99)return L.iv[Math.round(a)];const k=Math.round(1/a);return k===2?L.ivH:k===3?L.ivT:fill(L.ivN,{n:k})};
+/* 단계(초급·중급·고급·마스터)마다 나오는 문제. 맨 앞은 처음 하는 사람의 첫 문제 */
+const TY={p:[['hi','dir','same','wide'],['nmi','tune','hi','same','wide'],['nmi','tune','mem','mel','wide','hi'],['nmi','tune','mem','mel','hi']],
+ r:[['match','tempo','meter'],['match','sty','echo','meter','tempo'],['match','grp','sty','echo','tempo'],['match','poly','grp','sty','echo']],
+ s:[['note','name','rd'],['note','scl','rd','name','key'],['note','scl','rd','kname','key'],['note','scl','rd','key']],
+ h:[['fit','mood','cnt','move'],['end','mood','move','cnt','fit'],['qual','cad','who','inv'],['qual','prog','inv','who','cad']]};
+/* 화음 이름과 짜임(k>0 = 자리바꿈해서 친 것 — 그 말을 덧붙임) */
+const qx=(A,k)=>k?T('y_qi',{q:L.y_q[A],y:L.vp[k]}):L.y_q[A];
+/* 이 리듬에 붙여도 틀렸다고 할 수 없는 이름: EV8 = 8분음표가 고른 리듬('스트레이트 8분'이 틀린 답으로 안 나옴), OV = 비슷한 리듬(둘 다 틀릴 때 안 나옴) */
+const EV8=['bossa','samba','salsa','funk','rock','ragtime'],OV={swing:['shuffle'],shuffle:['swing'],reggae:['shuffle'],jazzwaltz:['waltz','swing']};
 let R=null;/* 지금 하는 판 */
-function side(){const a=R.sd;let w=rnd(2);if(a.length>1&&a[a.length-1]===w&&a[a.length-2]===w)w=1-w;a.push(w);return w}/* 같은 쪽이 세 번 이어지지 않게 */
+/* 같은 쪽이 세 번 이어지지 않게. n3 = 둘 다 틀리는 것도 넷에 하나꼴로 */
+function side(n3){const a=R.sd,k=a.length;if(n3&&a[k-1]!==2&&Math.random()<.27){a.push(2);return 2}let w=rnd(2);if(k>1&&a[k-1]===w&&a[k-2]===w)w=1-w;a.push(w);return w}
 /* 맞은 쪽은 a로, 틀린 쪽은 b로 시작하는 말(…b = 공공이, …g = 룡룡이) */
 const two=(w,a,b,o)=>[0,1].map(i=>fill(P((i===w?a:b)+(i?'g':'b')),o&&o[i===w?0:1]));
 const nums=()=>[fill(P('nb'),{x:1}),fill(P('ng'),{x:2})];
+/* 답이 여럿인 문제: A 맞는 답, W 틀린 답들. f(답, 공룡) = 그 공룡의 말. 고급(l > 6)부터 둘 다 틀릴 수 있음 */
+/* no = 맞다고 볼 수도 있는 답(둘 다 틀릴 때는 안 씀) */
+const duo=(A,W,l,f,no=[])=>{const z=shuf(W.filter((x,i)=>x!==A&&W.indexOf(x)===i)),y=z.filter(x=>!no.includes(x)),n3=l>6&&y.length>1?1:0,w=side(n3),u=w===2?y:z;return{w,n3,say:[0,1].map(i=>f(i===w?A:u.shift(),i))}};
+const LONG={ko:9,zh:7,en:13,ja:8}[LG]||9,heard=(x,i)=>{const k=i?'hg':'hb';return fill([...x].length<LONG?P(k):L[k][0],{x})},seen=(x,i)=>fill(P(i?'xg':'xb'),{x}),line=(x,i)=>P(x+(i?'g':'b'));
+const near=(a,d,k)=>a.filter(x=>x!==d).sort((x,y)=>Math.abs(x-d)-Math.abs(y-d)).slice(0,k);
 const chord=(ns,t,d,v=.17)=>ns.map(m=>[m,t,d,v]);
-/* 네 박 리듬: 묶음 칸을 골라 채움 */
-const CL=[[[1],[1],[2],[-1]],[[1],[2],[-1],[.5,.5],[.5,.5]],[[1],[-1],[.5,.5],[.5,.5],[1.5,.5]],[[1],[.5,.5],[1.5,.5],[-.5,.5],[.5,1,.5]],[[1],[.5,.5],[-.5,.5],[.25,.25,.25,.25],[.5,.25,.25],[1.5,.5],[.5,1,.5]]];
-const len=c=>c.reduce((a,x)=>a+Math.abs(x),0),ons=c=>{let t=0;const o=[];c.forEach(x=>{if(x>0)o.push(+t.toFixed(2));t+=Math.abs(x)});return o},patOf=cs=>cs.flat().map(x=>({d:Math.abs(x),r:x<0?1:0}));
-function rhy(l){for(let k=0;k<60;k++){const cs=[];let n=0;while(n<4){const c=pick(CL[l-1].filter(c=>len(c)<=4-n));cs.push(c);n+=len(c)}const o=ons(cs.flat());if(cs[0][0]<0||o.length<3||l>1&&o.join()==='0,1,2,3'||RHK.includes(o.join()))continue;RHK.push(o.join());if(RHK.length>5)RHK.shift();return cs}return[[1],[.5,.5],[1],[1]]}
-const RHK=[];
-/* 한 칸만 바꾼 다른 리듬(들리는 자리가 달라야 함) */
-function rhyBad(cs,l){const o=ons(cs.flat()).join(),A=CL[Math.min(4,l)].concat(CL[l-1],[[.5,.5]]),t=[];cs.forEach((c,i)=>A.forEach(a=>{if(len(a)===len(c)&&!(i===0&&a[0]<0)){const z=cs.slice();z[i]=a;if(ons(z.flat()).join()!==o&&ons(z.flat()).length>1)t.push(z)}}));return t.length?pick(t):[[1],[1],[.5,.5],[1]]}
+/* 네 박 리듬: 묶음 칸을 골라 채움(음수 = 쉼표) */
+const CL=[[[1],[1],[2],[-1]],[[1],[2],[-1],[.5,.5],[.5,.5]],[[1],[-1],[.5,.5],[.5,.5],[1.5,.5]],
+ [[1],[.5,.5],[1.5,.5],[-.5,.5],[.5,1,.5]],[[1],[.5,.5],[-.5,.5],[.25,.25,.25,.25],[.5,.25,.25],[1.5,.5],[.5,1,.5]],[[.5,.5],[.25,.25,.5],[.5,.25,.25],[.75,.25],[-.5,.5],[.5,1,.5],[.25,.25,.25,.25]],
+ [[1],[.5,.5],[T3,T3,T3],[T3,T3,T3],[.75,.25],[.5,.25,.25],[-.5,.5]],[[.5,.5],[T3,T3,T3],[.75,.25],[.25,.5,.25],[.25,.25,.5],[-.5,.5],[.5,1,.5]],[[T3,T3,T3],[2*T3,T3],[.25,.5,.25],[.25,.75],[.75,.25],[-.5,.25,.25],[.5,.5]],
+ [[T3,T3,T3],[-T3,T3,T3],[.25,.5,.25],[.25,.75],[-.25,.25,.25,.25],[-.5,.25,.25],[.5,1,.5]],[[.25,.5,.25],[-.25,.5,.25],[.25,.25,-.25,.25],[T3,T3,T3],[2*T3,T3],[.25,.75],[-.5,.5]],[[.75,.25],[2*T3,T3],[T3,T3,T3],[.25,.5,.25],[.25,.75],[-T3,T3,T3],[-.25,.25,.5],[.25,.25,-.25,.25]]];
+const len=c=>c.reduce((a,x)=>a+Math.abs(x),0),ons=c=>{let t=0;const o=[];c.forEach(x=>{if(x>0)o.push(r2(t));t+=Math.abs(x)});return o},patOf=cs=>cs.flat().map(x=>({d:Math.abs(x),r:x<0?1:0}));
+const RHK=[],hard=(c,l)=>c.some(x=>{const d=Math.abs(x)%1;return l<7?d>.01:d>.01&&Math.abs(d-.5)>.01});
+function rhy(l,T=4){const C=CL[l-1];for(let k=0;k<90;k++){const cs=[];let n=0;while(n<T-.01){const c=pick(C.filter(c=>len(c)<=T-n+.01&&!(n%2&&len(c)>1.5)));/* 두 박짜리는 1·3박에서만(마디 가운데를 넘지 않게) */cs.push(c);n+=Math.round(len(c))}const o=ons(cs.flat()),q=o.join();if(cs[0][0]<0||o.length<3||l>1&&T===4&&q==='0,1,2,3'||l>3&&cs.filter(c=>hard(c,l)).length<2||RHK.includes(q))continue;RHK.push(q);if(RHK.length>6)RHK.shift();return cs}return Array.from({length:T},(_,i)=>i%2?[.5,.5]:[1])}
+/* 한 칸만 바꾼 다른 리듬(들리는 자리가 달라야 함). 마스터는 가장 비슷한 것들 가운데서 */
+const gap=(a,b)=>a.length===b.length?a.reduce((s,x,i)=>s+Math.abs(x-b[i]),0):1+Math.abs(a.length-b.length);
+function rhyBad(cs,l){const o=ons(cs.flat()),A=CL[Math.min(11,l)].concat(CL[l-1],[[.5,.5]],l>3?[[1.5,.5],[1,.5,.5],[.5,.5,1]]:[]);let t=[];cs.forEach((c,i)=>A.forEach(a=>{if(Math.abs(len(a)-len(c))<.01&&!(i===0&&a[0]<0)){const z=cs.slice();z[i]=a;const q=ons(z.flat());if(q.join()!==o.join()&&q.length>1)t.push([gap(o,q),z])}}));if(!t.length)return Array.from({length:Math.round(len(cs.flat()))},(_,i)=>i===2?[.5,.5]:[1]);if(l>9){const u=t.filter(x=>x[0]>.15);if(u.length&&rnd(4))t=u;/* 점8분과 셋잇단처럼 아주 조금 다른 것은 넷에 하나만 */t.sort((a,b)=>a[0]-b[0])}return pick(l>9?t.slice(0,5):t)[1]}
+/* 악보에 적을 선율: 1·3·5음에서 시작해 1·3·5음으로 끝나고, 같은 음이 이어지지 않음. 단조는 으뜸음으로 가는 일곱째 음을 올림(그 자리 음은 한 번만 — 마디 안에서 임시표가 이어지므로) */
+/* 칸 수 → 장·단·완전음정의 반음 수(증음정·감음정은 뺌) */
+const DIA=[[0],[1,2],[3,4],[5],[7],[8,9],[10,11],[12]];
+const LP={2:[-2,-1,-1,1,1,2],3:[-3,-2,-1,-1,1,1,2,3],4:[-4,-3,-2,-1,1,2,3,4]};
+function tuneOf(n,o){const ks=o.ks||{t:'♯',n:0},tn=tnc(ks,o.mi),dg=s=>md(s-tn,7),lo=o.f?16:28,hi=o.f?25:36,st=[];for(let s=lo+1;s<hi;s++)if([0,2,4].includes(dg(s)))st.push(s);
+ for(let z=0;z<4000;z++){const a=[pick(st)];for(let g=0;a.length<n&&g<60;g++){const q=a[a.length-1]+pick(LP[o.lp||3]);if(q>=lo&&q<=hi&&!(a.length>1&&a[a.length-2]===q&&a.length>2&&a[a.length-3]===a[a.length-1]))a.push(q)}
+  if(a.length<n||![0,2,4].includes(dg(a[n-1])))continue;const ns=a.map(s=>({s,a:0}));
+  if(o.mi){ns.forEach((x,i)=>{if(dg(x.s)===6&&i<n-1&&dg(ns[i+1].s)===0)x.a=ka(ks,x.s)<0?2:1});const h=ns.filter(x=>x.a);if(h.length!==1||ns.some(x=>x!==h[0]&&md(x.s-h[0].s,7)===0))continue}
+  if(ks.n&&o.kn&&!ns.some(x=>!x.a&&ka(ks,x.s)))continue;if(ns.some((x,i)=>i&&!DIA[Math.abs(x.s-ns[i-1].s)].includes(Math.abs(mN(x,ks)-mN(ns[i-1],ks)))))continue;return ns}
+ return[0,2,4,2,0,2,4,2].slice(0,n).map(i=>({s:st[0]+(i===0?0:i),a:0}))}
+/* 한 음만 다르게: k칸 위나 아래(이웃한 음과 같아지지 않게), 임시표가 있는 음이면 그 임시표를 빼먹음. no = 이미 쓴 것 */
+function slip(ns,k,no){const c=[],n=ns.length,ac=ns.find(x=>x.a),lo=Math.min(...ns.map(x=>x.s))-2,hi=Math.max(...ns.map(x=>x.s))+2;for(let i=1;i<n;i++){if(ns[i].a){c.push([i,{s:ns[i].s,a:0}]);continue}for(const v of[k,-k]){const q=ns[i].s+v;if(q<lo||q>hi||q===ns[i-1].s||i<n-1&&q===ns[i+1].s||ac&&md(q-ac.s,7)===0)continue;c.push([i,{s:q,a:0}])}}
+ const z=c.filter(x=>!no||x[0]!==no[0]||x[1].s!==no[1].s);const[j,x]=pick(z.length?z:c);return[j,x,ns.map((y,i)=>i===j?x:y)]}
+const kSig=(a,b)=>({t:pick(['♯','♭']),n:a+rnd(b-a+1)});
+/* 화음 칸: [베이스, 근음, 3음, 5음](으뜸음에서 센 음). 위 세 성부는 lay()가 가장 가까운 자리로 놓음 — 나란한 5도·8도를 피하고, 이끎음은 으뜸음으로, top이면 끝 화음의 맨 위가 으뜸음 */
+const VX={I:[-12,0,4,7],i:[-12,0,3,7],ii:[-10,2,5,9],iii:[-8,4,7,11],III:[-8,4,8,11],IV:[-7,5,9,0],iv:[-7,5,8,0],V:[-5,7,11,2],vi:[-3,9,0,4],VI:[-4,8,0,3],'♭VI':[-4,8,0,3],'♭VII':[-2,10,2,5]},LAY={};
+function lay(q,top){const key=q.join()+top;if(LAY[key])return LAY[key];const C=q.map(k=>{const[b,r,t,f]=VX[k],o=[];for(const p of[[r,t,f],[t,f,r],[f,r,t],[t,f,t]])for(const u of[-12,0,12]){let x=-99;const v=p.map(z=>{let y=z+u;while(y<=x)y+=12;return x=y});if(v[0]>=-1&&v[2]<=14)o.push([b,...v])}return o});
+ const dbl=v=>v[3]-v[1]===12,cost=(p,v)=>{let s=dbl(v)?3:0;for(let i=1;i<4;i++){s+=Math.abs(v[i]-p[i]);if(md(p[i],12)===11&&v[i]-p[i]===1)s-=4}for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const d=(v[j]-v[i])%12,m=v[i]-p[i],n=v[j]-p[j];if((d===0||d===7)&&d===(p[j]-p[i])%12&&m*n>0)s+=25}return s};
+ let bs=1e9,bw=null;const go=(i,w,s)=>{if(s>=bs)return;if(i===q.length){bs=s;bw=w;return}for(const v of C[i])go(i+1,[...w,v],s+(i?cost(w[i-1],v):Math.abs(v[3]-12)+(dbl(v)?9:0))+(top&&i===q.length-1&&md(v[3],12)?40:0))};go(0,[],0);return LAY[key]=bw}
+const bxs=(q,b,t=.85,e=1.7,top=0)=>{const v=lay(q,top);return{bx:q,ev:v.flatMap((c,i)=>chord(c.map(x=>x+b),i*t,i===q.length-1?e:t,.17)),mk:q.map((_,i)=>[i*t,'bx',i])}};
+const CAD={M:{A:[['I','IV','V','I'],['I','vi','V','I'],['I','ii','V','I']],P:[['I','vi','IV','I'],['I','V','IV','I'],['I','iii','IV','I']],H:[['I','vi','IV','V'],['I','IV','I','V'],['I','vi','ii','V']],D:[['I','IV','V','vi'],['I','ii','V','vi'],['I','iii','V','vi']]},
+ m:{A:[['i','iv','V','i'],['i','VI','V','i']],P:[['i','VI','iv','i'],['i','V','iv','i']],H:[['i','iv','i','V'],['i','VI','iv','V']],D:[['i','iv','V','VI']]}};
+const SCL={maj:[0,2,4,5,7,9,11,12],nat:[0,2,3,5,7,8,10,12],har:[0,2,3,5,7,8,11,12],mel:[0,2,3,5,7,9,11,12],dor:[0,2,3,5,7,9,10,12],phr:[0,1,3,5,7,8,10,12],lyd:[0,2,4,6,7,9,11,12],mix:[0,2,4,5,7,9,10,12],loc:[0,1,3,5,6,8,10,12]};
+const QV={maj:[0,4,7],min:[0,3,7],dim:[0,3,6],aug:[0,4,8],M:[0,4,7,11],D:[0,4,7,10],m:[0,3,7,10],h:[0,3,6,10],d:[0,3,6,9]},turn=(c,k)=>{c=c.slice();for(;k>0;k--)c.push(c.shift()+12);return c};
+const PRG=[['I–V–vi–IV','I–vi–IV–V','vi–IV–I–V','I–IV–vi–V'],['I–V–vi–IV','I–vi–IV–V','I–vi–ii–V','I–IV–ii–V','I–iii–IV–V','I–iii–vi–IV'],['I–IV–iv–I','I–♭VII–IV–I','I–III–IV–iv','I–V–IV–I','I–iii–IV–iv','I–♭VI–♭VII–I','I–vi–IV–iv']];
 const MAKE={
-hi(l){const d=pick([[5,7,9],[3,4,5],[2,3],[1],[.5]][l-1]),a=55+rnd(15),w=side(),m=w?[a,a+d]:[a+d,a];return{w,sg:1,say:nums(),gr:m.map(x=>[x]),ev:[[m[0],0,.85,.24],[m[1],1.05,.95,.24]],mk:[[0,0],[1.05,1]],ex:T('y_hi',{x:w+1,iv:IV(d)})}},
-dir(l){const n=[2,3,3,4,5][l-1],d=pick([[5,7],[3,4,5],[2,3,4],[1,2],[1]][l-1]),up=rnd(2),w=side(),m=[60+rnd(7)];while(m.length<n-1){const q=m[m.length-1]+pick([-4,-3,-2,2,3,4,5]);if(q>=56&&q<=74)m.push(q)}m.push(m[m.length-1]+(up?d:-d));return{w,say:two(w,up?'u':'w',up?'w':'u'),gr:[m],ev:m.map((x,i)=>[x,i*.62,i===n-1?1:.6,.24]),mk:m.map((x,i)=>[i*.62,0,i]),ex:T(up?'y_dir1':'y_dir0',{iv:IV(d)})}},
-same(l){const d=pick([[4,5],[2,3],[1],[.5],[.34]][l-1]),eq=rnd(2),a=57+rnd(14),b=eq?a:a+(rnd(2)?d:-d),w=side();return{w,say:two(w,eq?'s':'d',eq?'d':'s'),gr:[[a,b]],ev:[[a,0,.8,.24],[b,1,.95,.24]],mk:[[0,0,0],[1,0,1]],ex:eq?T('y_same',{x:K.nName(a).replace('#','♯')}):T('y_diff',{iv:IV(d)})}},
-wide(l){const df=[7,5,3,2,1][l-1],a=1+rnd(4),b=a+df,w=side(),z=w?[a,b]:[b,a],s0=55+rnd(5),g=z.map((v,i)=>{const s=s0+(l>2&&i?pick([-2,2,3]):0),dn=l>3&&rnd(2);return dn?[s+v,s]:[s,s+v]});return{w,sg:1,say:nums(),gr:g,ev:[[g[0][0],0,.55,.24],[g[0][1],.55,.75,.24],[g[1][0],1.6,.55,.24],[g[1][1],2.15,.85,.24]],mk:[[0,0,0],[.55,0,1],[1.6,1,0],[2.15,1,1]],ex:T('y_wide',{a:IV(z[0]),b:IV(z[1])})}},
-match(l){const cs=rhy(l),bd=rhyBad(cs,l),w=side(),A=ons(cs.flat()),B=ons(bd.flat()),f=Math.min(...A.filter(x=>!B.includes(x)).concat(B.filter(x=>!A.includes(x)))),k=Math.floor(f+1e-6),b=60/[104,100,96,94,90][l-1],pf=[0,1].map(i=>i===w?A:B);
+/* ── 음정 ── */
+hi(l){const d=l<5?pick([[5,7,9],[3,4,5],[2,3],[1]][l-1]):1/[2,3,4,5,6,7,8,10][l-5],a=55+rnd(15),w=side(),m=w?[a,a+d]:[a+d,a];return{w,sg:1,say:nums(),gr:m.map(x=>[x]),ev:[[m[0],0,.85,.24],[m[1],1.05,.95,.24]],mk:[[0,0],[1.05,1]],ex:T('y_hi',{x:w+1,iv:IV(d)})}},
+dir(l){const n=[2,3,3][l-1],d=pick([[5,7],[3,4,5],[2,3,4]][l-1]),up=rnd(2),w=side(),m=[60+rnd(7)];while(m.length<n-1){const q=m[m.length-1]+pick([-4,-3,-2,2,3,4,5]);if(q>=56&&q<=74)m.push(q)}m.push(m[m.length-1]+(up?d:-d));return{w,say:two(w,up?'u':'w',up?'w':'u'),gr:[m],ev:m.map((x,i)=>[x,i*.62,i===n-1?1:.6,.24]),mk:m.map((x,i)=>[i*.62,0,i]),ex:T(up?'y_dir1':'y_dir0',{iv:IV(d)})}},
+same(l){const d=l<4?pick([[4,5],[2,3],[1]][l-1]):1/[2,3,4][l-4],eq=rnd(2),a=57+rnd(14),b=eq?a:a+(rnd(2)?d:-d),w=side();return{w,say:two(w,eq?'s':'d',eq?'d':'s'),gr:[[a,b]],ev:[[a,0,.8,.24],[b,1,.95,.24]],mk:[[0,0,0],[1,0,1]],ex:eq?T('y_same',{x:K.nName(a).replace('#','♯')}):T('y_diff',{iv:IV(d)})}},
+/* 고급은 두 음을 한꺼번에 */
+wide(l){const w=side();if(l>6){const a=pick(l<8?[2,3,4,5]:l<9?[3,4,5,7,8]:[5,7,8,9,10]),z=w?[a,a+1]:[a+1,a],s=[55+rnd(9),55+rnd(9)];if(s[0]===s[1])s[1]+=2;return{w,sg:1,ask:'q_wideH',say:nums(),gr:z.map((v,i)=>[s[i],s[i]+v]),ev:z.flatMap((v,i)=>chord([s[i],s[i]+v],i*1.75,1.5,.2)),mk:[[0,0],[1.75,1]],ex:T('y_wideH',{a:IV(z[0]),b:IV(z[1])})}}
+ const df=[7,5,3,2,1,1][l-1],a=1+rnd(l<6?4:7),b=a+df,z=w?[a,b]:[b,a],s0=55+rnd(5),g=z.map((v,i)=>{const s=s0+(l>2&&i?pick([-2,2,3]):0),dn=l>3&&rnd(2);return dn?[s+v,s]:[s,s+v]});return{w,sg:1,say:nums(),gr:g,ev:[[g[0][0],0,.55,.24],[g[0][1],.55,.75,.24],[g[1][0],1.6,.55,.24],[g[1][1],2.15,.85,.24]],mk:[[0,0,0],[.55,0,1],[1.6,1,0],[2.15,1,1]],ex:T('y_wide',{a:IV(z[0]),b:IV(z[1])})}},
+/* 음정 이름: 중급은 이어서 + 함께, 고급은 이어서만·내려가기·한꺼번에, 마스터는 한 옥타브를 넘는 음정까지 */
+nmi(l){const[pl,k,dn,tg]=[[[4,7,12],2],[[2,4,5,7,9,12],3],[[1,2,3,4,5,7,12],2],[[3,4,5,6,7,8,9],2],[[1,2,3,4,5,6,7,8,9,10,11,12],2,1],[[3,4,5,7,8,9],2,0,1],[[1,2,3,4,5,6,7,8,9,10,11],2,0,1],[[5,6,7,8,9,10,11],2,1,2],[[12,13,14,15,16,17,19],2,0,2]][l-4],
+ d=bag('nmi'+l,pl),a=55+rnd(l>11?10:13),dw=dn&&rnd(2),m=dw?[a+d,a]:[a,a+d],to=tg===1||tg===2&&rnd(2),q=duo(L.ivn[d],near(pl,d,k).map(x=>L.ivn[x]),l,heard);
+ return{...q,gr:[m],ev:to?chord(m,0,1.9,.2):[[m[0],0,.72,.24],[m[1],.76,1.1,.24]].concat(l<7?chord(m,2.05,1.4,.2):[]),mk:to?[[0,0]]:[[0,0,0],[.76,0,1]].concat(l<7?[[2.05,0]]:[]),ex:T('y_iv',{x:L.ivn[d],n:d})}},
+/* 끝음 조율: 으뜸음으로 끝나는 짧은 선율의 마지막 음만 조금 낮거나 높게. 고급까지는 처음에 으뜸음을 들려줌(마스터는 없는 대신 차이가 조금 큼) */
+tune(l){const k=[2,2,3,3,4,5,3,4,5][l-4],r=57+rnd(8),f=pick(l<7?[[0,2,4,2,0],[0,4,7,4,0],[0,2,4,5,4,2,0]]:l<10?[[0,4,7,12,7,4,0],[0,2,4,5,7,5,4,2,0],[0,3,7,8,7,3,0]]:[[7,5,4,2,0],[12,11,9,7,0],[4,5,7,2,0],[7,9,11,12]]),A=pick(['i','p','a']),W=['i','p','a'].filter(x=>x!==A),o=A==='i'?0:(A==='p'?-1:1)/k,n=f.length,m=f.map((x,i)=>r+x+(i===n-1?o:0));
+ return{...duo(A,l<7?[pick(W)]:W,l,line),gr:[m],mv:o?n-1:-1,ev:m.map((x,i)=>[x,i*.37,i===n-1?1.4:.37,.24]),mk:m.map((x,i)=>[i*.37,0,i]),ex:o?T(o<0?'y_tnL':'y_tnH',{iv:IV(o)}):T('y_tn0')}},
+/* 기억하기: 처음 음과 끝 음이 같은지. 사이에 다른 음이 끼어듦 */
+mem(l){const n=[3,4,5,6,7,8][l-7],eq=rnd(2),a=60+rnd(8),b=eq?a:a+pick(l<9?[-2,-1,1,2]:[-1,1]),w=side(),c=[];while(c.length<n){const x=a+pick([-7,-5,-4,-3,-2,-1,1,2,3,4,5,7]);if(x!==a&&x!==b&&x!==c[c.length-1])c.push(x)}
+ const m=[a,...c,b],t=m.map((_,i)=>i?i<=n?.95+(i-1)*.36:1.4+n*.36:0);return{w,say:two(w,eq?'s':'d',eq?'d':'s'),gr:[m],ends:1,ev:m.map((x,i)=>[x,t[i],i&&i<=n?.34:i?1.1:.75,i&&i<=n?.2:.25]),mk:m.map((_,i)=>[t[i],0,i]),ex:eq?T('y_same',{x:K.nName(a).replace('#','♯')}):T(b>a?'y_memU':'y_memD',{iv:IV(b-a)})}},
+/* 두 번째에 바뀐 음 */
+mel(l){const n=[4,5,5,6,6,7][l-7],tr=rnd(7)-3,ns=tuneOf(n,{lp:l<9?2:3}),a=ns.map(x=>mOf(x.s)+tr),c=[];for(let i=1;i<n;i++)(l<8?[3,4]:l<9?[2,3]:l<11?[2]:[1,2]).forEach(v=>[v,-v].forEach(z=>{const y=a[i]+z;if(y!==a[i-1]&&!(i<n-1&&y===a[i+1]))c.push([i,z,SCL.maj.includes(md(y-tr,12))])}));const dc=c.filter(x=>x[2]),[j,d]=pick(l>8&&dc.length?dc:c);/* 고급 3단계부터 조 안의 음으로만 바뀜(조 밖 음은 튀어서 쉬움) */
+ const b=a.map((x,i)=>i===j?x+d:x),W=a.map((_,i)=>i).filter(i=>i&&i!==j).map(i=>L.nn[i+1]),t=n*.42+.75,e=(m,o)=>m.map((x,i)=>[x,o+i*.42,i===n-1?.8:.42,.24]);
+ return{...duo(L.nn[j+1],W,l,heard),gr:[a,b],v2:1,mv:j,ev:e(a,0).concat(e(b,t)),mk:a.map((_,i)=>[i*.42,0,i]).concat(b.map((_,i)=>[t+i*.42,1,i])),ex:T(d>0?'y_melU':'y_melD',{x:L.nn[j+1],iv:IV(d)})}},
+/* ── 리듬 ── */
+match(l){const cs=rhy(l),z=rhyBad(cs,l),w=side(),A=ons(cs.flat()),B=ons(z.flat()),f=Math.min(...A.filter(x=>!B.includes(x)).concat(B.filter(x=>!A.includes(x)))),k=Math.floor(f+1e-6),b=60/[104,100,96,92,88,84,80,80,80,80,84,88][l-1],pf=[0,1].map(i=>i===w?A:B);
  const one=(i,t0)=>({ev:[['tick',t0,2],['tick',t0+b,1],...[0,1,2,3].map(j=>['tick',t0+(2+j)*b,0]),...pf[i].map(o=>[i?'clave':'conga',t0+(2+o)*b,.95])],mk:[[t0,'who',i],...[0,1,2,3].map(j=>[t0+(2+j)*b,'bt',j]),...pf[i].map(o=>[t0+(2+o)*b,'th',i])]}),J=(...a)=>({ev:a.flatMap(x=>x.ev),mk:a.flatMap(x=>x.mk).sort((x,y)=>x[0]-y[0])});
- return{w,own:1,drum:1,say:[P('mb'),P('mgq')],rh:patOf(cs),bad:k,all:J(one(0,0),one(1,6*b+.25)),each:[one(0,0),one(1,0)],ex:T('y_match',{x:L.nth[k+1]})}},
-tempo(l){const p=[.42,.32,.23,.16,.11][l-1],sl=l>1&&rnd(2),tr=rnd(2)?'e':sl?'l':'f',fk=tr==='e'?(sl?'l':'f'):'e',w=side(),b=60/(96+rnd(26)),n=9,t=[0];for(let i=1;i<n;i++){const q=tr==='e'?0:p*Math.max(0,i-3)/(n-4);t.push(t[i-1]+b/(tr==='l'?1-q:1+q))}
- return{w,say:two(w,tr,fk),dots:t.map(()=>0),tm:t,dr:1,ev:t.map(x=>['conga',x,.95]),mk:t.map((x,i)=>[x,'dt',i]),ex:tr==='e'?T('y_even'):T(tr==='f'?'y_fast':'y_slow',{x:Math.round(p*100)})}},
-meter(l){const pr=shuf([[2,3],[3,4],[4,5],[5,6],[6,7]][l-1]),n=pr[0],w=side(),g=n<5?3:2,N=n*g+1,b=n<4?.5:.42,hi=l>3?.9:1,lo=l>3?.6:.42,x=i=>L.bt[pr[i===w?0:1]];
+ return{w,dr:1,drum:1,say:[P('mb'),P('mgq')],rh:patOf(cs),bad:k,all:J(one(0,0),one(1,6*b+.25)),each:[one(0,0),one(1,0)],ex:T('y_match',{x:L.nth[k+1]})}},
+tempo(l){const p=[.42,.32,.23,.18,.15,.12,.1,.09,.08][l-1],A=l<2?pick(['e','f']):pick(['e','f','l']),W=l<2?(A==='e'?['f']:['e']):l<7?[A==='e'?pick(['f','l']):'e']:['e','f','l'].filter(x=>x!==A),b=60/(96+rnd(26)),n=9,t=[0];for(let i=1;i<n;i++){const q=A==='e'?0:p*Math.max(0,i-3)/(n-4);t.push(t[i-1]+b/(A==='l'?1-q:1+q))}
+ return{...duo(A,W,l,line),dots:t.map(()=>0),tm:t,dr:1,ev:t.map(x=>['conga',x,.95]),mk:t.map((x,i)=>[x,'dt',i]),ex:A==='e'?T('y_even'):T(A==='f'?'y_fast':'y_slow',{x:Math.round(p*100)})}},
+meter(l){const pr=shuf([[2,3],[3,4],[2,3,4],[4,5],[5,6],[5,6,7]][l-1]),n=pr[0],w=side(),N=l<6?13:15/* 점 수가 답을 알려 주지 않게 늘 같은 수 */,b=.42,hi=l>3?.9:1,lo=[.42,.42,.42,.5,.56,.62][l-1],x=i=>L.bt[pr[i===w?0:1]];
  return{w,say:[fill(P('mb2'),{x:x(0)}),fill(P('mg'),{x:x(1)})],dots:Array.from({length:N},(_,i)=>i%n?0:1),dr:1,ev:Array.from({length:N},(_,i)=>i%n?[['clave',i*b,lo]]:[['clave',i*b,hi],['conga',i*b,1]]).flat(),mk:Array.from({length:N},(_,i)=>[i*b,'dt',i]),ex:T('y_meter',{x:L.bt[n]})}},
-note(l){const n=[3,4,4,5,5][l-1],a=[pick([28,30,32])];while(a.length<n){const q=a[a.length-1]+pick(l>2?[-3,-2,-1,1,2,3]:[-2,-1,1,2]);if(q>=28&&q<=35)a.push(q)}
+/* 무슨 리듬: 스타일 훈련의 드럼 그대로(이름도 그 화면 것). 점 수로 답이 보이지 않게, 답하기 전에는 북 그림만 */
+sty(l){const pl=[['waltz','rock','swing'],['waltz','rock','swing','bossa'],['swing','bossa','samba','reggae','rock'],['swing','shuffle','bossa','samba','reggae','funk'],['swing','shuffle','jazzwaltz','waltz','straight','reggae'],['bossa','samba','salsa','straight','ragtime','funk'],['bossa','samba','salsa','reggae','funk'],['swing','shuffle','jazzwaltz','ragtime'],['samba','salsa','bossa','ragtime','shuffle','jazzwaltz','swing']][l-4],
+ id=bag('sty'+l,pl),S=K.STY.find(s=>s.id===id),I=K.sInfo(S),bd=60/S.bpm[0],sd=bd/S.sub,rep=Math.max(1,Math.round(4.6/(I.N*sd))),N=rep*I.N/S.sub,nm=k=>{const x=K.lr('st_'+k);return LG==='zh'?x.replace(/^[A-Za-z]+ (?=\S)/,''):x},ev=[];for(let r=0;r<rep;r++)I.L.forEach(({k,h})=>{for(const c in h)ev.push([k,(r*I.N+ +c)*sd+(S.sw&&S.sub===4&&c%2?S.sw*sd:0),h[c]])});
+ return{...duo(nm(id),pl.filter(x=>x!=='straight'||!EV8.includes(id)).map(nm),l,heard,(OV[id]||[]).map(nm)),sty:id,dr:1,dots:Array.from({length:N},(_,i)=>i%I.M.n?0:1),ev:ev.sort((a,b)=>a[1]-b[1]),mk:Array.from({length:N},(_,i)=>[i*bd,'dt',i]),ex:T('y_st',{x:nm(id),y:L.sy[id]})}},
+/* 두 번 다 같은 리듬이었는지 */
+echo(l){const N=[4,4,4,4,6,6,8,8,8][l-4],eq=rnd(2),a=rhy(l,N),z=eq?a:rhyBad(a,l),b=60/[96,96,92,88,100,100,108,108,112][l-4],w=side(),A=ons(a.flat()),B=ons(z.flat()),A2=A.filter(x=>!B.includes(x)),B2=B.filter(x=>!A.includes(x)),k=eq?-1:Math.floor(Math.min(...A2,...B2)+1e-6),t1=(N+2)*b,rw=(o,r,t0)=>[...Array.from({length:N},(_,j)=>['tick',t0+j*b,0]),...o.map(x=>[r?'clave':'conga',t0+x*b,.95])];
+ return{w,say:two(w,eq?'s':'d',eq?'d':'s'),dr:1,rw:[{t:A.map(x=>x/N),bad:A2.map(x=>A.indexOf(x))},{t:B.map(x=>x/N),bad:B2.map(x=>B.indexOf(x))}],N,ev:rw(A,0,0).concat(rw(B,1,t1)),mk:A.map(x=>[x*b,'rw',0]).concat(B.map(x=>[t1+x*b,'rw',1])),ex:eq?T('y_ec0'):T('y_ec1',{x:L.nth[k+1]})}},
+/* 홀수 박 묶음: 센 박 사이가 3인지 2인지 */
+grp(l){const pl=[['3+2','2+3'],['2+2+3','3+2+2','2+3+2'],['3+3+2','3+2+3','2+3+3'],['2+2+3','3+2+2','2+3+2'],['2+2+2+3','2+2+3+2','2+3+2+2','3+2+2+2'],['3+3+2+2','2+3+2+3','3+2+3+2','2+2+3+3','3+2+2+3']][l-7],A=bag('grp'+l,pl),g=A.split('+').map(Number),n=g.reduce((a,x)=>a+x,0),c=n<8?3:2,N=n*c,e=[.29,.27,.25,.23,.23,.21][l-7],s=new Set();for(let r=0,t=0;r<c;r++)g.forEach(x=>{s.add(t);t+=x});
+ return{...duo(A,pl,l,heard),dr:1,dots:Array.from({length:N},(_,i)=>s.has(i)?1:0),ev:Array.from({length:N},(_,i)=>[['clave',i*e,s.has(i)?.95:l<10?.4:.52],...(s.has(i)?[['conga',i*e,1]]:[]),...(l<10&&i%n===0?[['kick',i*e,1]]:[])]).flat(),mk:Array.from({length:N},(_,i)=>[i*e,'dt',i]),ex:T('y_grp',{x:A})}},
+/* 두 손이 다르게: 3 대 2, 4 대 3… */
+poly(l){const pl=[[[3,2],[4,3],[5,4]],[[3,2],[4,3],[5,4],[5,2]],[[3,2],[4,3],[5,4],[5,3],[5,2]]][l-10],q=bag('poly'+l,pl),nm=x=>fill(L.py,{a:x[0],b:x[1]}),c=[2,2.2,2.3][l-10],R3=[0,1,2],h=(n,k,v)=>R3.flatMap(r=>Array.from({length:n},(_,i)=>[k,r*c+i*c/n,v])),r=(n,j)=>R3.flatMap(x=>Array.from({length:n},(_,i)=>[x*c+i*c/n,'rw',j]));
+ return{...duo(nm(q),pl.map(nm),l,heard),dr:1,rw:q.map(n=>({t:Array.from({length:n},(_,i)=>i/n),bad:[]})),pl:q,ev:h(q[0],'clave',.9).concat(h(q[1],'conga',.95)),mk:r(q[0],0).concat(r(q[1],1)).sort((a,b)=>a[0]-b[0]),ex:T('y_py',{a:q[0],b:q[1]})}},
+/* ── 시창청음 ── */
+note(l){const mk=(m,o)=>({ev:m.map((x,i)=>[x,i*(l<7?.62:.52),i===m.length-1?1:l<7?.6:.5,.24]),mk:m.map((x,i)=>[i*(l<7?.62:.52),'nt',i]),...o});
+ if(l>6){const[n,k0,k1,mi,fc]=[[5,1,2],[6,1,3],[6,0,2,1],[7,2,4],[7,1,3,1,1],[8,2,4,2]][l-7],mn=mi===2?rnd(2):mi,ks=kSig(k0,k1),f=fc&&rnd(2)?1:0,ns=tuneOf(n,{ks,mi:mn,f,lp:l<9?3:4,kn:1}),n3=l>8?1:0,w=side(n3),s1=slip(ns,1),s2=n3?slip(ns,1,s1):null,m=ns.map(x=>mN(x,ks));
+  return mk(m,{w,n3,say:two(w,'r','r'),sg:1,st:w===2?[s1[2],s2[2]]:w?[s1[2],ns]:[ns,s1[2]],jj:w===2?[s1[0],s2[0]]:[s1[0],s1[0]],ks,f,v2:1,tru:ns,mi:mn?1:0,ex:w===2?T('y_note2'):T('y_note',{x:L.nth[s1[0]+1]})})}
+ const n=[3,4,4,5,5,5][l-1],fl=l>5&&rnd(2),g=fl?-1:1,ok=fl?[1,2,4,5,6]:[0,1,3,4,5];let a,c,z0=0;do{a=[pick([28,30,32])];while(a.length<n){const q=a[a.length-1]+pick(l>2?[-3,-2,-1,1,2,3]:[-2,-1,1,2]);if(q>=28&&q<=35)a.push(q)}
+  c=a.map((s,i)=>i).filter(i=>i&&ok.includes(a[i]%7)&&!a.slice(i+1).some(x=>(x-a[i])%7===0)/* 뒤에 같은 글자 음이 또 나오면 ♮이 필요하므로 뺌 */&&mOf(a[i],g)!==mOf(a[i-1])&&(i===n-1||mOf(a[i],g)!==mOf(a[i+1])))}while(l>4&&!c.length&&z0++<200);
  let j,A=a.map(s=>({s,a:0})),B;if(l<5){const k=[3,2,1,1][l-1];let c=[];for(let i=1;i<n;i++)[k,-k].forEach(v=>{const q=a[i]+v;if(q>=27&&q<=37&&q!==a[i-1]&&q!==a[i+1])c.push([i,q])});if(!c.length)for(let i=1;i<n;i++)c.push([i,a[i]+4]);const z=pick(c);j=z[0];B=A.map((x,i)=>i===j?{s:z[1],a:0}:x)}
- else{const c=a.map((s,i)=>i).filter(i=>i&&[0,1,3,4,5].includes(a[i]%7)&&!a.includes(a[i],i+1)/* 뒤에 같은 자리 음이 또 나오면 ♮이 필요하므로 뺌 */&&mOf(a[i],1)!==mOf(a[i-1])&&(i===n-1||mOf(a[i],1)!==mOf(a[i+1])));j=c.length?pick(c):n-1;const sh=rnd(2),q=c.length?A[j]:{s:33,a:0};A=A.map((x,i)=>i===j?{s:q.s,a:sh}:x);B=A.map((x,i)=>i===j?{s:q.s,a:1-sh}:x)}
- const w=side(),m=A.map(x=>mOf(x.s,x.a));return{w,say:two(w,'r','r'),st:w?[B,A]:[A,B],j,gr2:m,ev:m.map((x,i)=>[x,i*.62,i===n-1?1:.6,.24]),mk:m.map((x,i)=>[i*.62,'nt',i]),ex:T('y_note',{x:L.nth[j+1]})}},
-name(l){const f=l===4||l===5&&rnd(2),r=l===1?[30,38]:l===2?[28,40]:l===3?[25,43]:f?[l===4?16:14,l===4?28:30]:[25,43];let s;const k=[3,2,1,1,1][l-1];do{s=r[0]+rnd(r[1]-r[0]+1)}while(NMK.includes(s));NMK.push(s);if(NMK.length>4)NMK.shift();
- const a=l===5&&rnd(2)&&[0,1,3,4,5].includes(s%7)?1:0,o=s+(rnd(2)?k:-k),w=side();return{w,mute:1,say:two(w,'x','x',[{x:nmS(s,a)},{x:nmS(o,a&&[0,1,3,4,5].includes(o%7)?1:0)}]),one:{s,a,f},ev:[[mOf(s,a),0,1.1,.24]],mk:[[0,'nt',0]],ex:T('y_name',{x:nmS(s,a)})}},
-fit(l){const th=l===3||l===5,y=rnd(2),w=side(),b=57+rnd(8);let ns;if(th)ns=(y?(l===3?[[0,4,7],[0,3,7],[0,4,9]]:[[0,3,8],[0,5,9],[0,4,9],[0,5,8]]):(l===3?[[0,1,7],[0,4,5],[0,6,7],[0,3,4]]:[[0,1,5],[0,4,5],[0,7,8],[0,5,6],[0,2,3]]));else ns=(y?[[4,7,12],[3,4,7,9],0,[3,4,8,9]][l-1]:[[1],[1,2,11],0,[2,6,11]][l-1]).map(x=>[0,x]);
- const m=pick(ns).map(x=>b+x),sep=l<3,t=sep?1.15:0;return{w,ask:th?'q_fit3':'q_fit',say:two(w,y?'t':'c',y?'c':'t'),gr:[m],mood:y?'ft':'cl',ev:(sep?[[m[0],0,.5,.22],[m[1],.55,.5,.22]]:[]).concat(chord(m,t,1.8)),mk:(sep?[[0,0,0],[.55,0,1]]:[]).concat([[t,0]]),ex:th?T(y?'y_fit3':'y_clash3'):T(y?'y_fit':'y_clash',{iv:IV(m[1]-m[0])})}},
-cnt(l){const pr=shuf([[1,2],[2,3],[2,3],[3,4],[3,4]][l-1]),n=pr[0],w=side(),b=57+rnd(8),m=pick([0,[[0]],l<2?[[0,4],[0,3],[0,9]]:l<3?[[0,4],[0,7],[0,3],[0,9]]:[[0,5],[0,3],[0,4],[0,8]],[[0,4,7],[0,3,7],[0,4,9],[0,5,9]],[[0,4,7,11],[0,3,7,10],[0,4,7,14],[0,3,7,14]]][n]).map(x=>b+x);return{w,say:two(w,'k'+n,'k'+pr[1]),pot:n,gr2:m,ev:chord(m,0,1.9,n<3?.2:.16),mk:[[0,'pt',0]],ex:L.y_cnt[n]}},
-mood(l){const y=rnd(2),w=side(),b=55+rnd(9),q=y?4:3,m=(l===3||l===5?pick([[0,q,7],[q,7,12],[7,12,12+q]]):l===4?[0,7,12+q]:[0,q,7]).map(x=>b+x-(l===3||l===5?3:0)),sep=l===1,d=l===5?.8:1.8;return{w,say:two(w,y?'o':'v',y?'v':'o'),gr:[m],ev:(sep?m.map((x,i)=>[x,i*.42,.42,.22]):[]).concat(chord(m,sep?1.35:0,d)),mk:(sep?m.map((x,i)=>[i*.42,0,i]):[]).concat([[sep?1.35:0,0]]),ex:T(y?'y_maj':'y_min')}},
-move(l){const eq=rnd(2),w=side(),b=55+rnd(9),a=(l===5?pick([[0,4,7,11],[0,3,7,10]]):pick([[0,4,7],[0,3,7],[0,5,9]])).map(x=>b+x),d=[[3,4],[2],[1],[1],[1]][l-1];let c=a.slice(),j=-1,dv=0;if(!eq){const o=[];a.forEach((x,i)=>{if(l<4&&i!==a.length-1||l===5&&(i===0||i===3))return;d.forEach(v=>[v,-v].forEach(z=>{if(!a.includes(x+z)&&(i===0||x+z>a[i-1])&&(i===a.length-1||x+z<a[i+1]))o.push([i,z])}))});const z=o.length?pick(o):[a.length-1,2];j=z[0];dv=z[1];c[j]+=dv}
- return{w,say:two(w,eq?'s':'d',eq?'d':'s'),gr:[a,c],mv:j,ev:chord(a,0,1.15).concat(chord(c,1.45,1.5)),mk:[[0,0],[1.45,1]],ex:eq?T('y_mv0'):T('y_mv',{iv:IV(dv)})}}};
-const NMK=[];
-/* 한 판의 차례: 섞어서 = 네 종류 하나씩 + 직접, 한 종류 = 그 종류 넷 + 직접. 직접은 n 따라 부르기 · s 악보 보고 부르기 · h 화음 얹기 · t 두드리기(방문자는 n·t) */
-function order(kind){if(kind!=='mix')return[kind,kind,kind,kind,'x'+{p:'n',r:'t',s:'s',h:'h'}[kind]];const x=K.isMem()?['t','n','s','h']:['t','n'];return[...(S.rd?shuf(KD):KD),'x'+x[S.rd%x.length]]}
-function makeQ(k){const t=S.rd===0&&R.kind==='mix'?TY[k][0]:bag('t'+k,TY[k]),q=MAKE[FORCE||t](lvl(k));q.k=k;q.t=FORCE||t;FORCE=null;q.ask=q.ask||'q_'+q.t;return q}
+ else{j=pick(c);const sh=rnd(2);A=A.map((x,i)=>i===j?{s:x.s,a:sh*g}:x);B=A.map((x,i)=>i===j?{s:x.s,a:(1-sh)*g}:x)}
+ const w=side(),m=A.map(x=>mN(x));return mk(m,{w,say:two(w,'r','r'),st:w?[B,A]:[A,B],jj:[j,j],tru:A,ex:T('y_note',{x:L.nth[j+1]})})},
+/* 거꾸로: 악보 하나를 두 공룡이 침. 조표가 있으면 조표를 잊고 치는 실수도 나옴 */
+rd(l){const[n,k0,k1,mi,fc,st]=[[3,0,0,0,0,3],[4,0,0,0,0,2],[4,0,0,0,0,1],[5,0,0,0,0,2],[5,0,0,0,0,1],[6,0,0,0,0,1],[5,1,2,0,0,1],[6,1,3,0,0,1],[6,0,2,1,0,1],[7,2,4,0,0,1],[7,1,3,1,1,1],[8,2,4,0,0,1]][l-1],ks=kSig(k0,k1),f=fc&&rnd(2)?1:0,ns=tuneOf(n,{ks,mi,f,lp:l<3?2:l<9?3:4,kn:k0>0?1:0}),n3=l>9?1:0,w=side(n3),mm=ns.map(x=>mN(x,ks)),wr=[];
+ const kb=ns.map((x,i)=>i).filter(i=>i&&!ns[i].a&&ka(ks,ns[i].s)&&mOf(ns[i].s)!==mm[i-1]&&(i===n-1||mOf(ns[i].s)!==mm[i+1]));let u=null;
+ for(let q=0;q<(w===2?2:1);q++){if(!q&&kb.length&&rnd(2)){const i=pick(kb);u=i;wr.push([i,mm.map((x,z)=>z===i?mOf(ns[i].s):x),1]);continue}let s,g=0;do s=slip(ns,st);while(g++<30&&(s[0]===(wr[0]||[])[0]||mN(s[1],ks)===mm[s[0]]));wr.push([s[0],s[2].map(x=>mN(x,ks)),0])}
+ const pf=[0,1].map(i=>i===w?mm:wr[w===2?i:0][1]),d=l<7?.5:.44,one=(i,t0)=>({ev:pf[i].map((x,q)=>[x,t0+.1+q*d,q===n-1?.9:d,.24]),mk:[[t0,'who',i],...pf[i].map((_,q)=>[t0+.1+q*d,'nt',q,i])]}),J=(a,b)=>({ev:a.ev.concat(b.ev),mk:a.mk.concat(b.mk)});
+ return{w,n3,ask:'q_rd',say:[P('pnb'),P('png')],sf:ns,ks,f,mi,jj:w===2?[wr[0][0],wr[1][0]]:[wr[0][0],wr[0][0]],pf,all:J(one(0,0),one(1,n*d+1.15)),each:[one(0,0),one(1,0)],ex:w===2?T('y_rd2'):T(u!=null?'y_rdK':'y_note',{x:L.nth[wr[0][0]+1]})}},
+name(l){const f=l===4||l>4&&rnd(2),r=l===1?[30,38]:l===2?[28,40]:l===3?[25,43]:l===6?f?[14,32]:[24,44]:f?[l===4?16:14,l===4?28:30]:[25,43];let s;const k=[3,2,1,1,1,1][l-1];do{s=r[0]+rnd(r[1]-r[0]+1)}while(NMK.includes(s));NMK.push(s);if(NMK.length>4)NMK.shift();
+ const g=l>5&&rnd(2)?-1:1,ok=x=>(g>0?[0,1,3,4,5]:[1,2,4,5,6]).includes(md(x,7)),a=l>4&&rnd(2)&&ok(s)?g:0,o=s+(rnd(2)?k:-k),w=side();return{w,mute:1,say:two(w,'x','x',[{x:nmS(s,a)},{x:nmS(o,a&&ok(o)?a:0)}]),one:{s,a,f},ev:[[mOf(s,a),0,1.1,.24]],mk:[[0,'nt',0]],ex:T('y_name',{x:nmS(s,a)})}},
+/* 조표까지 보고 음 이름 */
+kname(l){const ks=kSig(...[[1,2],[3,4],[4,6]][l-7]),f=rnd(2),g=ks.t==='♯'?1:-1,kd=l>8?rnd(3):rnd(3)?0:1,al0=[];/* 0 조표가 걸린 음 · 1 안 걸린 음 · 2 ♮이 붙은 음 */for(let s=f?15:27;s<=(f?29:41);s++)if(!NMK.includes(s))al0.push(s);
+ const z=al0.filter(x=>kd===1?!ka(ks,x):ka(ks,x)),s=pick(z.length?z:al0),n={s,a:kd===2&&ka(ks,s)?2:0},a=al(n,ks),A=nmS(s,a),o=s+pick([1,-1]);NMK.push(s);if(NMK.length>4)NMK.shift();
+ return{...duo(A,[[s,a?0:g],[o,ka(ks,o)]].filter(x=>mOf(...x)!==mOf(s,a)).map(x=>nmS(...x)),l,seen),mute:1,one:{...n,f},ks,ev:[[mOf(s,a),0,1.1,.24]],mk:[[0,'nt',0]],ex:T(n.a?'y_knN':a?'y_knK':'y_name',{x:A,s:ks.t})}},
+/* 조표 → 조 이름 */
+key(l){const[a,b,mi]=[[0,1,0],[0,2,0],[1,3,0],[1,4,0],[0,3,1],[2,5,2],[3,6,1],[4,7,2],[5,7,2]][l-4],mn=mi===2?rnd(2):mi,t=pick(['♯','♭']);let n,g=0;do n=a+rnd(b-a+1);while(g++<9&&KYK.includes(t+n+mn));KYK.push(t+n+mn);if(KYK.length>4)KYK.shift();const ks={t,n},A=kNm(ks,mn),o={t:t==='♯'?'♭':'♯',n},s=tnc(ks,!mn),W=[n<7?kNm({t,n:n+1},mn):0,n?kNm({t,n:n-1},mn):0,n?kNm(o,mn):kNm({t:o.t,n:1},mn),l>7?K.lr(mn?'eKeyMin':'eKeyMaj',{k:LTR[s]+AC(ka(ks,s))}):0].filter(x=>x&&x!==A&&KEX(mn).includes(x));
+ const r=57+md(mOf(28+tnc(ks,mn),ka(ks,tnc(ks,mn)))-57,12),y=mn?3:4;return{...duo(A,W,l,seen),mute:1,ask:mn?'q_keyN':'q_keyM',sf:[],ks,f:l>7&&rnd(2)?1:0,mi:mn,ev:[[r,0,.4,.22],[r+y,.4,.4,.22],[r+7,.8,.4,.22]].concat(chord([r,r+y,r+7,r+12],1.25,1.7)),mk:[],ex:T(!n?'y_k0':mn?'y_kN':t==='♯'?'y_kS':n<2?'y_kF1':'y_kF',{x:A,y:kNm(ks,0)})}},
+/* 무슨 음계: 중급 장음계와 단음계, 고급 단음계 세 가지, 마스터 선법 */
+scl(l){const pl=[['maj','nat'],['maj','nat','har'],['maj','nat','har'],['nat','har','mel'],['maj','nat','har','mel'],['nat','har','mel','dor'],['maj','nat','dor','mix'],['maj','dor','phr','lyd','mix'],['nat','dor','phr','lyd','mix','loc','mel']][l-4],A=bag('scl'+l,pl),c=SCL[A],df=k=>SCL[k].filter((x,i)=>x!==c[i]).length,W=pl.filter(x=>x!==A).sort((x,y)=>df(x)-df(y)).slice(0,l<7?1+rnd(2):l<10?3:2),r=57+rnd(8),m=c.map(x=>x+r),b=[],u=[];c.forEach((x,i)=>{if(x<SCL.maj[i])b.push(i+1);if(x>SCL.maj[i])u.push(i+1)});
+ return{...duo(L.sn[A],W.map(x=>L.sn[x]),l,heard),gr:[m],mvs:b.concat(u).map(i=>i-1),ev:m.map((x,i)=>[x,i*.31,i===7?1:.31,.23]),mk:m.map((_,i)=>[i*.31,0,i]),ex:A==='maj'?T('y_sc0'):A==='mel'?T('y_scM'):T(u.length?'y_scU':'y_scL',{x:L.sn[A],n:(u.length?u:b).join(L.dt)})}},
+/* ── 화음 ── */
+fit(l){const dn=l>5?.7:1.8;l=Math.min(l,5);const th=l===3||l===5,y=rnd(2),w=side(),b=57+rnd(8);let ns;if(th)ns=(y?(l===3?[[0,4,7],[0,3,7],[0,4,9]]:[[0,3,8],[0,5,9],[0,4,9],[0,5,8]]):(l===3?[[0,1,7],[0,4,5],[0,6,7],[0,3,4]]:[[0,1,5],[0,4,5],[0,7,8],[0,5,6],[0,2,3]]));else ns=(y?[[4,7,12],[3,4,7,9],0,[3,4,8,9]][l-1]:[[1],[1,2,11],0,[2,6,11]][l-1]).map(x=>[0,x]);
+ const m=pick(ns).map(x=>b+x),sep=l<3,t=sep?1.15:0;return{w,ask:th?'q_fit3':'q_fit',say:two(w,y?'t':'c',y?'c':'t'),gr:[m],mood:y?'ft':'cl',ev:(sep?[[m[0],0,.5,.22],[m[1],.55,.5,.22]]:[]).concat(chord(m,t,dn)),mk:(sep?[[0,0,0],[.55,0,1]]:[]).concat([[t,0]]),ex:th?T(y?'y_fit3':'y_clash3'):T(y?'y_fit':'y_clash',{iv:IV(m[1]-m[0])})}},
+cnt(l){const pr=shuf([[1,2],[2,3],[2,3],[3,4],[3,4],[3,4]][l-1]),n=pr[0],w=side(),b=(l>5?53:57)+rnd(8),m=pick(l>5?[[0,7,16],[0,9,16],[0,8,15],[0,7,10,16],[0,7,11,16],[0,5,10,15]].filter(x=>x.length===n):[0,[[0]],l<2?[[0,4],[0,3],[0,9]]:l<3?[[0,4],[0,7],[0,3],[0,9]]:[[0,5],[0,3],[0,4],[0,8]],[[0,4,7],[0,3,7],[0,4,9],[0,5,9]],[[0,4,7,11],[0,3,7,10],[0,4,7,14],[0,3,7,14]]][n]).map(x=>b+x);return{w,say:two(w,'k'+n,'k'+pr[1]),pot:n,gr2:m,ev:chord(m,0,l<5?1.9:l<6?1.2:.8,n<3?.2:.16),mk:[[0,'pt',0]],ex:L.y_cnt[n]}},
+mood(l){const y=rnd(2),w=side(),b=55+rnd(9),q=y?4:3,iv=l===3||l>4,m=(l===4||l===6?pick([[0,7,12+q],[q,12,19],[7,12+q,24]].map(c=>c.map(x=>x-5))):iv?pick([[0,q,7],[q,7,12],[7,12,12+q]]):[0,q,7]).map(x=>b+x-(iv&&l<6?3:0)),sep=l===1,d=l>4?.6:l>3?1.4:1.8;return{w,say:two(w,y?'o':'v',y?'v':'o'),gr:[m],ev:(sep?m.map((x,i)=>[x,i*.42,.42,.22]):[]).concat(chord(m,sep?1.35:0,d)),mk:(sep?m.map((x,i)=>[i*.42,0,i]):[]).concat([[sep?1.35:0,0]]),ex:T(y?'y_maj':'y_min')}},
+move(l){const f=l>5?.6:1;l=Math.min(l,5);const eq=rnd(2),w=side(),b=55+rnd(9),a=(l===5?pick([[0,4,7,11],[0,3,7,10]]):pick([[0,4,7],[0,3,7],[0,5,9]])).map(x=>b+x),d=[[3,4],[2],[1],[1],[1]][l-1];let c=a.slice(),j=-1,dv=0;if(!eq){const o=[];a.forEach((x,i)=>{if(l<4&&i!==a.length-1||l===5&&(i===0||i===3))return;d.forEach(v=>[v,-v].forEach(z=>{if(!a.includes(x+z)&&(i===0||x+z>a[i-1])&&(i===a.length-1||x+z<a[i+1]))o.push([i,z])}))});const z=o.length?pick(o):[a.length-1,2];j=z[0];dv=z[1];c[j]+=dv}
+ return{w,say:two(w,eq?'s':'d',eq?'d':'s'),gr:[a,c],mv:j,ev:chord(a,0,1.15*f).concat(chord(c,1.45*f,1.5*f)),mk:[[0,0],[1.45*f,1]],ex:eq?T('y_mv0'):T('y_mv',{iv:IV(dv)})}},
+/* 끝난 느낌인지(중급) → 종지 이름(고급·마스터) */
+end(l){const y=rnd(2),w=side(),q=pick(y?CAD.M.A.concat(l>4?CAD.M.P:[]):CAD.M.H.concat(l>5?CAD.M.D:[]));return{w,say:two(w,y?'f1':'f0',y?'f0':'f1'),...bxs(q,57+rnd(8),.85,1.7,y),cad:y?'A':q[3]==='V'?'H':'D',ex:T(y?'y_end1':'y_end0')}},
+cad(l){const t=[['A','H'],['A','H','P'],['A','H','P','D'],['A','H','P','D'],['A','H','P','D'],['A','H','P','D']][l-7],A=bag('cad'+l,t),mi=l>10?1:l>9?rnd(2):0,q=pick(CAD[mi?'m':'M'][A]),k=l===12&&q[2]!==q[0]?[q[0],q[2],q[3]]:q;/* 마스터 끝은 짧게 — 으뜸화음은 꼭 먼저 들려줌(없으면 I–V가 다른 조의 IV–I로도 들림) */return{...duo(L.cn[A],t.map(x=>L.cn[x]),l,heard),...bxs(k,57+rnd(8),l<10?.85:.7,1.7,A==='A'||A==='P'?1:0),cad:A,ex:fill(L.y_cad[A],{a:q[2],b:q[3],i:mi?'i':'I'})}},
+/* 화음 종류 */
+qual(l){const pl=[['maj','min','dim'],['maj','min','dim','aug'],['maj','min','dim','aug'],['M','D','m'],['M','D','m','h','d'],['M','D','m','h','d']][l-7],A=bag('qual'+l,pl),c=QV[A],k=(l===9||l===12)&&A!=='aug'&&A!=='d'?rnd(c.length):0,m=turn(c,k),b=(l<10?57:55)+rnd(7)-(k>1?5:0),x=m.map(z=>z+b),sep=l===7||l===10,W=pl.filter(z=>z!==A).sort((p,q)=>qd(A,p)-qd(A,q)).slice(0,l<11?3:2);
+ return{...duo(L.qn[A],W.map(z=>L.qn[z]),l,heard),gr:[x],ev:(sep?x.map((z,i)=>[z,i*.34,.34,.22]):[]).concat(chord(x,sep?x.length*.34+.15:0,sep?1.6:l>8?1.3:1.9)),mk:(sep?x.map((_,i)=>[i*.34,0,i]):[]).concat([[sep?x.length*.34+.15:0,0]]),qa:A,ex:qx(A,k)}},
+/* 맨 아래 음 */
+inv(l){const sv=l>10,c=sv?pick([QV.D,QV.M])/* 단7화음의 첫째 자리바꿈은 6화음과 같은 소리라 뺌 */:l<8?QV.maj:pick([QV.maj,QV.min]),n=c.length,k=bag('inv'+(sv?4:3),c.map((_,i)=>i)),op=l===10||l===12;let m=turn(c,k);if(op)m=m.map((x,i)=>i===1?x+12:x).sort((a,b)=>a-b);const b=57+rnd(6)-(k>1?7:k?3:0)-(op?2:0),x=m.map(z=>z+b),sep=l<9;return{...duo(L.vn[k],c.map((_,i)=>L.vn[i]),l,heard),gr:[x],mv:0,iq:[c,k],ev:(sep?x.map((z,i)=>[z,i*.36,.36,.22]):[]).concat(chord(x,sep?n*.36+.15:0,1.8)),mk:(sep?x.map((_,i)=>[i*.36,0,i]):[]).concat([[sep?n*.36+.15:0,0]]),ex:T('y_inv',{x:L.vn[k],y:L.vp[k]})}},
+/* 어느 음이 움직였는지 */
+who(l){const f=l>9,b=55+rnd(7),a=pick(f?[[0,4,7,12],[0,3,7,12],[0,5,9,12],[0,4,9,12],[0,7,12,16],[0,4,7,10]]:[[0,4,7],[0,3,7],[0,5,9],[0,4,9],[0,3,8]]).map(x=>x+b),d=[[2],[1,2],[1],[2],[1,2],[1]][l-7],o=[];a.forEach((x,i)=>d.forEach(v=>[v,-v].forEach(z=>{if((i===0||x+z>a[i-1])&&(i===a.length-1||x+z<a[i+1]))o.push([i,z])})));const j=bag('who'+(f?4:3),a.map((_,i)=>i)),z=o.filter(x=>x[0]===j),[p,dv]=pick(z.length?z:o),c=a.map((x,i)=>i===p?x+dv:x),nm=f?L.w4:L.w3;
+ return{...duo(nm[p],nm,l,heard),gr:[a,c],mv:p,ev:chord(a,0,1.25).concat(chord(c,1.5,1.6)),mk:[[0,0],[1.5,1]],ex:T(dv>0?'y_whU':'y_whD',{x:nm[p],iv:IV(dv)})}},
+/* 코드 진행 */
+prog(l){const pl=PRG[l-10],A=bag('prog'+l,pl),q=A.split('–'),W=pl.filter(x=>x!==A).sort((x,y)=>pd(A,x)-pd(A,y)).slice(0,3);return{...duo(A,W,l,heard),...bxs(q,57+rnd(6),.95),ex:T('y_pr',{x:A})}}};
+const NMK=[],KYK=[],KEX=mi=>['♯','♭'].flatMap(t=>[0,1,2,3,4,5,6,7].map(n=>kNm({t,n},mi)))/* 실제로 쓰는 조 이름 */,pd=(a,b)=>{a=a.split('–');b=b.split('–');return a.filter((x,i)=>x!==b[i]).length},qd=(a,b)=>{const s=QV[a],t=QV[b];return s.reduce((z,x,i)=>z+Math.abs(x-(t[i]??x)),0)};
+/* 한 판의 차례: 섞어서 = 네 종류 하나씩 + 직접, 한 종류 = 그 종류 넷 + 직접. 직접은 n 따라 부르기 · i 음정 이름만 보고 부르기(고급부터) · s 악보 보고 부르기 · h 화음 얹기 · t 두드리기(방문자는 n·t) */
+function order(kind){const n=R.t>1?'i':'n';if(kind!=='mix')return[kind,kind,kind,kind,'x'+{p:n,r:'t',s:'s',h:'h'}[kind]];const x=K.isMem()?['t',n,'s','h']:['t','n'];return[...(S.rd?shuf(KD):KD),'x'+x[S.rd%x.length]]}
+/* 한 판 안에서도 첫 문제는 한 칸 쉽게, 넷째 문제는 한 칸 어렵게(고른 단계 안에서만) */
+const lq=i=>Math.max(R.t*3+1,Math.min(R.t*3+3,R.l+([-1,0,0,1][i]||0)));
+function makeQ(k){const pl=TY[k][R.t],t=S.rd===0&&R.t===0&&R.kind==='mix'?pl[0]:bag('t'+k+R.t,pl),q=MAKE[FORCE||t](lq(R.i));q.k=k;q.t=FORCE||t;FORCE=null;q.ask=q.ask||'q_'+q.t;return q}
 let FORCE=null;/* 검사용: 다음 문제의 종류 */
 
 /* 빠르게 두 번 누르면 새로 나온 버튼까지 눌리므로, 화면이 바뀐 뒤 0.35초 동안의 누름은 안 받음 */
@@ -471,100 +698,116 @@ let LK=0;const lock=()=>{LK=performance.now()+350};
 document.addEventListener('click',e=>{if(performance.now()<LK&&e.target.closest&&e.target.closest('#gmWrap,#tabbar')){e.preventDefault();e.stopPropagation()}},true);
 /* ── 첫 화면 ── */
 const quiet=()=>{hush();clr();if(K.micOn())K.stopLive()};
-function home(){quiet();killD();R=null;document.body.classList.remove('gmPlay');const w=W(),m=K.isMem();w.className='gm';
+function home(){quiet();killD();R=null;document.body.classList.remove('gmPlay');const w=W(),m=K.isMem(),st=k=>S.sv[k][tier()]>2?T('cl'):T('lv',{n:stage(k,tier())});w.className='gm';
  w.innerHTML=`<div class="gt"><h2 class="pgT">${T('t')}</h2><a class="cntA" href="#game-prize" aria-label="${T('cntA',{n:S.n})}">${cnt(S.n)}</a></div>
- <div class="gmSt gmHo"><i class="flo"></i><div class="dh b" data-w="1.3"></div><div class="dh g" data-w="1.3"></div><p class="gmS l" hidden></p><p class="gmS r" hidden></p><button type="button" class="hmCta gmGo" id="gmGo">▶ ${T('go')}</button></div>
- <div class="gmK">${KD.map(k=>`<button type="button" class="gmR${m?'':' lockd'}" data-k="${k}">${ic(k)}<span><b>${T('c_'+k)}</b><small>${T('lv',{n:lvl(k)})}</small></span></button>`).join('')}</div>`;
+ <div class="gmTr" role="group" aria-label="${T('tr')}">${[0,1,2,3].map(i=>`<button type="button" data-t="${i}" aria-pressed="${i===tier()}"${i&&!m?' class="lockd"':''}>${TN(i)}</button>`).join('')}</div><p class="gmTd" aria-live="polite">${L.td[tier()]}</p>
+ <div class="gmSt gmHo"><i class="flo"></i><div class="dh b" data-w="1.3"></div><div class="dh g" data-w="1.3"></div><p class="gmS l" hidden></p><p class="gmS r" hidden></p><button type="button" class="hmCta gmGo" id="gmGo">▶ ${T('go')}<small>${st('x')}</small></button></div>
+ <div class="gmK">${KD.map(k=>`<button type="button" class="gmR${m?'':' lockd'}" data-k="${k}">${ic(k)}<span><b>${T('c_'+k)}</b><small>${st(k)}</small></span></button>`).join('')}</div>`;
  const h=[...w.querySelectorAll('.dh')],b=dino('b',h[0],'pad').sign(1),g=dino('g',h[1],'pad').sign(2),p=[...w.querySelectorAll('.gmS')];fit();
- let fst=true,t1=0,t2=0;const chat=()=>{nowait(t1);nowait(t2);const l=fst?L.home[0]:bag('home',L.home.slice(1));fst=false;say(p[1],null,'');say(p[0],b,l[0]);t1=wait(()=>say(p[1],g,l[1]),600+l[0].length*70);t2=wait(chat,8200)};t2=wait(chat,350);
+ let fst=true,t1=0,t2=0;const chat=x=>{nowait(t1);nowait(t2);const l=x||(fst?L.home[0]:bag('home',L.home.slice(1)));fst=false;say(p[1],null,'');say(p[0],b,l[0]);t1=wait(()=>say(p[1],g,l[1]),600+l[0].length*70);t2=wait(()=>chat(),8200)};t2=wait(()=>chat(),350);
  h.forEach((e,i)=>e.onclick=()=>{(i?g:b).act('hop');chat()});/* 공룡을 누르면 다음 말 */
+ w.querySelectorAll('.gmTr button').forEach(x=>x.onclick=()=>{const i=+x.dataset.t;if(i&&!m)return K.gate();if(i!==S.t){S.t=i;save()}w.querySelectorAll('.gmTr button').forEach(y=>y.setAttribute('aria-pressed',y===x));w.querySelector('.gmTd').textContent=L.td[i];w.querySelector('.gmGo small').textContent=st('x');w.querySelectorAll('.gmR').forEach(y=>y.querySelector('small').textContent=st(y.dataset.k));[b,g][i%2].act('hop');chat(L.tt[i])});
  $('#gmGo').onclick=()=>go('mix');w.querySelectorAll('.gmR').forEach(x=>x.onclick=()=>go(x.dataset.k));
  wait(()=>PICS.forEach(pre),900)}
 let FR=false;/* 첫 화면에서 들어온 판이면 ✕ = 뒤로 가기(기록이 쌓이지 않게) */
 function go(kind){if(kind!=='mix'&&!K.isMem())return K.gate();lock();K.actx().catch(()=>{});/* 누른 순간 소리를 켬(iPhone) */X.pre();
- R={kind,i:-1,sd:[],ok:0,got:0,hint:0,dots:[],ord:order(kind),q:null,cs:null,x:null};if(location.hash==='#game-play')play();else{FR=location.hash==='#game';location.hash='game-play'}}
+ const t=tier(),n=stage(kind==='mix'?'x':kind,t);R={kind,t,n,l:t*3+n,i:-1,sd:[],ok:0,got:0,hint:0,dots:[],q:null,cs:null,x:null};R.ord=order(kind);if(location.hash==='#game-play')play();else{FR=location.hash==='#game';location.hash='game-play'}}
 const out=()=>{if(FR){const r=R;FR=false;history.back();setTimeout(()=>{if(H==='game-play'&&R===r)location.replace('#game')},400)}/* 뒤로 가기가 막힌 곳(앱 안 브라우저 등) */else location.replace('#game')};
 
 /* ── 한 판 ── */
 const Q=s=>W().querySelector(s);
 function play(){quiet();killD();document.body.classList.add('gmPlay');const w=W();w.className='gm';R.cs=null;
- w.innerHTML=`<div class="gmP"><div class="gmQ"><button type="button" class="gmX" aria-label="${T('x')}">${ic('x')}</button><span class="gmDt" role="img"></span>${cnt(0,'gmN')}</div><h2 class="gmA" tabindex="-1"></h2><div class="gmM"></div><div class="gmZ"></div></div>`;
+ w.innerHTML=`<div class="gmP"><div class="gmQ"><button type="button" class="gmX" aria-label="${T('x')}">${ic('x')}</button><span class="gmLb"><b>${T('lab',{t:TN(R.t),n:R.n})}</b><span class="gmDt" role="img"></span></span>${cnt(0,'gmN')}</div><h2 class="gmA" tabindex="-1"></h2><div class="gmM"></div><div class="gmZ"></div></div>`;
  Q('.gmX').onclick=out;scrollTo(0,0);next()}
 function dots(){const d=Q('.gmDt');d.setAttribute('aria-label',T('dot',{n:Math.min(5,R.i+1)}));d.innerHTML=[0,1,2,3,4].map(i=>`<i class="${R.dots[i]||(i===R.i?'c':'')}"></i>`).join('');Q('.gmN b').textContent='+'+R.got}
 const ask=t=>{const a=Q('.gmA');a.textContent=t;a.focus({preventScroll:true})};
 const zone=h=>{lock();const z=Q('.gmZ');z.innerHTML=h;return z};
 function next(){lock();hush();clr();R.i++;R.q=R.x=null;if(R.i>=5)return fin();const k=R.ord[R.i];dots();if(k[0]==='x')direct(k[1]);else quiz(makeQ(k))}
-/* 칠판: 콩나물 묶음 · 점 · 리듬 악보 · 오선 */
+const stv=(q,n,i,c='')=>`<span class="sf${c}">${q.v2?`<b class="no">${i+1}</b>`:''}${staff(n,{f:q.f,ks:q.ks})}</span>`;
+/* 칠판: 콩나물 묶음 · 점(한 줄·두 줄) · 화음 칸 · 리듬 악보 · 오선(두 개 나란히·위아래, 한 줄) */
 function board(q){const B=Q('.gmB');let h='',c='';
- const sps=(g,i)=>g.map((m,j)=>spr('',{a:` data-g="${i}" data-j="${j}" data-m="${m}"`})).join('');
- if(q.gr){c='gr n'+Math.max(...q.gr.map(g=>g.length))+(q.gr.length>1?' tw':'');h=q.gr.map((g,i)=>`<span class="gp">${q.sg?`<b class="no">${i+1}</b>`:''}<span class="ss">${sps(g,i)}</span></span>`).join('')}
+ const sps=(g,i)=>g.map((m,j)=>spr(q.ends&&j&&j<g.length-1?'md':'',{a:` data-g="${i}" data-j="${j}" data-m="${m}"`})).join('');
+ if(q.gr){c='gr n'+Math.max(...q.gr.map(g=>g.length))+(q.gr.length>1?q.v2?' v2':' tw':'');h=q.gr.map((g,i)=>`<span class="gp">${q.sg?`<b class="no">${i+1}</b>`:''}<span class="ss">${sps(g,i)}</span></span>`).join('')}
  else if(q.pot){c='pt';h=`<span class="pot"><span class="ss">${sps(q.gr2,0)}</span><svg viewBox="0 0 120 70" aria-hidden="true"><path d="M14 14h92l-8 44a8 8 0 0 1-8 7H30a8 8 0 0 1-8-7z" fill="#8a5a44"/><rect x="8" y="6" width="104" height="13" rx="6.500" fill="#a5705a"/><text x="60" y="50" text-anchor="middle" font-size="28" font-weight="800" fill="#fff">?</text></svg></span>`}
- else if(q.dots){c='ds';h=`<span class="dl">${q.dots.map((_,i)=>`<i data-i="${i}" style="left:${(i/(q.dots.length-1)*100).toFixed(2)}%"></i>`).join('')}</span>`}
+ else if(q.dots){c='ds'+(q.sty?' qs':'');h=(q.sty?`<span class="bdr">${DRUM}</span>`:'')+`<span class="dl${q.dots.length>17?' sm':''}">${q.dots.map((_,i)=>`<i data-i="${i}" style="left:${(i/(q.dots.length-1)*100).toFixed(2)}%"></i>`).join('')}</span>`}
  else if(q.rh){c='rh';h=rhS(q.rh)}
- else if(q.st){c='s2';h=q.st.map(n=>`<span class="sf">${staff(n)}</span>`).join('')}
- else if(q.one){c='s1';h=`<span class="sf">${staff([q.one],{f:q.one.f,k:'w',spu:5})}</span>`}
+ else if(q.rw){c='rw';h=q.rw.map((x,i)=>`<span class="rl"><b class="no">${q.pl?'':i+1}</b><span class="tk">${x.t.map((t,j)=>`<i${x.bad.includes(j)?' class="bad"':''} style="left:calc(11px + ${t.toFixed(4)}*(100% - 22px))"></i>`).join('')}</span></span>`).join('')}
+ else if(q.bx){c='bx';h=q.bx.map(()=>'<span class="bc">?</span>').join('')}
+ else if(q.st){c=q.v2?'st v2':'s2';h=q.st.map((n,i)=>stv(q,n,i)).join('')}
+ else if(q.sf){c='s1';h=`<span class="sf">${staff(q.sf,{f:q.f,ks:q.ks,spu:q.sf.length>5?3.4:4})}</span>`}
+ else if(q.one){c='s1';h=`<span class="sf">${staff([q.one],{f:q.one.f,ks:q.ks,k:'w',spu:5})}</span>`}
  B.className='gmB gmPp '+c;B.innerHTML=h;B.setAttribute('aria-label',T(q.mute?'lis':'again'));B.disabled=!!q.mute}
 const restart=(e,c)=>{e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)};
-function mark(q,a,b){const B=Q('.gmB');if(!B||R.q!==q)return;const qa=s=>B.querySelectorAll(s),cs=R.cs;
+function mark(q,a,b,d){const B=Q('.gmB');if(!B||R.q!==q)return;const qa=s=>B.querySelectorAll(s),cs=R.cs;
  if(typeof a==='number'){qa('.sp.on').forEach(e=>e.classList.remove('on'));qa('.gp').forEach((e,i)=>e.classList.toggle('on',i===a&&q.gr.length>1));qa(`[data-g="${a}"]${b==null?'':`[data-j="${b}"]`}`).forEach(e=>restart(e,'on'))}
- else if(a==='nt'){qa('.nt.sel').forEach(e=>e.classList.remove('sel'));qa(`.nt[data-i="${b}"]`).forEach(e=>e.classList.add('sel'))}
- else if(a==='dt'){qa('.dl i').forEach((e,i)=>e.classList.toggle('on',i===b));cs&&cs.forEach(c=>c.d.act('th'))}
+ else if(a==='nt'){qa('.nt.sel').forEach(e=>e.classList.remove('sel'));qa(`.nt[data-i="${b}"]`).forEach(e=>e.classList.add('sel'));if(d!=null)cs[d].d.act('th')}
+ else if(a==='rw'){const e=qa('.tk')[b];e&&restart(e,'on');cs&&cs[b].d.act('th')}
+ else if(a==='bx')qa('.bc').forEach((e,i)=>e.classList.toggle('on',i===b));
+ else if(a==='dt'){qa('.dl i').forEach((e,i)=>e.classList.toggle('on',i===b));cs&&cs.forEach(c=>c.d.act('th'));const e=B.querySelector('.bdr .dr');e&&restart(e,'on')}
  else if(a==='bt')qa('.dt').forEach(e=>e.classList.toggle('on',+e.dataset.b===b));
  else if(a==='pt')qa('.pot').forEach(e=>restart(e,'on'));
- else if(a==='who'){cs.forEach((c,i)=>c.el.classList.toggle('pl',i===b));qa('.dt.on').forEach(e=>e.classList.remove('on'))}
+ else if(a==='who'){cs.forEach((c,i)=>c.el.classList.toggle('pl',i===b));qa('.dt.on').forEach(e=>e.classList.remove('on'));qa('.nt.sel').forEach(e=>e.classList.remove('sel'))}
  else if(a==='th'){cs[b].d.act('th');const d=cs[b].el.querySelector('.dr');d&&restart(d,'on')}}
 const unmark=()=>{const w=W();w.querySelectorAll('.gmB .on,.gmB.on').forEach(e=>e.classList.remove('on'));w.querySelectorAll('.nt.sel').forEach(e=>e.classList.remove('sel'));w.querySelectorAll('.gmC.pl').forEach(e=>e.classList.remove('pl'))};
-const mks=(q,m)=>m.map(([t,a,b])=>[t,()=>mark(q,a,b)]);
+const mks=(q,m)=>m.map(([t,a,b,d])=>[t,()=>mark(q,a,b,d)]),snd=(q,o)=>(q.dr?beat:song)(o.ev,mks(q,o.mk));/* dr = 드럼, 아니면 피아노 */
 async function playQ(){const q=R&&R.q;if(!q)return;unmark();if(q.mute&&!q.done)return opn(q);
- const r=q.all?await beat(q.all.ev,mks(q,q.all.mk)):q.dots?await beat(q.ev,mks(q,q.mk)):await song(q.ev,mks(q,q.mk));if(r===null||!R||R.q!==q)return;unmark();if(!q.done)opn(q)}
-async function own(i){const q=R&&R.q;if(!q||!q.each)return;unmark();const r=await beat(q.each[i].ev,mks(q,q.each[i].mk));if(r===null||!R||R.q!==q)return;unmark();if(!q.done)opn(q)}
+ const r=await snd(q,q.all||q);if(r===null||!R||R.q!==q)return;unmark();if(!q.done)opn(q)}
+async function own(i){const q=R&&R.q;if(!q||!q.each)return;unmark();const r=await snd(q,q.each[i]);if(r===null||!R||R.q!==q)return;unmark();if(!q.done)opn(q)}
 /* 문제 하나: 소리 → 룡룡이는 바로, 공공이는 한참 뒤에 답을 말함 → 맞은 공룡 고르기 */
 function quiz(q){R.q=q;ask(T(q.ask));const M=Q('.gmM');
  if(!R.cs){killD();M.className='gmM';M.innerHTML=`<button type="button" class="gmB gmPp"></button><div class="gmCs">${['b','g'].map((c,i)=>`<div class="gmC ${c}"><i class="flo"></i><div class="dh"></div>${DRUM}<p class="gmS ${i?'r':'l'}" hidden></p><button type="button" class="gmPk"></button><span class="nm">${T(c)}</span><button type="button" class="gmE">▶ ${T(c)}</button></div>`).join('')}</div>`;
   Q('.gmB').onclick=()=>{if(R.q&&!R.q.done)S.ag++;playQ()};
   R.cs=[...M.querySelectorAll('.gmC')].map((el,i)=>{el.querySelector('.gmPk').onclick=()=>ans(i);el.querySelector('.gmE').onclick=()=>own(i);return{el,d:dino(i?'g':'b',el.querySelector('.dh')),p:el.querySelector('.gmS'),pk:el.querySelector('.gmPk')}})}
  board(q);R.cs.forEach((c,i)=>{c.el.className='gmC '+(i?'g':'b')+(q.each?' ow':'')+(q.drum?' dm':'');say(c.p,null,'');c.pk.disabled=true;c.pk.setAttribute('aria-label',T(i?'g':'b'));c.d.pose(q.sg?'pad':'idle').sign(q.sg?i+1:0)});
- const z=zone(`<p class="gmT">${T(q.mute?'tap':'lis')}</p><div class="gmBs">${q.mute?'':`<button type="button" class="gmBt" data-a="re">${T('again')}</button>`}<button type="button" class="gmBt" data-a="hi" disabled>${T('hint')}</button></div>`);
+ /* 고급부터 셋째 답: 공룡 칸 바로 아래에 같은 너비로(작은 버튼 줄에 있을 때 Kim이 답인 줄 몰랐음, 2026-12-29) */const z=zone(`${q.n3?`<button type="button" class="gmNo" data-a="no" disabled>${T('nei')}</button>`:`<p class="gmT">${T(q.mute?'tap':'lis')}</p>`}<div class="gmBs">${q.mute?'':`<button type="button" class="gmBt" data-a="re">${T('again')}</button>`}<button type="button" class="gmBt" data-a="hi" disabled>${T('hint')}</button></div>`),no=z.querySelector('[data-a=no]');if(no)no.onclick=()=>ans(2);
  const re=z.querySelector('[data-a=re]');if(re)re.onclick=()=>{if(!q.done)S.ag++;playQ()};z.querySelector('[data-a=hi]').onclick=()=>hint(q);fit();wait(playQ,q.mute?250:450)}
-function opn(q){if(q.open||q.done)return;q.open=true;const c=R.cs;c.forEach((x,i)=>{x.pk.disabled=false;x.pk.setAttribute('aria-label',`${T(i?'g':'b')}: ${q.say[i]}`)});const h=Q('[data-a=hi]');if(h)h.disabled=false;const t=Q('.gmT');if(t)t.textContent=T('tap');
+function opn(q){if(q.open||q.done)return;q.open=true;const c=R.cs;c.forEach((x,i)=>{x.pk.disabled=false;x.pk.setAttribute('aria-label',`${T(i?'g':'b')}: ${q.say[i]}`)});W().querySelectorAll('[data-a=hi],[data-a=no]').forEach(h=>h.disabled=false);const t=Q('.gmT');if(t)t.textContent=T('tap');q.n3&&!calm()&&wait(()=>{const b=Q('.gmNo');b&&restart(b,'on')},1500);
  wait(()=>say(c[1].p,c[1].d,q.say[1]),90);wait(()=>say(c[0].p,c[0].d,q.say[0]),700);q.at=performance.now()}
 /* 힌트: 공공이 꼬리는 거짓말을 못 함(올라가면 공공이가 맞음). 보면 콩나물은 꼬리 것 */
 function hint(q){if(!q.open||q.done||q.hint)return;q.hint=1;R.hint++;Q('[data-a=hi]').disabled=true;clr();const c=R.cs,u=q.w===0;c[0].d.sign(0).pose(u?'up':'dn');say(c[0].p,c[0].d,T(u?'hU':'hD'));wait(()=>say(c[1].p,c[1].d,T('hG')),1100);wait(()=>{say(c[0].p,null,q.say[0]);say(c[1].p,null,q.say[1])},4200)}
 /* 답한 뒤 칠판에 까닭을 그대로 보여 줌: 높은 음은 위로, 바뀐 음·박은 색으로, 빨라진 박은 간격으로 */
 function reveal(q){const B=Q('.gmB');B.disabled=false;B.setAttribute('aria-label',T('again'));B.classList.add('rv');const g=q.gr||q.pot&&[q.gr2];
  if(g){const a=g.flat(),lo=Math.min(...a),hi=Math.max(...a);B.querySelectorAll('.sp').forEach(e=>e.style.setProperty('--y',hi>lo?((+e.dataset.m-lo)/(hi-lo)).toFixed(3):0))}
- if(q.mood)B.classList.add(q.mood);if(q.mv>=0)B.querySelectorAll(`[data-j="${q.mv}"]`).forEach(e=>e.classList.add('mv'));
- if(q.sg)B.querySelectorAll('.gp').forEach((e,i)=>e.classList.add(i===q.w?'yes':'dim'));
+ if(q.mood)B.classList.add(q.mood);(q.mvs||[q.mv]).forEach(j=>j>=0&&B.querySelectorAll(`[data-j="${j}"]`).forEach(e=>e.classList.add('mv')));
+ if(q.sg&&q.gr)B.querySelectorAll('.gp').forEach((e,i)=>e.classList.add(i===q.w?'yes':'dim'));
  if(q.tm){const n=q.tm[q.tm.length-1];B.querySelectorAll('.dl i').forEach((e,i)=>e.style.left=(q.tm[i]/n*100).toFixed(2)+'%')}
- if(q.t==='meter')B.querySelectorAll('.dl i').forEach((e,i)=>e.classList.toggle('st',!!q.dots[i]));
+ if(q.t!=='tempo'&&q.dots)B.querySelectorAll('.dl i').forEach((e,i)=>e.classList.toggle('st',!!q.dots[i]));
  if(q.rh)B.innerHTML=rhS(q.rh,q.bad);
- if(q.st)B.innerHTML=q.st.map((n,i)=>`<span class="sf ${i===q.w?'yes':'dim'}">${staff(n.map((x,j)=>j===q.j?{...x,c:i===q.w?'dn':'gmX'}:x))}</span>`).join('')}
+ if(q.pl)B.querySelectorAll('.no').forEach((e,i)=>e.textContent=q.pl[i]);if(q.bx)B.querySelectorAll('.bc').forEach((e,i)=>e.textContent=q.bx[i]);
+ if(q.st)B.innerHTML=q.st.map((n,i)=>stv(q,n.map((x,j)=>j===q.jj[i]?{...x,c:i===q.w?'dn':'gmX'}:x),i,i===q.w?' yes':' dim')).join('');
+ if(q.jj&&q.sf)B.querySelectorAll('.nt').forEach((e,i)=>{if(q.jj.includes(i))e.classList.add('gmX')})}
+/* 콩나물 하나 */
 const plus=()=>`<span class="pl1">${spr()}+1</span>`;
-function result(ok,txt,ex){const z=zone(`<div class="gmRr" role="status"><p class="gmRs ${ok?'y':'n'}">${txt}</p><p class="gmEx">${ex}</p></div><button type="button" class="hmCta gmNx">${T(R.i<4?'next':'res')}</button>`),b=z.querySelector('.gmNx');b.onclick=next;b.focus({preventScroll:true})}
-/* 방문자는 1단계 문제만 풀므로 2단계로 올라가지 않음(가입하는 순간 갑자기 어려워지지 않게) */
-const lvUp=(k,ok)=>{const v=S.lv[k],m=K.isMem();if(m||v<2)S.lv[k]=ok?Math.min(m?5.99:1.99,v+.25):Math.max(1,v-.35)};
-function ans(i){const q=R&&R.q;if(!q||q.done||!q.open)return;q.done=1;const quick=performance.now()-q.at<3000,ok=i===q.w,o=1-i,c=R.cs;hush();clr();unmark();
- if(ok){R.ok++;if(!q.hint){R.got++;S.n++;S.c[q.k]++;lvUp(q.k,true);if(quick)S.fa++}if(!i)S.tr++}else lvUp(q.k,false);
+/* 까닭은 문장 단위로 줄이 바뀌게(일본어·중국어는 낱말 가운데서 꺾여서) */
+const sent=s=>s.replace(/([^.。!?！？]+[.。!?！？]*)(\s*)/g,(m,a,b)=>`<span class="ib">${a}</span>${b}`);
+function result(ok,txt,ex){const z=zone(`<div class="gmRr" role="status"><p class="gmRs ${ok?'y':'n'}">${txt}</p><p class="gmEx">${sent(ex)}</p></div><button type="button" class="hmCta gmNx">${T(R.i<4?'next':'res')}</button>`),b=z.querySelector('.gmNx');b.onclick=next;b.focus({preventScroll:true})}
+/* i = 누른 공룡(0·1) 또는 2 = 둘 다 아니야 */
+function ans(i){const q=R&&R.q;if(!q||q.done||!q.open||i>1&&!q.n3)return;q.done=1;const quick=performance.now()-q.at<3000,ok=i===q.w,c=R.cs,nk=j=>j?'G':'B',ln=(j,k)=>say(c[j].p,c[j].d,P(k+nk(j)));hush();clr();unmark();
+ if(ok){R.ok++;if(!q.hint){R.got++;S.n++;S.c[q.k]++;if(quick)S.fa++}if(!i)S.tr++;if(i>1)S.bo++}
  R.dots[R.i]=ok?'y':'n';save();dots();if(ok&&!q.hint)restart(Q('.gmN'),'up');
- c.forEach((x,j)=>{x.pk.disabled=true;x.el.classList.add(j===q.w?'w':'z');x.d.sign(0)});
- c[i].d.pose(ok?'ok':'no').act(ok?'hop':'sad');c[o].d.pose(ok?'no':'idle');
- say(c[o].p,null,'');say(c[i].p,c[i].d,P((ok?'r':'z')+(i?'G':'B')));wait(()=>say(c[o].p,c[o].d,P((ok?'o':'n')+(o?'G':'B'))),1250);
- reveal(q);result(ok,ok?(q.hint?T('tail'):P('ok')+plus()):T('no',{w:T(q.w?'g':'b')}),q.ex);
+ c.forEach((x,j)=>{x.pk.disabled=true;x.el.classList.add(j===q.w?'w':'z');x.d.sign(0);say(x.p,null,'')});
+ if(i>1&&ok){c.forEach(x=>x.d.pose('no').act('sad'));ln(0,'N');wait(()=>ln(1,'N'),1250)}/* 둘 다 틀린 것을 들킴 */
+ else if(i>1){const o=1-q.w;c[q.w].d.pose('ok').act('hop');c[o].d.pose('no');ln(q.w,'n');wait(()=>ln(o,'o'),1250)}
+ else{const o=1-i;c[i].d.pose(ok?'ok':'no').act(ok?'hop':'sad');c[o].d.pose(ok||q.w>1?'no':'idle');ln(i,ok?'r':'z');wait(()=>ln(o,ok||q.w>1?'o':'n'),1250)}
+ reveal(q);result(ok,ok?(q.hint?T('tail'):P('ok')+plus()):q.w>1?T('no2'):T('no',{w:T(q.w?'g':'b')}),q.ex);
  (ok?song([[79,0,.09,.08],[84,.1,.3,.09]]):beat([['congam',0,.7]])).then(r=>{if(r&&q.mute&&R&&R.q===q)wait(playQ,150)})}
 
-/* ── 마지막 문제: 직접 부르기(n 따라 부르기 · s 악보 보고 · h 화음 얹기)·두드리기(t) ──
-   공공이가 탄 발판이 내 목소리 높이를 따라 움직이고, 점선 칸에 0.28초 맞추면 그 칸에 올라섬. 옥타브는 안 따짐(±50센트). 소리는 안 들리는 동안만 들음 */
-const XK={n:'p',s:'s',h:'h',t:'r'},HOLD=.28;
-function direct(t){R.q=null;R.cs=null;killD();if(t==='t')return tapQ();const l=lvl(XK[t]),M=Q('.gmM');let m,base=null,st=null;
- if(t==='n')m=l<3?pick([[60,64,67],[62,65,69],[60,62,64],[64,65,67],[65,69,72]]):(()=>{const a=[59+rnd(5)];while(a.length<3)a.push(a[a.length-1]+1+rnd(l>3?6:4));return a})();
- else if(t==='s'){const n=[3,3,4,4,5][l-1],a=[pick([28,30,32])];while(a.length<n){const q=a[a.length-1]+pick(l>2?[-3,-2,-1,1,2,3]:[-1,1,2]);if(q>=28&&q<=35)a.push(q)}st=a.map(s=>({s,a:0}));m=a.map(s=>mOf(s))}
- else{base=57+rnd(8);m=[base+(l<3?4:pick([3,4])),base+7]}
- const X0=R.x={t,m,base,st,i:0,live:false,mute:0};ask(T(t==='n'?'q_singN':t==='s'?'q_singS':'q_singH'));
- M.className='gmM';M.innerHTML=`${st?`<div class="gmB gmPp s1"><span class="sf">${staff(st,{spu:4.4})}</span></div>`:''}<div class="gmSt gmLd"><i class="flo"></i>${m.map(()=>'<i class="stp"></i>').join('')}<div class="lf"><div class="dh" data-w="1"></div><i class="pf"></i></div><div class="gg"><div class="dh" data-w="1"></div></div><p class="gmS l" hidden></p><p class="gmS r" hidden></p></div>`;
+/* ── 마지막 문제: 직접 부르기(n 따라 부르기 · i 음정 이름만 보고 · s 악보 보고 · h 화음 얹기)·두드리기(t) ──
+   공공이가 탄 발판이 내 목소리 높이를 따라 움직이고, 점선 칸에 0.28초 맞추면 그 칸에 올라섬. 옥타브는 안 따짐(±50센트, 고급 ±40, 마스터 ±35). 소리는 안 들리는 동안만 들음 */
+const XK={n:'p',i:'p',s:'s',h:'h',t:'r'},HOLD=.28;
+function direct(t){R.q=null;R.cs=null;killD();if(t==='t')return tapQ();const l=R.l,M=Q('.gmM');let m,base=null,st=null,ks=null,nm=null,qn=null,tc=null;
+ if(t==='n')m=l<3?pick([[60,64,67],[62,65,69],[60,62,64],[64,65,67],[65,69,72]]):(()=>{const n=l<5?3:4,a=[59+rnd(5)];while(a.length<n){const p=a[a.length-1],q=p+(1+rnd(l>3?6:4))*(l>4&&a.length>1&&rnd(2)?-1:1);if(q>56&&q<75&&!a.includes(q))a.push(q)}return a})();
+ /* 고급부터: 룡룡이는 기준음만 내고, 음정 이름을 보고 찾아 부름 */
+ else if(t==='i'){base=57+rnd(6);const c=shuf([[4,5,7],[3,4,5,7,9],[3,4,8,9,10],[2,3,6,8,10],[6,8,9,10,11],[1,6,8,10,11]][l-7]).slice(0,l<10?2:3);m=c.map(x=>base+x);nm=c.map(x=>L.ivn[x].replace(/[(（].*/,''))}
+ else if(t==='s'){if(l<7){const n=[3,3,4,4,5,5][l-1],a=[pick([28,30,32])];while(a.length<n){const q=a[a.length-1]+pick(l>2?[-3,-2,-1,1,2,3]:[-1,1,2]);if(q>=28&&q<=35)a.push(q)}st=a.map(s=>({s,a:0}))}else{const[n,k0,k1,mi]=[[5,1,2],[5,1,3],[5,0,2,1],[6,2,4],[6,0,3,1],[6,2,5]][l-7];ks=kSig(k0,k1);st=tuneOf(n,{ks,mi,lp:l<10?3:4,kn:k0>0?1:0});const tn=tnc(ks,mi),r=57+md(mOf(28+tn,ka(ks,tn))-57,12);tc=[r,r+(mi?3:4),r+7]}m=st.map(x=>mN(x,ks))}
+ /* 고급부터: 화음 이름만 보고 아래부터 쌓아 올림 */
+ else{base=57+rnd(7);if(l<7)m=[base+(l<3?4:pick([3,4])),base+7];else{qn=pick([['maj'],['maj','min'],['min','dim','aug'],['D'],['M','m'],['h','d','M','m']][l-7]);m=QV[qn].slice(1).map(x=>x+base)}}
+ const X0=R.x={t,m,base,st,nm,qn,tc,bf:[],tl:[.5,.5,.4,.35][R.t],i:0,live:false,mute:0};ask(nm?T('q_singI',{iv:nm[0]}):qn?T('q_singC',{x:L.qn[qn]}):T(t==='n'?'q_singN':t==='s'?'q_singS':'q_singH'));
+ M.className='gmM';M.innerHTML=`${st?`<div class="gmB gmPp s1"><span class="sf">${staff(st,{spu:st.length>5?3.6:4.4,ks})}</span></div>`:''}<div class="gmSt gmLd"><i class="flo"></i>${m.map(()=>'<i class="stp"></i>').join('')}<div class="lf"><div class="dh" data-w="1"></div><i class="pf"></i></div><div class="gg"><div class="dh" data-w="1"></div></div><p class="gmS l" hidden></p><p class="gmS r" hidden></p></div>`;
  X0.b=dino('b',M.querySelector('.lf .dh'),'high');X0.g=dino('g',M.querySelector('.gg .dh'),'pad');X0.pb=M.querySelector('.gmS.l');X0.pg=M.querySelector('.gmS.r');
  xLay();say(X0.pb,X0.b,P('s0'));xZone('mic')}
 /* 발판·칸의 자리 */
-function xLay(){const x=R&&R.x,s=W()&&Q('.gmLd');if(!x||!s||!x.m)return;const H=s.clientHeight,wd=s.clientWidth,bh=Math.max(84,Math.min(160,H*.46)),bw=bh*.7303,lo=Math.min(...x.m),hi=Math.max(...x.m),rg=Math.max(18,H-bh-104),n=x.m.length;x.U=Math.max(8,Math.min(15,rg/6));
+function xLay(){const x=R&&R.x,s=W()&&Q('.gmLd');if(!x||!s||!x.m)return;const H=s.clientHeight,wd=s.clientWidth,bh=Math.max(84,Math.min(160,H*.46)),bw=bh*.7303,lo=Math.min(...x.m),hi=Math.max(...x.m),rg=Math.max(18,H-bh-104),n=x.m.length;s.style.setProperty('--sw',(n>5?32:n>4?42:64)+'px');x.U=Math.max(8,Math.min(15,rg/6));
  x.pos=x.m.map((m,i)=>({x:bw/2+8+(wd*.66-bw-4)*(n>1?i/(n-1):0),y:30+(hi>lo?(m-lo)/(hi-lo):.5)*rg}));
  s.querySelectorAll('.stp').forEach((e,i)=>{e.style.left=x.pos[i].x+'px';e.style.bottom=x.pos[i].y-14+'px'});
  const lf=s.querySelector('.lf'),gg=s.querySelector('.gg');lf.style.width=gg.style.width=bw+'px';lf.style.height=gg.style.height=bh+'px';fit();if(x.py==null)x.py=16;xPut()}
@@ -575,31 +818,31 @@ function xZone(k,w){const x=R.x,z=zone(k==='mic'?`<p class="gmT">${T('climb')}</
  if(k==='no')z.querySelector('.gmT').textContent=w||T('micNo');on('mic',xMic);on('can',()=>{quiet();R.x=null;R.ord[4]='xt';say(x.pg,null,'');killD();tapQ(true)});on('re',()=>xRef(true));on('quit',()=>xEnd(false,T('y_quit'),true))}
 async function xMic(){const x=R.x,b=Q('[data-a=mic]');b.disabled=true;b.textContent=T('micW');K.actx().catch(()=>{});try{await K.startLive()}catch(e){}if(!R||R.x!==x){K.stopLive();return}
  if(!K.micOn()){/* 까닭(막힘·앱 안 브라우저…)은 앱이 #status에 적어 둠 → 제목을 가리지 않게 버튼 위로 옮김 */const s=$('#status'),w=s&&s.classList.contains('micErr')?s.textContent.trim():'';if(w)s.classList.remove('micErr');return xZone('no',w)}x.live=true;xZone('on');xRef();xLoop()}
-/* 부를 음 들려주기: 룡룡이 음(n) · 첫 음(s) · 룡룡이 음 다음에 얹을 음(h) */
+/* 부를 음 들려주기: 룡룡이 음(n) · 첫 음(s) · 룡룡이 음 다음에 얹을 음(h) · 고급부터 i와 h는 룡룡이 음(기준음)만, 조표 있는 악보는 으뜸화음 먼저 */
 async function xRef(again){const x=R.x,i=x.i,m=x.m[x.t==='s'&&again?0:i];x.mute=Infinity;x.g.pose('sing');const t=Q('.gmT');if(t)t.textContent=T('lis');
- const r=await song(x.t==='h'?[[x.base,0,.75,.24],[m,.8,1,.26]]:[[m,0,1,.26]]);if(r===null||!R||R.x!==x)return;x.g.pose('pad');x.mute=performance.now()+220;x.hd=0;x.qt=performance.now();if(t)t.textContent=T('now')}
+ const r=await song(x.nm||x.qn?[[x.base,0,1.1,.26]]:x.t==='h'?[[x.base,0,.75,.24],[m,.8,1,.26]]:x.tc?[...chord(x.tc,0,1,.17),[m,1.2,1,.26]]:[[m,0,1,.26]]);if(r===null||!R||R.x!==x)return;x.g.pose('pad');x.mute=performance.now()+220;x.hd=0;x.qt=performance.now();if(t)t.textContent=T('now')}
 function xLoop(){const x=R.x;let last=performance.now(),off=0,tip=0;x.hd=0;x.qt=last;
  const f=()=>{if(!R||R.x!==x||!x.live)return;if(!K.micOn()){x.live=false;hush();x.g.pose('pad');return xZone('mic')}/* 전화 등으로 마이크가 꺼짐 */
   const now=performance.now(),dt=Math.min(.06,(now-last)/1000);last=now;const p=x.pos[x.i],fr=K.lastF();if(fr&&fr!==x.fr){x.fr=fr;x.ft=now}const v=now>x.mute&&now-(x.ft||0)<200?fr:null;/* 0.2초 넘게 새 소리가 안 오면 조용한 것으로 */let to=Math.max(12,p.y-3.4*x.U);
-  if(v&&v.m!=null){const d=(((v.m-x.m[x.i])%12)+18)%12-6;x.qt=now;to=p.y+Math.max(-3.4,Math.min(2.6,d))*x.U;x.d=d;if(Math.abs(d)<=.5){x.hd+=dt;off=0}else{x.hd=Math.max(0,x.hd-dt*1.5);off+=dt}
+  if(v&&v.m!=null){const d0=(((v.m-x.m[x.i])%12)+18)%12-6;if(Math.abs(d0)>1.5)x.bf=[];else if(v!==x.bl){x.bl=v;x.bf.push([now,d0]);while(now-x.bf[0][0]>200)x.bf.shift()}const d=x.bf.length?x.bf.reduce((a,z)=>a+z[1],0)/x.bf.length:d0;/* 비브라토가 있어도 음의 가운데로 봄: 최근 0.2초 평균(1.5반음 넘게 떨어지면 새로 모음) */x.qt=now;to=p.y+Math.max(-3.4,Math.min(2.6,d))*x.U;x.d=d;if(Math.abs(d)<=x.tl){x.hd+=dt;off=0}else{x.hd=Math.max(0,x.hd-dt*1.5);off+=dt}
    if(off>.55&&now-tip>1700){tip=now;off=0;say(x.pg,x.g,P(d<0?'sL':'sH'),500)}}
   else x.hd=Math.max(0,x.hd-dt*.5);
   if(now>(x.fly||0)){x.py+=(to-x.py)*Math.min(1,dt*9);xPut()}
   const e=W().querySelectorAll('.stp')[x.i];if(e)e.style.setProperty('--h',Math.min(1,x.hd/HOLD).toFixed(2));
   if(x.hd>=HOLD)xHit();else if(x.t!=='s'&&now>x.mute&&now-x.qt>7000){x.qt=now+1e9;xRef()}
   requestAnimationFrame(f)};requestAnimationFrame(f)}
-async function xHit(){const x=R.x,i=x.i,e=W().querySelectorAll('.stp')[i];e.classList.add('ok');x.hd=0;x.py=x.pos[i].y;xPut();x.b.act('hop');const s=W().querySelectorAll('.gmB .nt')[i];if(s&&x.st)s.classList.add('dn');x.mute=Infinity;say(x.pg,null,'');
- if(x.t==='h'){const r=await song(chord([x.base,x.m[i]],.05,1.3,.22));if(r===null||!R||R.x!==x)return}/* 얹은 화음을 함께 들려줌 */
- if(i===x.m.length-1)return xEnd(true,x.t==='h'?T('y_singH',{iv:L.iv[7]}):T(x.t==='s'?'y_sing':'y_singN'));
- say(x.pb,x.b,P('sS'));x.i++;x.fly=performance.now()+430;const l=Q('.lf');l.classList.add('fly');xPut();setTimeout(()=>l.classList.remove('fly'),430);
+async function xHit(){const x=R.x,i=x.i,e=W().querySelectorAll('.stp')[i];e.classList.add('ok');x.hd=0;x.bf=[];x.py=x.pos[i].y;xPut();x.b.act('hop');const s=W().querySelectorAll('.gmB .nt')[i];if(s&&x.st)s.classList.add('dn');x.mute=Infinity;say(x.pg,null,'');
+ if(x.base!=null){const r=await song(chord([x.base,...(x.qn?x.m.slice(0,i+1):[x.m[i]])],.05,1.3,.22));if(r===null||!R||R.x!==x)return}/* 얹은 화음을 함께 들려줌 */
+ if(i===x.m.length-1)return xEnd(true,x.nm?T('y_singI',{iv:x.nm[i]}):x.qn?T('y_singC',{x:L.qn[x.qn]}):x.t==='h'?T('y_singH',{iv:L.iv[7]}):T(x.t==='s'?'y_sing':'y_singN'));
+ say(x.pb,x.b,P('sS'));x.i++;if(x.nm)ask(T('q_singI',{iv:x.nm[x.i]}));x.fly=performance.now()+430;const l=Q('.lf');l.classList.add('fly');xPut();setTimeout(()=>l.classList.remove('fly'),430);
  if(x.t==='s')x.mute=performance.now()+180;else wait(()=>{if(R&&R.x===x)xRef()},480)}
 function xEnd(ok,ex,quit){const x=R.x;x.live=false;hush();clr();if(K.micOn())K.stopLive();const k=XK[x.t];
- if(ok){R.ok++;R.got++;S.n++;S.c[k]++;S.sg++;lvUp(k,true)}R.dots[4]=ok?'y':'o';save();dots();if(ok)restart(Q('.gmN'),'up');
+ if(ok){R.ok++;R.got++;S.n++;S.c[k]++;S.sg++}R.dots[4]=ok?'y':'o';save();dots();if(ok)restart(Q('.gmN'),'up');
  x.b.pose('high');x.g.pose(ok?'ok':'pad').act(ok?'hop':'');say(x.pg,x.g,ok?P('sEg'):'');wait(()=>say(x.pb,x.b,P(ok?'sE':'sQ')),ok?1000:100);
- result(ok,ok?P('ok')+plus():T('quit'),ex);if(ok)song(x.t==='h'?chord([x.base,...x.m],0,2,.2):x.m.map((m,i)=>[m,i*.4,i===x.m.length-1?1.1:.4,.24]))}
+ result(ok,ok?P('ok')+plus():T('quit'),ex);if(ok)song(x.t==='h'?chord([x.base,...x.m],0,2,.2):(x.nm?[x.base,...x.m]:x.m).map((m,i)=>[m,i*.4,i===x.m.length-(x.nm?0:1)?1.1:.4,.24]))}
 
 /* 두드리기: 네 박 세고 → 악보대로. 음마다 가까운 두드림 하나(창 0.09~0.17초), 70% 넘게 맞고 군더더기가 적으면 맞음 */
-function tapQ(sw){const l=lvl('r'),cs=rhy(l),on=ons(cs.flat()),bpm=[92,88,84,84,80][l-1],M=Q('.gmM');R.x=null;const q=R.tp={on,b:60/bpm,cs};ask(T('q_tap'));
+function tapQ(sw){const l=R.l,cs=rhy(l),on=ons(cs.flat()),bpm=[92,88,84,84,80,80,72,72,72,76,76,80][l-1],M=Q('.gmM');R.x=null;const q=R.tp={on,b:60/bpm,cs};ask(T('q_tap'));
  M.className='gmM';M.innerHTML=`<button type="button" class="gmB gmPp rh" aria-label="${T('ref')}">${rhS(patOf(cs))}</button><div class="gmCs">${['b','g'].map((c,i)=>`<div class="gmC ${c} dm"><i class="flo"></i><div class="dh"></div>${DRUM}<p class="gmS ${i?'r':'l'}" hidden></p></div>`).join('')}</div>`;
  q.cs=[...M.querySelectorAll('.gmC')].map((el,i)=>({el,d:dino(i?'g':'b',el.querySelector('.dh'),'idle'),p:el.querySelector('.gmS')}));fit();
  const z=zone(`<p class="gmT" role="status">${sw?T('canS'):T('tap2')}</p><button type="button" class="hmCta gmPad" id="gmPad">▶ ${T('tgo')}</button><button type="button" class="gmLk" data-a="ref">${T('ref')}</button>`),pad=z.querySelector('#gmPad');
@@ -613,22 +856,24 @@ async function tapGo(q){if(q.wt)return;q.wt=1;/* 끄지(disabled) 않음 — 키
 function tapHit(q){const c=q.c,t=c.currentTime-K.latency(c)-q.t0;K.hit(q.o,'conga',c.currentTime,.9);q.cs.forEach(x=>{x.d.act('th');restart(x.el.querySelector('.dr'),'on')});if(t<-.5*q.b)return;
  let k=-1,d=9;q.on.forEach((o,i)=>{const e=Math.abs(t-o*q.b);if(!q.h[i]&&e<d){d=e;k=i}});if(k>=0&&d<=q.win){q.h[k]=1;const n=Q(`.gmRh .n[data-t="${q.on[k]}"]`);n&&n.classList.add('ok')}else q.ex++}
 function tapEnd(q){q.run=0;q.done=1;hush();const n=q.on.length,k=q.h.reduce((a,x)=>a+x,0),ok=k/n>=.7&&q.ex<=Math.max(1,Math.round(n*.34));q.on.forEach((o,i)=>{if(!q.h[i]){const e=Q(`.gmRh .n[data-t="${o}"]`);e&&e.classList.add('bad')}});Q('.gmB').onclick=null;
- if(ok){R.ok++;R.got++;S.n++;S.c.r++;lvUp('r',true)}R.dots[4]=ok?'y':'n';save();dots();if(ok)restart(Q('.gmN'),'up');
+ if(ok){R.ok++;R.got++;S.n++;S.c.r++}R.dots[4]=ok?'y':'n';save();dots();if(ok)restart(Q('.gmN'),'up');
  q.cs[1].d.pose(ok?'ok':'no').act(ok?'hop':'sad');q.cs[0].d.pose(ok?'ok':'idle');say(q.cs[1].p,q.cs[1].d,P(ok?'tOg':'tNg'));wait(()=>say(q.cs[0].p,q.cs[0].d,P(ok?'tOb':'tNb')),1100);
  result(ok,(ok?P('ok')+plus():T('tapR',{n,k})),ok?T('tapR',{n,k}):T('tapT'))}
 
 /* ── 한 판 끝 ── */
 const due=()=>Math.floor(S.n/10)>S.cr;
 const sprs=(n,m=10)=>`<span class="gm10" aria-hidden="true">${Array.from({length:m},(_,i)=>spr(i<n?'':'no')).join('')}</span>`;
-function fin(){lock();const n=R.ok,d=day();if(!R.end){R.end=1;S.rd++;if(!S.dy.includes(d))S.dy=[...S.dy,d].slice(-5);if(n===5&&!R.hint)S.nh++;save();K.pAct('game',R.kind)}
- R.cs=null;killD();const sp=n===0&&!S.aw.zero,ce=due()||sp,e=L.e[n],M=Q('.gmM');dots();ask(e[0]);
- M.className='gmM';M.innerHTML=`<div class="gmSt gmFi"><i class="flo"></i><div class="dh b" data-w="1.3"></div><div class="dh g" data-w="1.3"></div><p class="gmS l" hidden></p><p class="gmS r" hidden></p></div><div class="gmPr">${sprs(S.n%10||(S.n&&due()?10:0))}<p>${T('eN',{n:R.got})}${ce?'':' · '+T('aN',{n:10-S.n%10})}</p></div>`;
+/* 콩나물 네 개면 통과 → 같은 단계 안에서 더 어려운 다음 판. 세 판을 다 통과하면 다음 단계(초급 → 중급…)로 */
+function fin(){lock();const n=R.ok,d=day(),m=K.isMem(),tk=R.kind==='mix'?'x':R.kind,a=S.sv[tk];if(!R.end){R.end=1;S.rd++;if(!S.dy.includes(d))S.dy=[...S.dy,d].slice(-5);if(n===5&&!R.hint)S.nh++;if(R.got>3){if(a[R.t]<3){a[R.t]++;R.up=1}R.cl=a[R.t]>2;if(R.up&&R.cl&&m&&R.t<3&&R.kind==='mix')S.t=R.t+1/* 종류 하나만 끝냈을 때는 버튼을 눌러야 넘어감 */}save();K.pAct('game',R.kind)}
+ R.cs=null;killD();const sp=n===0&&!S.aw.zero,ce=due()||sp,e=L.e[n],M=Q('.gmM'),nx=R.cl&&R.t<3,lv=nx?m?T(R.kind==='mix'?'upT':'upK',{t:TN(R.t),u:TN(R.t+1)}):T('upV'):R.cl?T('upZ'):R.up?T('upN',{t:TN(R.t),n:R.n}):a[R.t]<3?T('rule'):'';dots();ask(e[0]);
+ M.className='gmM';M.innerHTML=`<div class="gmSt gmFi"><i class="flo"></i><div class="dh b" data-w="1.3"></div><div class="dh g" data-w="1.3"></div><p class="gmS l" hidden></p><p class="gmS r" hidden></p></div><div class="gmPr">${lv?`<p class="gmUp${R.cl||R.up?' y':''}">${lv}</p>`:''}${sprs(S.n%10||(S.n&&due()?10:0))}<p>${T('eN',{n:R.got})}${ce?'':' · '+T('aN',{n:10-S.n%10})}</p></div>`;
  const h=[...M.querySelectorAll('.dh')],p=[...M.querySelectorAll('.gmS')],b=dino('b',h[0],n>2?'ok':'idle'),g=dino('g',h[1],n>2?'ok':n?'pad':'no');fit();wait(()=>{if(n>2)b.act('hop');say(p[0],b,e[1])},350);wait(()=>{if(n>2)g.act('hop');say(p[1],g,e[2])},1700+e[1].length*40);
- const z=zone(`<button type="button" class="hmCta" data-a="${ce?'ce':'mo'}">${T(ce?'cere':'more')}</button><button type="button" class="gmLk" data-a="by">${T('bye')}</button>`),x=z.querySelector('.hmCta');x.onclick=()=>ce?cere(sp?'zero':nextAw(),{sp}):go(R.kind);z.querySelector('[data-a=by]').onclick=out;x.focus({preventScroll:true})}
+ const at=t=>()=>{if(m&&S.t!==t){S.t=t;save()}go(R.kind)},main=ce?[T('cere'),()=>cere(sp?'zero':nextAw(),{sp})]:nx&&m?[T('goU',{u:TN(R.t+1)}),at(R.t+1)]:[T(R.up&&!R.cl?'goN':'more'),at(R.t)],sub=ce?[]:nx?[m?['mo',T('more'),at(R.t)]:['ga',T('goV'),()=>K.gate()]]:[];
+ const z=zone(`<button type="button" class="hmCta" data-a="${ce?'ce':nx&&m?'up':'mo'}">${main[0]}</button><div class="gmBs">${sub.map(x=>`<button type="button" class="gmLk" data-a="${x[0]}">${x[1]}</button>`).join('')}<button type="button" class="gmLk" data-a="by">${T('bye')}</button></div>`),x=z.querySelector('.hmCta');x.onclick=main[1];sub.forEach(y=>z.querySelector(`.gmLk[data-a=${y[0]}]`).onclick=y[2]);z.querySelector('[data-a=by]').onclick=out;x.focus({preventScroll:true})}
 
-/* ── 황금콩나물상(金豆芽獎): 콩나물 열 개마다 시상식 한 번. 받을 상 = 새싹상 → 아직 안 받은 별난 상(부르기·힌트 없이·믿어 주기·급한 성질·또 왔네·한 번 더) → 가장 많이 맞힌 종류의 상 → 대상. '다 틀리기도 어려운 상'은 다 틀린 그 자리에서 ── */
-const AW=['new','ear','beat','read','harm','sing','nohint','trust','fast','again','days','zero'],AN={ear:()=>S.c.p,beat:()=>S.c.r,read:()=>S.c.s,harm:()=>S.c.h,trust:()=>S.tr,grand:()=>Math.floor(S.n/10)*10};
-function nextAw(){const no=id=>!S.aw[id];if(no('new'))return'new';const a=[['sing',S.sg>0],['nohint',S.nh>0],['trust',S.tr>=10],['fast',S.fa>=10],['days',S.dy.length>=3],['again',S.ag>=20]].filter(([k,ok])=>ok&&no(k)).map(x=>x[0]),c=['ear','beat','read','harm'].filter(k=>no(k)&&AN[k]()>=3).sort((x,y)=>AN[y]()-AN[x]());
+/* ── 황금콩나물상(金豆芽獎): 콩나물 열 개마다 시상식 한 번. 받을 상 = 새싹상 → 아직 안 받은 별난 상(부르기·힌트 없이·믿어 주기·급한 성질·또 왔네·한 번 더·한 단계 끝까지·둘 다 틀린 것 알아채기·마스터 통과) → 가장 많이 맞힌 종류의 상 → 대상. '다 틀리기도 어려운 상'은 다 틀린 그 자리에서 ── */
+const AW=['new','ear','beat','read','harm','sing','nohint','trust','fast','again','days','stairs','both','master','zero'],AN={ear:()=>S.c.p,beat:()=>S.c.r,read:()=>S.c.s,harm:()=>S.c.h,trust:()=>S.tr,both:()=>S.bo,grand:()=>Math.floor(S.n/10)*10};
+function nextAw(){const no=id=>!S.aw[id];if(no('new'))return'new';const a=[['sing',S.sg>0],['nohint',S.nh>0],['trust',S.tr>=10],['fast',S.fa>=10],['days',S.dy.length>=3],['again',S.ag>=20],['stairs',Object.values(S.sv).some(a=>a.some(x=>x>2))],['both',S.bo>=5],['master',Object.values(S.sv).some(a=>a[3]>0)]].filter(([k,ok])=>ok&&no(k)).map(x=>x[0]),c=['ear','beat','read','harm'].filter(k=>no(k)&&AN[k]()>=3).sort((x,y)=>AN[y]()-AN[x]());
  return(S.cr%2?c.concat(a):a.concat(c))[0]||'grand'}/* 별난 상과 과목 상이 번갈아 나오게 */
 const awT=(id,i)=>fill(L.aw[id][i],AN[id]&&{n:AN[id]()});
 const spk=(id,n)=>L.aw[id][3][n%L.aw[id][3].length];
@@ -665,7 +910,7 @@ async function card(C){const w=1080,h=1920,cv=document.createElement('canvas');c
  [.24,.76].forEach(a=>{const X=w*a;q=x.createLinearGradient(0,0,0,FY+60);q.addColorStop(0,'rgba(214,226,255,.30)');q.addColorStop(1,'rgba(214,226,255,0)');x.fillStyle=q;x.beginPath();x.moveTo(X-34,-10);x.lineTo(X+34,-10);x.lineTo(X+300,FY+60);x.lineTo(X-300,FY+60);x.fill()});
  q=x.createRadialGradient(w/2,960+DY,20,w/2,960+DY,420);q.addColorStop(0,'rgba(255,226,150,.42)');q.addColorStop(1,'rgba(255,226,150,0)');x.fillStyle=q;x.fillRect(w/2-430,540+DY,860,840);
  x.textAlign='center';x.textBaseline='alphabetic';
- if(lg){x.save();K.pRR(x,w/2-54,196,108,108,28);x.clip();x.drawImage(lg,w/2-54,196,108,108);x.restore()}
+ if(lg)x.drawImage(lg,w/2-84,152,168,168);else{x.fillStyle='#dcb460';x.font="132px Georgia,'Times New Roman',serif";x.fillText('K',w/2,284)}/* 로고를 못 받으면 글자 K */
  x.fillStyle='#c9cee6';x.font=`42px ${bf}`;x.fillText(hd,w/2,384);x.font=`700 ${fs}px ${tf}`;
  let y=y0;nl.forEach(l=>{q=x.createLinearGradient(w/2-420,y-fs,w/2+420,y);[['0','#dcb460'],['.3','#f3d48a'],['.5','#fff1be'],['.7','#e6c06a'],['1','#dcb460']].forEach(([a,k])=>q.addColorStop(+a,k));x.fillStyle=q;x.fillText(l,w/2,y);y+=fs*1.16});
  x.font=`40px ${bf}`;x.fillStyle='#fcf8e8';y+=4;dl.forEach(l=>{x.fillText(l,w/2,y);y+=56});
@@ -691,5 +936,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&H){hush();
 addEventListener('resize',()=>{if(R&&R.x)xLay()});
 document.addEventListener('kw:auth',()=>{if(H==='game')home()});
 window.KW_GAME={enter,leave,reload(){S=load();if(H==='game')home();else if(H==='game-prize'&&!CE)prize()},busy:()=>!!H&&(!!MK.length||K.micOn()),
- /* 검사용 */_t:{get S(){return S},set S(v){S=v},get R(){return R},GL,MAKE,TY,ons,rhy,rhyBad,lvl,nextAw,force:t=>{FORCE=t},go,next,say,LK:()=>LK,open:()=>{hush();unmark();R&&R.q&&opn(R.q)},cere,card,save,CE:()=>CE,hold:HOLD}};
+ /* 검사용 */_t:{get S(){return S},set S(v){S=v},get R(){return R},GL,MAKE,TY,ons,rhy,rhyBad,tier,stage,mN,nmS,kNm,tuneOf,qx,slip,SCL,QV,VX,PRG,rhS,staff,sent,LONG,nextAw,ans,force:t=>{FORCE=t},go,next,say,LK:()=>LK,open:()=>{hush();unmark();R&&R.q&&opn(R.q)},cere,card,save,CE:()=>CE,hold:HOLD}};
 })();
