@@ -3945,7 +3945,7 @@ window.KW_boardRoute=cat=>{if(cat!=='board'){window.KW_BOARD&&window.KW_BOARD.le
  bdLoad=bdLoad||new Promise((ok,no)=>{const s=document.createElement('script');s.src=new URL(BOARD_JS,location.href).href;s.onload=ok;s.onerror=()=>{bdLoad=null;no()};document.head.appendChild(s)});
  bdLoad.then(()=>{if(document.body.dataset.cat==='board')window.KW_BOARD.enter()},()=>{if(w)w.innerHTML=`<p class="amsg err">${t('loadFail')}</p>`})};
 if(document.body.dataset.cat==='board')window.KW_boardRoute('board');
-const MUS_JS='musical.js?v=119250721'; /* v1.48 뮤지컬 과정: #mus에 들어갈 때만 받음(단원 글 musical_ko/zh.js는 musical.js가 받음) */
+const MUS_JS='musical.js?v=24942832'; /* v1.48 뮤지컬 과정: #mus에 들어갈 때만 받음(단원 글 musical_ko/zh.js는 musical.js가 받음) */
 let muLoad=null;
 window.KW_musRoute=(cat,h)=>{if(cat!=='mus'){window.KW_MUSICAL&&window.KW_MUSICAL.leave();return}
  if(window.KW_MUSICAL)return window.KW_MUSICAL.enter(h);const w=$('#muWrap');if(w)w.innerHTML=`<p class="amsg">${t('loading')}</p>`;

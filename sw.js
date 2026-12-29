@@ -1,5 +1,6 @@
 /* 金仁馨工作坊 오프라인 사용(v1.7, Kim 요청 2026-12-06). 설정에서 '오프라인에서도 쓰기'를 켠 기기에서만 등록됨(끄면 등록·저장 모두 지움).
    앱 화면(HTML)·teacher.js: 인터넷 먼저(받으면 저장본도 새로), 안 되면 저장본. 6초 넘게 응답이 없고 저장본이 있으면 저장본을 먼저 보여 줌.
+   ?v=가 붙은 다른 파일(musical_ko.js 등)은 똑같은 주소를 먼저 찾고, 새 판을 저장하면 옛 판은 지움(v1.58 — 전에는 처음 저장한 판이 계속 나왔음).
    drums.js·piano.js·music_config.js(?v=버전)·글꼴 파일: 저장본 먼저(정상 응답만 저장), 글꼴 CSS: 인터넷 먼저(버전이 바뀌면 주소가 달라져 새로 받음). 로그인·서버(Supabase·jsDelivr)는 건드리지 않음. */
 /* v1.16 알림(웹 푸시): '알림 받기'만 켠 기기는 sw.js?push로 등록 → 저장(캐시) 없이 알림만 받음(PUSH). 오프라인을 켜면 sw.js(전체) — 알림도 같이 받음 */
 const PUSH=new URL(self.location.href).searchParams.has('push');
@@ -20,8 +21,8 @@ async function cacheFirst(r){const c=await caches.open(C),h=await c.match(r);if(
 /* 글꼴 CSS(no-cors라 응답 내용을 확인할 수 없음): 인터넷 먼저, 안 되면 저장본 */
 async function fontCss(r){const c=await caches.open(C);try{const res=await fetch(r);c.put(r,res.clone()).catch(()=>{});return res}catch(e){const h=await c.match(r);if(h)return h;throw e}}
 async function netFirst(r){const c=await caches.open(C),f=fetch(r);
- const old=()=>c.match(r,{ignoreSearch:true}).then(h=>h||(r.mode==='navigate'?c.match(new URL(((/\/(zh-TW|en|ja)\//.exec(new URL(r.url).pathname)||[])[1]||'.')+'/',self.registration.scope).href):null));
- const save=f.then(res=>{if(res.ok&&res.type==='basic')c.put(r,res.clone()).catch(()=>{});return res});
+ const u=new URL(r.url),old=()=>c.match(r).then(h=>h||c.match(u.origin+u.pathname)).then(h=>h||c.match(r,{ignoreSearch:true})).then(h=>h||(r.mode==='navigate'?c.match(new URL(((/\/(zh-TW|en|ja)\//.exec(new URL(r.url).pathname)||[])[1]||'.')+'/',self.registration.scope).href):null));
+ const save=f.then(res=>{if(res.ok&&res.type==='basic')c.put(r,res.clone()).then(async()=>{if(/\.js$/.test(u.pathname)&&u.search)for(const k of await c.keys(r,{ignoreSearch:true}))if(k.url!==r.url)await c.delete(k)}).catch(()=>{});return res});
  try{return await Promise.race([save,new Promise((_,j)=>setTimeout(()=>j(0),6000))])}
  catch(e){const h=await old();if(h)return h;return save}}
 self.addEventListener('fetch',e=>{if(PUSH)return;const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
