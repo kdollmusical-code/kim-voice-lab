@@ -43,7 +43,7 @@ hU:'꼬리가…… 신났어요.',hD:'꼬리가…… 축 처졌어요.',hG:'�
 mic:'마이크 켜고 부르기',micW:'마이크를 켜는 중',ref:'들어 보기',ref1:'첫 음 듣기',can:'지금은 못 불러요',canS:'그럼 두드리기로 바꿀게요',quit:'여기까지',climb:'내 목소리 높이만큼 공공이가 올라가요',now:'지금 불러요',micNo:'마이크를 켜지 못했어요',
 s0:['저…… 높은 데 무서워요.','천천히…… 올려 주세요.'],sL:['조금만 더 높게!','더, 더 높게!'],sH:['조금만 낮게!','너무 올라갔어!'],sS:['올라왔어요……','여기…… 높네요.','밑에…… 안 볼래요.'],sE:['다…… 보여요. 안 볼래요.','저…… 이제 내려가도 돼요?'],sEg:['다 올라갔다!','소리 좋은데?'],sQ:['여기까지도…… 높았어요.'],
 y_sing:'악보대로 끝까지 불렀어요.',y_singN:'룡룡이와 같은 음이에요.',y_singH:'{iv} 위에 화음을 얹었어요.',y_quit:'여기까지도 잘했어요. 다음에 또 불러요.',
-tap2:'네 번 센 다음, 악보대로 쳐요',tapT:'음이 시작될 때마다 한 번씩 치면 돼요.',pad:'여기를 두드려요',tgo:'시작',tapR:'{n}번 중 {k}번 맞았어요.',tOg:['팔이 길어서 좋겠다!','배보다 손이 낫네!'],tOb:['손이…… 안 보였어요.'],tNg:['박자가 도망갔어!'],tNb:['저랑 비슷해요…… 반가워요.'],
+rdy:'준비',tap2:'네 번 센 다음, 악보대로 쳐요',tapT:'음이 시작될 때마다 한 번씩 치면 돼요.',pad:'여기를 두드려요',tgo:'시작',tapR:'{n}번 중 {k}번 맞았어요.',tOg:['팔이 길어서 좋겠다!','배보다 손이 낫네!'],tOb:['손이…… 안 보였어요.'],tNg:['박자가 도망갔어!'],tNb:['저랑 비슷해요…… 반가워요.'],
 e:[['하나도 안 맞았어요','저희가…… 헷갈리게 말했죠.','나한테 속은 거야, 미안!'],['한 문제 맞혔어요','하나로는…… 국을 못 끓여요.','한 판 더 하면 두 개야!'],['두 문제 맞혔어요','저는 보통…… 하나예요.','나머지는 우리 탓이야!'],['세 문제 맞혔어요','반 넘게…… 맞았어요.','우리보다 낫네!'],['네 문제 맞혔어요','하나는…… 저를 주셨네요.','하나 남긴 건 예의야?'],['다 맞혔어요','저희 대신…… 공룡 하실래요?','우리 자리 위험한데?']],
 eN:'콩나물 +{n}',more:'한 판 더',cere:'시상식 보러 가기',bye:'그만하기',
 cT:'제{n}회 황금콩나물상 시상식',cS:'황금콩나물상 특별상',cA:'황금콩나물상',open:'봉투 열기',
@@ -119,7 +119,7 @@ hU:'尾巴……好開心。',hD:'尾巴……垂下來了。',hG:'尾巴是不�
 mic:'打開麥克風唱',micW:'正在打開麥克風',ref:'先聽聽看',ref1:'聽第一個音',can:'現在不方便唱',canS:'那改用打的',quit:'先到這裡',climb:'你的聲音多高，恐恐就升多高',now:'換你唱',micNo:'麥克風沒有打開',
 s0:['我……怕高。','請慢慢……升。'],sL:['再高一點點！','再高，再高！'],sH:['低一點點！','太高了啦！'],sS:['上來了……','這裡……好高。','下面……我不看。'],sE:['全部都……看得到。我不看。','我……可以下去了嗎？'],sEg:['到頂了！','聲音不錯嘛！'],sQ:['到這裡……就已經很高了。'],
 y_sing:'你照著譜唱到最後了。',y_singN:'跟龍龍是同一個音。',y_singH:'你在上面加了{iv}的和聲。',y_quit:'唱到這裡也很棒，下次再唱。',
-tap2:'數完四下，照著譜打',tapT:'每個音開始的時候打一下就好。',pad:'打這裡',tgo:'開始',tapR:'{n} 下對了 {k} 下。',tOg:['手長真好！','手比肚子好用耶！'],tOb:['你的手……快到看不見。'],tNg:['拍子跑掉了！'],tNb:['跟我差不多……好親切。'],
+rdy:'預備',tap2:'數完四下，照著譜打',tapT:'每個音開始的時候打一下就好。',pad:'打這裡',tgo:'開始',tapR:'{n} 下對了 {k} 下。',tOg:['手長真好！','手比肚子好用耶！'],tOb:['你的手……快到看不見。'],tNg:['拍子跑掉了！'],tNb:['跟我差不多……好親切。'],
 e:[['一題都沒對','是我們……講得太像真的。','被我騙到了，抱歉啦！'],['答對一題','一根豆芽……煮不了湯。','再玩一次就有兩根！'],['答對兩題','我平常……只對一題。','剩下的都怪我們！'],['答對三題','已經……超過一半了。','比我們強耶！'],['答對四題','有一題……是讓給我的吧。','留一題是禮貌嗎？'],['全部答對','要不要……來當恐龍？','我們的位子不保了！']],
 eN:'豆芽 +{n}',more:'再玩一次',cere:'去頒獎典禮',bye:'先這樣',
 cT:'第 {n} 屆金豆芽獎頒獎典禮',cS:'金豆芽獎 特別獎',cA:'金豆芽獎',open:'拆信封',
@@ -195,7 +195,7 @@ hU:'My tail… is happy.',hD:'My tail… is drooping.',hG:'Tails can’t lie!',
 mic:'Turn on the mic and sing',micW:'Turning on the mic',ref:'Listen first',ref1:'Hear the first note',can:'I can’t sing right now',canS:'Let’s tap instead',quit:'Stop here',climb:'Kongkong rises as high as your voice',now:'Your turn',micNo:'The mic didn’t turn on',
 s0:['I’m… scared of heights.','Slowly… please.'],sL:['A little higher!','Higher, higher!'],sH:['A little lower!','Too high!'],sS:['I’m up…','It’s high… up here.','Not looking… down.'],sE:['I can see it all… not looking.','Can I… come down now?'],sEg:['All the way up!','Nice voice!'],sQ:['This was… high enough.'],
 y_sing:'You sang the whole line.',y_singN:'Same note as Longlong.',y_singH:'You added {iv} on top.',y_quit:'A good place to stop. Sing again next time.',
-tap2:'After a count of four, play what’s written',tapT:'Tap once at the start of each note.',pad:'Tap here',tgo:'Start',tapR:'{k} of {n} on time.',tOg:['Long arms must be nice!','Hands beat bellies!'],tOb:['Your hands… were a blur.'],tNg:['The beat ran away!'],tNb:['Just like me… welcome.'],
+rdy:'Get ready',tap2:'After a count of four, play what’s written',tapT:'Tap once at the start of each note.',pad:'Tap here',tgo:'Start',tapR:'{k} of {n} on time.',tOg:['Long arms must be nice!','Hands beat bellies!'],tOb:['Your hands… were a blur.'],tNg:['The beat ran away!'],tNb:['Just like me… welcome.'],
 e:[['None right','We made it… too tricky.','I fooled you. Sorry!'],['One right','One sprout… no soup.','One more round and it’s two!'],['Two right','I usually get… one.','The rest was our fault!'],['Three right','That’s more… than half.','Better than us!'],['Four right','You left one… for me?','Leaving one is good manners!'],['All five right','Want to be… the dinosaur?','Our jobs are in danger!']],
 eN:'Sprouts +{n}',more:'Play again',cere:'Go to the ceremony',bye:'That’s all for now',
 cT:'Golden Sprout Awards, No. {n}',cS:'Golden Sprout Special Award',cA:'Golden Sprout Awards',open:'Open the envelope',
@@ -271,7 +271,7 @@ hU:'しっぽが……うれしそうです。',hD:'しっぽが……しょん�
 mic:'マイクをオンにして歌う',micW:'マイクをオンにしています',ref:'先に聴く',ref1:'最初の音を聴く',can:'今は歌えません',canS:'では、打つほうにしましょう',quit:'ここまで',climb:'声の高さだけ、コンコンが上がります',now:'歌いましょう',micNo:'マイクをオンにできませんでした',
 s0:['高いところ……こわいです。','ゆっくり……お願いします。'],sL:['もうちょっと高く！','もっと、もっと高く！'],sH:['ちょっと低く！','上がりすぎ！'],sS:['上がり……ました。','ここ……高いです。','下は……見ません。'],sE:['全部……見えます。見ません。','もう……降りてもいいですか？'],sEg:['てっぺんだ！','いい声じゃん！'],sQ:['ここでも……じゅうぶん高いです。'],
 y_sing:'楽譜どおり、最後まで歌いました。',y_singN:'ロンロンと同じ音です。',y_singH:'{iv}上でハモりました。',y_quit:'ここまででもすてきです。また次回！',
-tap2:'4つ数えたら、楽譜どおりに打ちましょう',tapT:'音の始まりに1回ずつ打ちましょう。',pad:'ここをタップ',tgo:'スタート',tapR:'{n}回のうち{k}回合いました。',tOg:['腕が長くていいな！','おなかより手だね！'],tOb:['手が……見えませんでした。'],tNg:['拍が逃げちゃった！'],tNb:['ぼくと同じ……うれしいです。'],
+rdy:'準備',tap2:'4つ数えたら、楽譜どおりに打ちましょう',tapT:'音の始まりに1回ずつ打ちましょう。',pad:'ここをタップ',tgo:'スタート',tapR:'{n}回のうち{k}回合いました。',tOg:['腕が長くていいな！','おなかより手だね！'],tOb:['手が……見えませんでした。'],tNg:['拍が逃げちゃった！'],tNb:['ぼくと同じ……うれしいです。'],
 e:[['1問も当たらず','ぼくたちが……まぎらわしくて。','だましちゃった、ごめんね！'],['1問正解','1本では……スープになりません。','もう1回やれば2本だよ！'],['2問正解','ぼくはいつも……1問です。','残りはわたしたちのせい！'],['3問正解','半分より……多いです。','わたしたちより上じゃん！'],['4問正解','1問は……ぼくにくれたんですね。','1問残すのは礼儀？'],['全問正解','かわりに……恐竜になりませんか？','わたしたちの席があぶない！']],
 eN:'もやし +{n}',more:'もう1回',cere:'授賞式へ行く',bye:'ここまで',
 cT:'第{n}回 黄金もやし賞 授賞式',cS:'黄金もやし賞 特別賞',cA:'黄金もやし賞',open:'封筒を開ける',
@@ -347,7 +347,7 @@ grand:['大賞','もやしを{n}本も集めました。','',['トロフィー�
 /* 첫 화면 */
 .gmTr{display:flex;gap:6px;margin:0 0 7px}.gm .gmTr button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 8px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);box-shadow:none;font-size:15px;font-weight:400;white-space:nowrap}.gm .gmTr button[aria-pressed=true]{background:var(--soft);color:var(--acc);border-color:var(--acc);font-weight:700}
 .gmTd{min-height:20px;margin:0 0 9px;font-size:14px;line-height:1.4;color:var(--mut);text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
-.gmHo{height:clamp(212px,calc(100vh - 386px),440px);height:clamp(212px,calc(100dvh - 386px),440px)}
+/* 높이는 svh로(dvh 아님): 폰 브라우저의 위아래 막대가 접히고 펴질 때 공룡이 커졌다 작아졌음(Kim 2026-12-29 화면 녹화) */.gmHo{height:clamp(212px,calc(100vh - 386px),440px);height:clamp(212px,calc(100svh - 386px),440px)}
 .gmHo .flo{height:104px}.gmHo .dh{top:58px;bottom:78px;width:55%;pointer-events:auto;cursor:pointer}.gmHo .dh.b{left:0}.gmHo .dh.g{right:0}
 .gmHo .gmS{bottom:calc(100% - 62px);max-width:calc(50% - 12px)}.gmHo .gmS.l{left:10px}.gmHo .gmS.r{right:10px}
 .gm .gmGo{position:absolute;left:14px;right:14px;bottom:14px;width:auto;min-height:52px;margin:0;font-weight:700}.gm .gmGo::before{content:none}
@@ -356,9 +356,9 @@ grand:['大賞','もやしを{n}本も集めました。','',['トロフィー�
 .gmR span{flex:1;min-width:0}.gmR b{display:block;font-weight:400}.gmR small{display:block;font-size:13px;color:var(--mut)}
 .gm .ic{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}.gm .ic .f{fill:currentColor;stroke:none}.gm .ic .t{stroke-width:1.2;opacity:.6}
 /* 한 판: 화면 하나에 다 들어오게(아래 탭·머리·꼬리는 숨김) */
-body.gmPlay{padding-bottom:0!important}body.gmPlay :is(header,.tabbar,.copy,.polNav,.ccard,.lnRow,#quote,#langSw,#social,#instNote,footer){display:none!important}
+body.gmPlay{padding-bottom:0!important}body.gmPlay .tabbar{visibility:hidden!important}body.gmPlay :is(header,.copy,.polNav,.ccard,.lnRow,#quote,#langSw,#social,#instNote,footer){display:none!important}
 body.gmPlay #s-game{padding:8px 0 0}
-.gmP{display:flex;flex-direction:column;height:calc(100vh - 16px);height:calc(100dvh - 16px);min-height:530px;max-height:880px}
+.gmP{display:flex;flex-direction:column;height:calc(100vh - 16px);height:calc(100svh - 16px);min-height:530px;max-height:880px}
 .gmQ{display:flex;align-items:center;gap:12px;min-height:46px}
 .gm .gmX{width:44px;height:44px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);box-shadow:none;flex:none}.gm .gmX .ic{width:20px;height:20px;color:var(--ink);stroke-width:2}
 .gmLb{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:center}.gmLb b{font-size:13px;font-weight:700;line-height:1.2;color:var(--mut)}
@@ -391,7 +391,7 @@ body.gmPlay #s-game{padding:8px 0 0}
 .gmRh .dt{fill:none;stroke:var(--mut);stroke-width:1.6}.gmRh .dt.on{fill:var(--vio);stroke:var(--vio)}.gmRh .dt.bad{fill:var(--red);stroke:var(--red)}
 .gmRh .bad :is(.fl){fill:var(--red)}.gmRh .bad :is(.op,.sm,.bm),.gmRh .rs.bad,.gmRh .rq.bad path{stroke:var(--red)}.gmRh .rq.bad circle{fill:var(--red)}
 .gmRh .n.ok .fl{fill:var(--teal)}.gmRh .n.ok :is(.op,.sm,.bm){stroke:var(--teal)}
-.gmCs{flex:1 1 auto;min-height:0;display:flex;gap:10px}
+.gmCs{position:relative;flex:1 1 auto;min-height:0;display:flex;gap:10px}
 .gm .gmC{flex:1 1 0;min-width:0}.gmC .dh{top:66px;bottom:30px;left:0;right:0}.gmC.b .dh{left:10%}.gmC.g .dh{right:10%}
 .gmC .gmS{bottom:calc(100% - 64px);max-width:calc(100% - 14px);font-size:14.5px}
 .gmC .nm{position:absolute;left:0;right:0;bottom:6px;font-size:14px;font-weight:700;line-height:1.4;text-align:center}
@@ -409,7 +409,10 @@ body.gmPlay #s-game{padding:8px 0 0}
 .gmZ .gmRr{text-align:center}.gmZ .gmRs{display:flex;align-items:center;justify-content:center;min-height:26px;margin:0;font-size:19px;font-weight:700;line-height:1.35}.gmZ .gmRs.y{color:var(--teal)}.gmZ .gmEx .ib{display:inline-block}.gmZ .gmEx{text-wrap:balance;margin:1px 0 0;font-size:14px;line-height:1.4;color:var(--mut)}
 .gm .gmZ .hmCta{flex:none;width:100%;min-height:52px;margin:9px 0 0;font-weight:700}.gm .gmZ .hmCta:first-child{margin-top:0}
 .gm .pl1{display:inline-flex;align-items:center;gap:3px;margin-left:9px}.gm .pl1 .sp{width:12px;height:21px}
-.gm .gmPad{touch-action:manipulation;-webkit-user-select:none;user-select:none}.gm .gmZ .gmPad.run{min-height:92px;border-radius:30px;font-size:26px}
+.gm .gmPad{touch-action:manipulation;-webkit-user-select:none;user-select:none}.gm .gmZ .gmPad.run{min-height:92px;border-radius:30px;font-size:26px}.gm .gmZ #gmPad.pre{background:var(--soft)!important;color:var(--acc)!important}
+/* 예비박 네 개: 악보와 공룡 머리 사이(말풍선 자리) */
+.gmCi{position:absolute;z-index:6;left:0;right:0;top:6px;display:flex;justify-content:center;gap:14px;pointer-events:none}.gmCi[hidden]{display:none}
+.gmCi i{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border:2px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);font-size:25px;font-style:normal;font-weight:700;line-height:1}.gmCi i.pa{border-color:transparent;background:color-mix(in srgb,var(--acc) 26%,var(--card));color:var(--acc)}.gmCi i.on{border-color:var(--acc);background:var(--acc);color:var(--onc);transform:scale(1.18);animation:gmCi .18s ease-out}@keyframes gmCi{0%{transform:scale(1)}60%{transform:scale(1.28)}}
 /* 직접 부르기 */
 .gmLd,.gmFi{flex:1 1 auto;min-height:0}.gmLd .flo{height:38px}.gmLd .gmS{top:9px;max-width:calc(50% - 12px)}.gmLd .gmS.l{left:10px}.gmLd .gmS.r{right:10px}
 .gmLd .stp{position:absolute;width:var(--sw,64px);height:15px;margin-left:calc(var(--sw,64px)/-2);border:2px dashed var(--mut);border-radius:9px;background:linear-gradient(90deg,var(--vio) calc(var(--h,0)*100%),transparent 0)}.gmLd .stp.ok{border:2px solid var(--teal);background:var(--teal)}
@@ -438,6 +441,7 @@ body.gmPlay #s-game{padding:8px 0 0}
 .gmAb{display:flex;gap:8px;width:100%;margin-top:9px}.gm .gmZ .gmAb .hmCta{flex:1;margin:0}.gm .gmAb .gmBt{flex:none;min-height:52px}
 @media(max-width:345px){.gm .gmGo{flex-direction:column;align-items:center;gap:1px;line-height:1.2}.gm .gmGo small{margin:0}.gmZ .gmEx .ib{display:inline}.gmTr{gap:4px}.gm .gmTr button{padding:0 5px;font-size:13px}.gmB:is(.n8,.n9,.n10) .sp{width:20px;height:34px}.gmB:is(.n8,.n9,.n10) .ss{gap:4px}.gmHo .dh{top:72px}.gmFi .dh{top:78px}.gmHo .gmS,.gmFi .gmS{bottom:calc(100% - 74px)}.gmC .dh{top:72px}.gmC .gmS{bottom:calc(100% - 70px)}.gmC .gmS,.gmHo .gmS,.gmFi .gmS,.gmLd .gmS,.gmTh .gmS{font-size:13.5px;padding:6px 9px}.gm .gmA{font-size:22px}.gm .gmR{padding:6px 10px;gap:8px}.gmTh .gmCN{font-size:25px}}
 @media(max-height:600px){.gm .gmA{font-size:22px;margin-bottom:7px}.gm .gmB{height:82px;margin-bottom:8px}.gmZ{min-height:122px;padding-top:7px}.gmTh .hd{min-height:112px;padding-top:12px}}
+/* 눕힌 폰: 직접 칠 때는 악보·예비박·버튼이 한 화면에 들어와야 하므로 공룡을 작게 */@media(max-height:480px){.gmP.tpq{height:auto;min-height:0}.tpq .gmCs{flex:none;height:138px}.tpq .gmC .dh{bottom:4px}.gm .tpq .gmC .dr{display:none}.gm .tpq .gmZ .gmPad.run{min-height:84px}}@media(max-height:345px){.tpq .gmCs{height:92px}.tpq .gmC .dh,.tpq .gmZ:has(.gmPad.run) .gmT{display:none}}
 @media(min-height:760px){.gm .gmB{height:128px}}`;document.head.append(s)}
 const L=GL[LG]||GL.ko;
 const $=s=>document.querySelector(s),W=()=>$('#gmWrap');
@@ -749,10 +753,13 @@ function mark(q,a,b,d){const B=Q('.gmB');if(!B||R.q!==q)return;const qa=s=>B.que
  else if(a==='who'){cs.forEach((c,i)=>c.el.classList.toggle('pl',i===b));qa('.dt.on').forEach(e=>e.classList.remove('on'));qa('.nt.sel').forEach(e=>e.classList.remove('sel'))}
  else if(a==='th'){cs[b].d.act('th');const d=cs[b].el.querySelector('.dr');d&&restart(d,'on')}}
 const unmark=()=>{const w=W();w.querySelectorAll('.gmB .on,.gmB.on').forEach(e=>e.classList.remove('on'));w.querySelectorAll('.nt.sel').forEach(e=>e.classList.remove('sel'));w.querySelectorAll('.gmC.pl').forEach(e=>e.classList.remove('pl'))};
+/* 소리를 못 켰을 때: 게임에서는 위쪽 안내 줄(#status)이 안 보이므로 같은 말을 버튼 위 한 줄에. off = 다시 소리가 나면 원래 말로 */
+const sndNo=()=>{const z=Q('.gmZ');if(!z)return;let t=z.querySelector('.gmT');if(!t){t=document.createElement('p');t.className='gmT sn';z.prepend(t)}t.setAttribute('role','status');t.textContent=K.lr('sndRetry')};
+const sndYes=w=>{const t=Q('.gmZ .gmT');if(t&&t.textContent===K.lr('sndRetry'))t.classList.contains('sn')?t.remove():t.textContent=w};
 const mks=(q,m)=>m.map(([t,a,b,d])=>[t,()=>mark(q,a,b,d)]),snd=(q,o)=>(q.dr?beat:song)(o.ev,mks(q,o.mk));/* dr = 드럼, 아니면 피아노 */
 async function playQ(){const q=R&&R.q;if(!q)return;unmark();if(q.mute&&!q.done)return opn(q);
- const r=await snd(q,q.all||q);if(r===null||!R||R.q!==q)return;unmark();if(!q.done)opn(q)}
-async function own(i){const q=R&&R.q;if(!q||!q.each)return;unmark();const r=await snd(q,q.each[i]);if(r===null||!R||R.q!==q)return;unmark();if(!q.done)opn(q)}
+ const r=await snd(q,q.all||q);if(r===null||!R||R.q!==q)return;unmark();if(!q.done)opn(q);r?sndYes(T('tap')):q.done||sndNo()}
+async function own(i){const q=R&&R.q;if(!q||!q.each)return;unmark();const r=await snd(q,q.each[i]);if(r===null||!R||R.q!==q)return;unmark();if(!q.done)opn(q);r?sndYes(T('tap')):q.done||sndNo()}
 /* 문제 하나: 소리 → 룡룡이는 바로, 공공이는 한참 뒤에 답을 말함 → 맞은 공룡 고르기 */
 function quiz(q){R.q=q;ask(T(q.ask));const M=Q('.gmM');
  if(!R.cs){killD();M.className='gmM';M.innerHTML=`<button type="button" class="gmB gmPp"></button><div class="gmCs">${['b','g'].map((c,i)=>`<div class="gmC ${c}"><i class="flo"></i><div class="dh"></div>${DRUM}<p class="gmS ${i?'r':'l'}" hidden></p><button type="button" class="gmPk"></button><span class="nm">${T(c)}</span><button type="button" class="gmE">▶ ${T(c)}</button></div>`).join('')}</div>`;
@@ -842,17 +849,24 @@ function xEnd(ok,ex,quit){const x=R.x;x.live=false;hush();clr();if(K.micOn())K.s
  result(ok,ok?P('ok')+plus():T('quit'),ex);if(ok)song(x.t==='h'?chord([x.base,...x.m],0,2,.2):(x.nm?[x.base,...x.m]:x.m).map((m,i)=>[m,i*.4,i===x.m.length-(x.nm?0:1)?1.1:.4,.24]))}
 
 /* 두드리기: 네 박 세고 → 악보대로. 음마다 가까운 두드림 하나(창 0.09~0.17초), 70% 넘게 맞고 군더더기가 적으면 맞음 */
-function tapQ(sw){const l=R.l,cs=rhy(l),on=ons(cs.flat()),bpm=[92,88,84,84,80,80,72,72,72,76,76,80][l-1],M=Q('.gmM');R.x=null;const q=R.tp={on,b:60/bpm,cs};ask(T('q_tap'));
- M.className='gmM';M.innerHTML=`<button type="button" class="gmB gmPp rh" aria-label="${T('ref')}">${rhS(patOf(cs))}</button><div class="gmCs">${['b','g'].map((c,i)=>`<div class="gmC ${c} dm"><i class="flo"></i><div class="dh"></div>${DRUM}<p class="gmS ${i?'r':'l'}" hidden></p></div>`).join('')}</div>`;
+/* 예비박은 숫자 네 개를 모두 보여 주고 지금 박을 크게: c = 1~4 지금 박 · 0 곧 시작 · -1 감춤. 전에는 두드리는 버튼 안에 작게 나와서 손가락에 가려졌음(Kim 2026-12-29 '내가 스스로 박자 칠때 예비박 숫자로 보여줘야 준비를 할수있어') */
+function cntIn(c){const e=Q('.gmCi');if(!e||+e.dataset.c===c)return;e.dataset.c=c;e.hidden=c<0;[...e.children].forEach((x,i)=>{x.classList.toggle('pa',i+1<c);x.classList.toggle('on',i+1===c)})}
+function tapQ(sw){const l=R.l,cs=rhy(l),on=ons(cs.flat()),bpm=[92,88,84,84,80,80,72,72,72,76,76,80][l-1],M=Q('.gmM');R.x=null;const q=R.tp={on,b:60/bpm,cs};ask(T('q_tap'));Q('.gmP').classList.add('tpq');
+ M.className='gmM';M.innerHTML=`<button type="button" class="gmB gmPp rh" aria-label="${T('ref')}">${rhS(patOf(cs))}</button><div class="gmCs">${['b','g'].map((c,i)=>`<div class="gmC ${c} dm"><i class="flo"></i><div class="dh"></div>${DRUM}<p class="gmS ${i?'r':'l'}" hidden></p></div>`).join('')}<div class="gmCi" data-c="-1" aria-hidden="true" hidden>${[1,2,3,4].map(n=>`<i>${n}</i>`).join('')}</div></div>`;
  q.cs=[...M.querySelectorAll('.gmC')].map((el,i)=>({el,d:dino(i?'g':'b',el.querySelector('.dh'),'idle'),p:el.querySelector('.gmS')}));fit();
  const z=zone(`<p class="gmT" role="status">${sw?T('canS'):T('tap2')}</p><button type="button" class="hmCta gmPad" id="gmPad">▶ ${T('tgo')}</button><button type="button" class="gmLk" data-a="ref">${T('ref')}</button>`),pad=z.querySelector('#gmPad');
- const ref=async()=>{if(q.run)return;const B=Q('.gmB'),mk=(j)=>B.querySelectorAll('.dt').forEach(e=>e.classList.toggle('on',+e.dataset.b===j));const r=await beat([['tick',0,2],['tick',q.b,1],...[0,1,2,3].map(j=>['tick',(2+j)*q.b,0]),...on.map(o=>['clave',(2+o)*q.b,.95])],[...[0,1,2,3].map(j=>[(2+j)*q.b,()=>mk(j)]),...on.map(o=>[(2+o)*q.b,()=>q.cs[1].d.act('th')])]);if(r!==null)mk(-1)};
+ /* 들어 보기도 직접 칠 때와 똑같이 네 번 세고 시작 */const ref=async()=>{if(q.run||q.wt)return;const B=Q('.gmB'),mk=(j)=>B.querySelectorAll('.dt').forEach(e=>e.classList.toggle('on',+e.dataset.b===j)),N4=[0,1,2,3];mk(-1);cntIn(0);const r=await beat([...N4.map(j=>['tick',j*q.b,j?1:2]),...N4.map(j=>['tick',(4+j)*q.b,0]),...on.map(o=>['clave',(4+o)*q.b,.95])],[...N4.map(j=>[j*q.b,()=>cntIn(j+1)]),...N4.map(j=>[(4+j)*q.b,()=>{cntIn(-1);mk(j)}]),...on.map(o=>[(4+o)*q.b,()=>q.cs[1].d.act('th')])]);if(r!==null){mk(-1);cntIn(-1);r?sndYes(T('tap2')):sndNo()}};
  Q('.gmB').onclick=ref;z.querySelector('[data-a=ref]').onclick=ref;
  const hit=()=>{if(q.run)tapHit(q)};pad.onclick=()=>{if(!q.run&&!q.done)tapGo(q)};pad.addEventListener('pointerdown',e=>{if(q.run){e.preventDefault();hit()}});pad.addEventListener('keydown',e=>{if(q.run&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)hit()}})}
-async function tapGo(q){if(q.wt)return;q.wt=1;/* 끄지(disabled) 않음 — 키보드 초점이 사라져서 */const pad=Q('#gmPad');let c;try{c=await K.actx();await K.drumsLoad(c).catch(()=>{})}catch(e){q.wt=0;return}q.wt=0;if(!R||R.tp!==q)return;hush();const id=PID,b=q.b;
- q.c=c;q.o=bus(c);q.t0=c.currentTime+.18+4*b;q.h=q.on.map(()=>0);q.ex=0;q.run=1;const gp=Math.min(...q.on.slice(1).map((x,i)=>x-q.on[i]),1)*b;q.win=Math.max(.09,Math.min(.17,gp*.45));
- [0,1,2,3].forEach(j=>K.tick(c,q.t0-(4-j)*b,j?1:2));[0,1,2,3].forEach(j=>K.tick(c,q.t0+j*b,j?0:1));const lk=z=>{const x=z.querySelector('[data-a=ref]');if(x)x.hidden=true};lk(Q('.gmZ'));pad.classList.add('run');
- const f=()=>{if(!R||R.tp!==q||id!==PID)return;const u=(c.currentTime-K.latency(c)-q.t0)/b,n=u<0?String(Math.max(1,Math.min(4,Math.floor(u+4)+1))):T('pad');if(pad.textContent!==n)pad.textContent=n;Q('.gmB').querySelectorAll('.dt').forEach(e=>e.classList.toggle('on',u>=0&&Math.floor(u)===+e.dataset.b));if(u>4.35)return tapEnd(q);requestAnimationFrame(f)};requestAnimationFrame(f)}
+const tapOff=()=>{cntIn(-1);const p=Q('#gmPad');if(p){p.classList.remove('run','pre');p.textContent='▶ '+T('tgo')}};
+/* 눕힌 폰: 악보·예비박·버튼이 한 화면에 */
+const tapSee=()=>{const B=Q('.gmB'),p=Q('#gmPad');if(!B||!p)return;const y=B.getBoundingClientRect().top;if(y<0||p.getBoundingClientRect().bottom>innerHeight)scrollBy(0,y-4)};
+async function tapGo(q){if(q.wt)return;q.wt=1;/* 끄지(disabled) 않음 — 키보드 초점이 사라져서 */const pad=Q('#gmPad');let c;hush();unmark();cntIn(0);pad.classList.add('run','pre');pad.textContent=T('rdy');/* 소리를 켜는 동안에도 누른 표시가 바로 보이게 */tapSee();
+ try{c=await K.actx();await K.drumsLoad(c).catch(()=>{})}catch(e){q.wt=0;if(R&&R.tp===q){tapOff();sndNo()}return}q.wt=0;if(!R||R.tp!==q)return;if(document.hidden)return tapOff();hush();sndYes(T('tap2'));const id=PID,b=q.b;let ct=-1,cn=0;
+ q.c=c;q.o=bus(c);q.t0=c.currentTime+.18+4*b;q.h=q.on.map(()=>0);q.ex=0;q.run=1;q.pr=true;const gp=Math.min(...q.on.slice(1).map((x,i)=>x-q.on[i]),1)*b;q.win=Math.max(.09,Math.min(.17,gp*.45));
+ [0,1,2,3].forEach(j=>K.tick(c,q.t0-(4-j)*b,j?1:2));[0,1,2,3].forEach(j=>K.tick(c,q.t0+j*b,j?0:1));const lk=z=>{const x=z.querySelector('[data-a=ref]');if(x)x.hidden=true};lk(Q('.gmZ'));
+ /* 첫 박 반 박 전부터 '여기를 두드려요'(그때부터 친 것을 셈) */
+ const f=()=>{if(!R||R.tp!==q||id!==PID)return;const nw=performance.now();if(c.currentTime!==ct){ct=c.currentTime;cn=nw}else if(nw-cn>3000){/* 소리 시계가 3초 멈춤(전화·출력 장치 바뀜) → 처음부터 */q.run=0;hush();unmark();Q('.gmB').querySelectorAll('.ok').forEach(e=>e.classList.remove('ok'));tapOff();const x=Q('[data-a=ref]');if(x)x.hidden=false;return sndNo()}const u=(c.currentTime-K.latency(c)-q.t0)/b,pr=u<-.5;cntIn(u<0?Math.max(0,Math.floor(u+4)+1):-1);if(q.pr!==pr){q.pr=pr;pad.classList.toggle('pre',pr);pad.textContent=T(pr?'rdy':'pad')}Q('.gmB').querySelectorAll('.dt').forEach(e=>e.classList.toggle('on',u>=0&&Math.floor(u)===+e.dataset.b));if(u>4.35)return tapEnd(q);requestAnimationFrame(f)};requestAnimationFrame(f)}
 function tapHit(q){const c=q.c,t=c.currentTime-K.latency(c)-q.t0;K.hit(q.o,'conga',c.currentTime,.9);q.cs.forEach(x=>{x.d.act('th');restart(x.el.querySelector('.dr'),'on')});if(t<-.5*q.b)return;
  let k=-1,d=9;q.on.forEach((o,i)=>{const e=Math.abs(t-o*q.b);if(!q.h[i]&&e<d){d=e;k=i}});if(k>=0&&d<=q.win){q.h[k]=1;const n=Q(`.gmRh .n[data-t="${q.on[k]}"]`);n&&n.classList.add('ok')}else q.ex++}
 function tapEnd(q){q.run=0;q.done=1;hush();const n=q.on.length,k=q.h.reduce((a,x)=>a+x,0),ok=k/n>=.7&&q.ex<=Math.max(1,Math.round(n*.34));q.on.forEach((o,i)=>{if(!q.h[i]){const e=Q(`.gmRh .n[data-t="${o}"]`);e&&e.classList.add('bad')}});Q('.gmB').onclick=null;
@@ -865,7 +879,7 @@ const due=()=>Math.floor(S.n/10)>S.cr;
 const sprs=(n,m=10)=>`<span class="gm10" aria-hidden="true">${Array.from({length:m},(_,i)=>spr(i<n?'':'no')).join('')}</span>`;
 /* 콩나물 네 개면 통과 → 같은 단계 안에서 더 어려운 다음 판. 세 판을 다 통과하면 다음 단계(초급 → 중급…)로 */
 function fin(){lock();const n=R.ok,d=day(),m=K.isMem(),tk=R.kind==='mix'?'x':R.kind,a=S.sv[tk];if(!R.end){R.end=1;S.rd++;if(!S.dy.includes(d))S.dy=[...S.dy,d].slice(-5);if(n===5&&!R.hint)S.nh++;if(R.got>3){if(a[R.t]<3){a[R.t]++;R.up=1}R.cl=a[R.t]>2;if(R.up&&R.cl&&m&&R.t<3&&R.kind==='mix')S.t=R.t+1/* 종류 하나만 끝냈을 때는 버튼을 눌러야 넘어감 */}save();K.pAct('game',R.kind)}
- R.cs=null;killD();const sp=n===0&&!S.aw.zero,ce=due()||sp,e=L.e[n],M=Q('.gmM'),nx=R.cl&&R.t<3,lv=nx?m?T(R.kind==='mix'?'upT':'upK',{t:TN(R.t),u:TN(R.t+1)}):T('upV'):R.cl?T('upZ'):R.up?T('upN',{t:TN(R.t),n:R.n}):a[R.t]<3?T('rule'):'';dots();ask(e[0]);
+ R.cs=null;killD();Q('.gmP').classList.remove('tpq');const sp=n===0&&!S.aw.zero,ce=due()||sp,e=L.e[n],M=Q('.gmM'),nx=R.cl&&R.t<3,lv=nx?m?T(R.kind==='mix'?'upT':'upK',{t:TN(R.t),u:TN(R.t+1)}):T('upV'):R.cl?T('upZ'):R.up?T('upN',{t:TN(R.t),n:R.n}):a[R.t]<3?T('rule'):'';dots();ask(e[0]);
  M.className='gmM';M.innerHTML=`<div class="gmSt gmFi"><i class="flo"></i><div class="dh b" data-w="1.3"></div><div class="dh g" data-w="1.3"></div><p class="gmS l" hidden></p><p class="gmS r" hidden></p></div><div class="gmPr">${lv?`<p class="gmUp${R.cl||R.up?' y':''}">${lv}</p>`:''}${sprs(S.n%10||(S.n&&due()?10:0))}<p>${T('eN',{n:R.got})}${ce?'':' · '+T('aN',{n:10-S.n%10})}</p></div>`;
  const h=[...M.querySelectorAll('.dh')],p=[...M.querySelectorAll('.gmS')],b=dino('b',h[0],n>2?'ok':'idle'),g=dino('g',h[1],n>2?'ok':n?'pad':'no');fit();wait(()=>{if(n>2)b.act('hop');say(p[0],b,e[1])},350);wait(()=>{if(n>2)g.act('hop');say(p[1],g,e[2])},1700+e[1].length*40);
  const at=t=>()=>{if(m&&S.t!==t){S.t=t;save()}go(R.kind)},main=ce?[T('cere'),()=>cere(sp?'zero':nextAw(),{sp})]:nx&&m?[T('goU',{u:TN(R.t+1)}),at(R.t+1)]:[T(R.up&&!R.cl?'goN':'more'),at(R.t)],sub=ce?[]:nx?[m?['mo',T('more'),at(R.t)]:['ga',T('goV'),()=>K.gate()]]:[];
@@ -932,8 +946,8 @@ const T2=k=>awT(k,0);
 let H='';
 function enter(h){if(H)lock();/* 게임 안에서 화면이 바뀔 때만(다른 탭에서 들어올 때·저절로 다시 그릴 때는 안 막음) */H=h;const pl=h==='game-play';if(pl&&(!R||R.end))return location.replace('#game');if(pl)return play();FR=false;if(h==='game-prize')prize();else home()}
 function leave(){if(!H)return;H='';quiet();killD();R=null;CE=null;document.body.classList.remove('gmPlay');const w=W();if(w)w.innerHTML=''}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&H){hush();if(K.micOn()){K.stopLive();if(R&&R.x&&R.x.live){R.x.live=false;xZone('mic')}}if(R&&R.tp&&R.tp.run){R.tp.run=0;const p=$('#gmPad');if(p){p.classList.remove('run');p.textContent='▶ '+T('tgo')}const x=Q('[data-a=ref]');if(x)x.hidden=false;const B=Q('.gmB');B&&B.querySelectorAll('.ok,.on').forEach(e=>e.classList.remove('ok','on'))}if(R&&R.q&&!R.q.done)wait(()=>opn(R.q),50)}});
-addEventListener('resize',()=>{if(R&&R.x)xLay()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&H){hush();if(K.micOn()){K.stopLive();if(R&&R.x&&R.x.live){R.x.live=false;xZone('mic')}}if(R&&R.tp&&!R.tp.done){cntIn(-1);if(R.tp.run){R.tp.run=0;tapOff();const x=Q('[data-a=ref]');if(x)x.hidden=false}const B=Q('.gmB');B&&B.querySelectorAll('.ok,.on').forEach(e=>e.classList.remove('ok','on'))}if(R&&R.q&&!R.q.done)wait(()=>opn(R.q),50)}});
+let gW=innerWidth;addEventListener('resize',()=>{if(R&&R.x)xLay();if(innerWidth!==gW){gW=innerWidth;/* 치는 도중에 폰을 돌림 */R&&R.tp&&(R.tp.run||R.tp.wt)&&requestAnimationFrame(tapSee)}});
 document.addEventListener('kw:auth',()=>{if(H==='game')home()});
 window.KW_GAME={enter,leave,reload(){S=load();if(H==='game')home();else if(H==='game-prize'&&!CE)prize()},busy:()=>!!H&&(!!MK.length||K.micOn()),
  /* 검사용 */_t:{get S(){return S},set S(v){S=v},get R(){return R},GL,MAKE,TY,ons,rhy,rhyBad,tier,stage,mN,nmS,kNm,tuneOf,qx,slip,SCL,QV,VX,PRG,rhS,staff,sent,LONG,nextAw,ans,force:t=>{FORCE=t},go,next,say,LK:()=>LK,open:()=>{hush();unmark();R&&R.q&&opn(R.q)},cere,card,save,CE:()=>CE,hold:HOLD}};
